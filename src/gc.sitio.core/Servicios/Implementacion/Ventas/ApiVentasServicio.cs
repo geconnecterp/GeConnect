@@ -45,6 +45,7 @@ namespace gc.sitio.core.Servicios.Implementacion
 		private const string GET_ANA_DE_VAL_DE_VTA_DET_DIA = "/ObtenerAnaDeValDeVtaDetDiarioLista";
 		private const string GET_ANA_DE_VAL_DE_VTA_DET_PV = "/ObtenerAnaDeValDeVtaDetPVLista";
 		private const string GET_ANA_DE_VAL_DE_VTA_DET_CB = "/ObtenerAnaDeValDeVtaDetCBLista";
+		private const string GET_RESULT_FROM_IMPORT_FISERV_FILE = "/ImportarFiservFile";
 
 		private const string SORTEOS_LISTA = "/BuscarSorteosLista";
 		private const string SORTEOS_DATOS = "/sorteo/";
@@ -1588,6 +1589,37 @@ namespace gc.sitio.core.Servicios.Implementacion
 					Ok = false,
 					Mensaje = "Error interno al obtener ObtenerCajaProcesoCierresLista"
 				};
+			}
+		}
+
+		public List<ImportFiservFileResultDto> ImportarFiservFile(ImportFiservFileResultRequest request, string token)
+		{
+			ApiResponse<List<ImportFiservFileResultDto>> apiResponse;
+
+			HelperAPI helper = new();
+			HttpClient client = helper.InicializaCliente(request, token, out StringContent contentData);
+			HttpResponseMessage response;
+
+			var link = $"{_appSettings.RutaBase}{RutaAPI}{GET_RESULT_FROM_IMPORT_FISERV_FILE}";
+
+			response = client.PostAsync(link, contentData).Result;
+
+			if (response.StatusCode == HttpStatusCode.OK)
+			{
+				string stringData = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+				if (string.IsNullOrEmpty(stringData))
+				{
+					_logger.LogWarning($"La API devolvió error.");
+					return [];
+				}
+				apiResponse = JsonConvert.DeserializeObject<ApiResponse<List<ImportFiservFileResultDto>>>(stringData) ?? throw new Exception("Error al deserializar la respuesta de la API.");
+				return apiResponse.Data;
+			}
+			else
+			{
+				string stringData = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+				_logger.LogWarning($"Algo no fue bien. Error de API {stringData}");
+				return new();
 			}
 		}
 	}

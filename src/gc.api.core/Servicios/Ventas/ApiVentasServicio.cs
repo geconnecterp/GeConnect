@@ -343,6 +343,20 @@ namespace gc.api.core.Servicios
 			return result;
 		}
 
+		public List<ImportFiservFileResultDto> ImportarFiservFile(ImportFiservFileResultRequest request)
+		{
+			var sp = ConstantesGC.StoredProcedures.SP_VTAS_PV_CTL_FISERV_FILE;
+
+			var ps = new List<SqlParameter>()
+			{
+				new SqlParameter("@fecha", request.fecha),
+				new SqlParameter("@json_t", request.json_t),
+			 };
+
+			var result = _repository.EjecutarLstSpExt<ImportFiservFileResultDto>(sp, ps, true);
+			return result;
+		}
+
 		public List<AnaVtaMesDetalleDiarioDto> ObtenerAnaVtaMesDetalleDiaLista(AnaVtaMesRequest request)
 		{
 			var sp = ConstantesGC.StoredProcedures.SP_E_AV_DIAS;

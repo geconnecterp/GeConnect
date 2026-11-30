@@ -6,6 +6,7 @@ using gc.sitio.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using static gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv.VentasCorreccionDeValoresFiservController;
 
 namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 {
@@ -53,11 +54,29 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			}
 		}
 
-		public string JsonTransacciones
+		public List<TransaccionFiservModel> JsonTransaccionesSource
 		{
 			get
 			{
-				var json = _context.HttpContext?.Session.GetString("JsonTransacciones");
+				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesSource");
+				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
+				{
+					return [];
+				}
+				return JsonConvert.DeserializeObject<List<TransaccionFiservModel>>(json) ?? [];
+			}
+			set
+			{
+				var json = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("JsonTransaccionesSource", json);
+			}
+		}
+
+		public string JsonTransaccionesCierres
+		{
+			get
+			{
+				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesCierres");
 				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
 				{
 					return string.Empty;
@@ -67,8 +86,45 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			set
 			{
 				var json = JsonConvert.SerializeObject(value);
-				_context.HttpContext?.Session.SetString("JsonTransacciones", json);
+				_context.HttpContext?.Session.SetString("JsonTransaccionesCierres", json);
 			}
 		}
+
+		public string JsonTransaccionesCupones
+		{
+			get
+			{
+				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesCupones");
+				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
+				{
+					return string.Empty;
+				}
+				return JsonConvert.DeserializeObject<string>(json) ?? string.Empty;
+			}
+			set
+			{
+				var json = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("JsonTransaccionesCupones", json);
+			}
+		}
+
+		public string JsonTransaccionesFile
+		{
+			get
+			{
+				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesFile");
+				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
+				{
+					return string.Empty;
+				}
+				return JsonConvert.DeserializeObject<string>(json) ?? string.Empty;
+			}
+			set
+			{
+				var json = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("JsonTransaccionesFile", json);
+			}
+		}
+
 	}
 }

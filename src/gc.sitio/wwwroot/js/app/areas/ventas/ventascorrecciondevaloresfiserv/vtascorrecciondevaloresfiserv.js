@@ -1,4 +1,8 @@
 ﻿let registrosFiserv = null;
+let sucDesc_selected = null;
+let sucId_selected = null;
+let diaId_selected = null;
+let fechaProceso_selected = null;
 
 $(function () {
 	if ($("#divDetalle").is(":visible")) {
@@ -76,8 +80,13 @@ function InicializarBusqueda() {
 	console.log("InicializarBusqueda()");
 	sucDesc_selected = $("#listaSucursales").find("option:selected").text();
 	sucId_selected = $("#listaSucursales").find("option:selected").val();
-	diaId_selected = $("#listaDias").find("option:selected").val();
-	var data = { admDesc: sucDesc_selected, admId: sucId_selected, nroProceso: diaId_selected };
+
+	const $diaSeleccionado = $("#listaDias").find("option:selected");
+	diaId_selected = $diaSeleccionado.val();
+	const textoDia = $diaSeleccionado.text();
+	fechaProceso_selected = textoDia.split(" (")[0];
+
+	var data = { admDesc: sucDesc_selected, admId: sucId_selected, nroProceso: diaId_selected, fechaProceso: fechaProceso_selected };
 	console.log("data", data);
 	AbrirWaiting("Inicializando vista...");
 	PostGenHtml(data, inicializarVistaUrl, function (html) {
@@ -138,8 +147,8 @@ function initializeUploadControls() {
 		setupUploadControl(uploadId);
 	});
 	$("#btnProcesarArchivo").on("click", function () {
-		const $modal = $("#modalImportarArchivo");
-		$modal.modal('hide');
+		EnviarJsonFiserv(registrosFiserv);
+
 	});
 	$("#btnReiniciarImportacion").on("click", function () {
 		reiniciarImportacionDeArchivo("default");
@@ -246,29 +255,38 @@ function formatFileSize(bytes) {
 	return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
-function normalizarNombrePropiedad(texto) {
-	return texto
-		.toString()
-		.trim()
-		.toLowerCase()
-		.normalize("NFD")
-		.replace(/[\u0300-\u036f]/g, "")
-		.replace(/[^a-z0-9]+/g, "_")
-		.replace(/^_+|_+$/g, "");
-}
-
 function EnviarJsonFiserv(registrosFiserv) {
-	var json = registrosFiserv;
-	var data = { json };
+	var data = {
+		json: JSON.stringify(registrosFiserv),
+		fecha: $("#FechaProceso").val()
+	};
+
 	console.log("data", data);
 	AbrirWaiting("Cargando datos...");
-	PostGenHtml(data, importarArchivoUrl, function (html) {
-		$("#divDetalle").html(html);
-		$("#divFiltro").collapse("hide");
-		$("#divDetalle").collapse("show");
-		CargarEventosEnPantallaPrincipal();
+	PostGen(data, importarArchivoUrl, function (html) {
+		const $modal = $("#modalImportarArchivo");
+		$modal.modal('hide');
+		//ActualizarGrillas();
 		CerrarWaiting();
 	});
+}
+
+function normalizarFechaSqlServer(fechaTexto) {
+
+	if (!fechaTexto)
+		return "";
+
+	const partes = fechaTexto.split(" ");
+
+	if (partes.length !== 2)
+		return fechaTexto;
+
+	const fecha = partes[0];
+	const hora = partes[1];
+
+	const [dia, mes, anio] = fecha.split("/");
+
+	return `${anio}-${mes}-${dia} ${hora}`;
 }
 
 $(document).on('fileSelected', function (event, file, uploadId) {
@@ -332,7 +350,7 @@ function ProcesarArchivoFiserv(archivo) {
 				errores.push("El archivo no contiene registros.");
 			}
 
-			if (matriz[0].length < 29) {
+			if (!matriz[0] || matriz[0].length < 29) {
 				errores.push("El archivo no posee todas las columnas requeridas hasta AC.");
 			}
 
@@ -391,22 +409,54 @@ function ProcesarArchivoFiserv(archivo) {
 
 function GenerarJsonFiserv(matriz) {
 
-	const encabezadosOriginales = matriz[0];
-
-	const encabezados = encabezadosOriginales
-		.slice(0, 29) // A -> AC
-		.map(normalizarNombrePropiedad);
+	const nombresPropiedades = [
+		"n_tran",          // A
+		"fecha",           // B
+		"n_term",          // C
+		"operacion",       // D
+		"estado",          // E
+		"adquiriente",     // F
+		"billetera",       // G
+		"producto",        // H
+		"respuesta",       // I
+		"autorizacion",    // J
+		"moneda",          // K
+		"importe",         // L
+		"importe_con_dto", // M
+		"comercio",        // N
+		"n_term_sello",    // O
+		"propina",         // P
+		"cashback",        // Q
+		"impuesto_dev",    // R
+		"mes_dife",        // S
+		"cuota",           // T
+		"factura",         // U
+		"branch",          // V
+		"impuesto_cod",    // W
+		"cupon",           // X
+		"lote",            // Y
+		"adi",             // Z
+		"tarjeta_n",       // AA
+		"tarjeta_v",       // AB
+		"tarjeta_mod"      // AC
+	];
 
 	return matriz
 		.slice(1)
+		.filter(fila => fila.some(celda => celda !== ""))
 		.map(fila => {
 
 			const obj = {};
 
-			encabezados.forEach((campo, indice) => {
+			nombresPropiedades.forEach((propiedad, indice) => {
 
-				obj[campo] = fila[indice] ?? "";
+				let valor = fila[indice] ?? "";
 
+				if (propiedad === "fecha" && valor) {
+					valor = normalizarFechaSqlServer(valor);
+				}
+
+				obj[propiedad] = valor;
 			});
 
 			return obj;

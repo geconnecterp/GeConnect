@@ -577,6 +577,21 @@ namespace gc.api.Controllers.Ventas
 
 		}
 
+		[HttpPost]
+		[ProducesResponseType((int)HttpStatusCode.OK, Type = typeof(ApiResponse<ImportFiservFileResultDto>))]
+		[ProducesResponseType((int)HttpStatusCode.BadRequest)]
+		[Route("[action]")]
+		public IActionResult ImportarFiservFile(ImportFiservFileResultRequest request)
+		{
+			ApiResponse<List<ImportFiservFileResultDto>> response;
+			_logger.LogInformation($"{GetType().Name} - {MethodBase.GetCurrentMethod()?.Name}");
+			var res = _iApiVentasServicio.ImportarFiservFile(request);
+
+			response = new ApiResponse<List<ImportFiservFileResultDto>>(res);
+
+			return Ok(response);
+		}
+
 		private static MetadataGrid? BuildMetadata(List<SorteoCargaListaDto>? lista, QueryFilters filtro)
 		{
 			if (lista == null || lista.Count == 0)

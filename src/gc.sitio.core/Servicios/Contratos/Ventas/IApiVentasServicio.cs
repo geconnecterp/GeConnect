@@ -41,5 +41,6 @@ namespace gc.sitio.core.Servicios.Contratos
 		List<SorteoAnalisisProdDto> ObtenerSorteoAnalisisProdLista(SorteoAnalisisProdRequest request, string token);
 		Task<RespuestaGenerica<CajaProcesoListaDto>> ObtenerCajaProcesoLista(CajaProcesoListaRequest request, string token);
 		Task<RespuestaGenerica<CajaProcesoCierresListaDto>> ObtenerCajaProcesoCierresLista(string id, string token);
+		List<ImportFiservFileResultDto> ImportarFiservFile(ImportFiservFileResultRequest request, string token);
 	}
 }

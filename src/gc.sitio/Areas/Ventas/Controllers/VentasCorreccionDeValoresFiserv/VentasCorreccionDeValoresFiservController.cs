@@ -4,6 +4,7 @@ using gc.infraestructura.Core.Exceptions;
 using gc.infraestructura.Dtos.Administracion;
 using gc.infraestructura.Dtos.Gen;
 using gc.infraestructura.Dtos.Ventas;
+using gc.infraestructura.Dtos.Ventas.Request;
 using gc.infraestructura.EntidadesComunes.Options;
 using gc.infraestructura.Helpers;
 using gc.sitio.Areas.Ventas.Models.VentasCajasCorreccionValores;
@@ -12,6 +13,9 @@ using gc.sitio.core.Servicios.Contratos.Cajas;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using System.Globalization;
+using System.Text.Json.Serialization;
 using static gc.sitio.Areas.Financieros.Controllers.CargarExtractoBancarioController;
 
 namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
@@ -25,7 +29,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 		private readonly IApiVentasServicio _apiVentasServicio;
 		private readonly ICuentaServicio _cuentaServicio;
 		public VentasCorreccionDeValoresFiservController(IOptions<AppSettings> options, IHttpContextAccessor contexto, ILogger<VentasCorreccionDeValoresFiservController> logger,
-														 ICajaServicio cajaServicio, IAdministracionServicio administracionServicio, ICuentaServicio cuentaServicio, 
+														 ICajaServicio cajaServicio, IAdministracionServicio administracionServicio, ICuentaServicio cuentaServicio,
 														 IApiVentasServicio apiVentasServicio) : base(options, contexto, logger)
 		{
 			_setting = options.Value;
@@ -112,7 +116,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					return RedirectToAction("Login", "Token", new { area = "seguridad" });
 				if (string.IsNullOrEmpty(nroProceso))
 					throw new NegocioException("Faltan datos obligatorios: dia");
-				
+
 				model.Sucursal = admDesc;
 				model.Fecha = VtasPVCtlProcesoLista.FirstOrDefault(x => x.caja_nro_proceso == nroProceso)?.caja_habilitacion.ToString("dd/MM/yyyy") ?? string.Empty;
 				model.NroProceso = nroProceso;
@@ -156,14 +160,28 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 		}
 
 		[HttpPost]
-		public JsonResult ImportarArchivo(string json)
+		public JsonResult ImportarArchivo(string json, string fecha)
 		{
 			try
 			{
 				if (!VerificarAutenticacion(out IActionResult redirectResult))
 					return Json(new { error = true, ok = false, mensaje = "No autorizado" });
 
-				JsonTransacciones = json;
+				var transacciones = JsonConvert.DeserializeObject<List<TransaccionFiservModel>>(json);
+				if (transacciones == null || transacciones.Count<=0)
+					return Json(new { error = true, ok = false, mensaje = "No existen registros en el archivo importado" });
+				if (!DateTime.TryParseExact(fecha, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime fechaSalida))
+					return Json(new { error = true, ok = false, mensaje = "Se ha producido un error al intentar obtener la fecha." });
+
+				JsonTransaccionesSource = transacciones;
+
+				var importFiservFile = _apiVentasServicio.ImportarFiservFile(new ImportFiservFileResultRequest() { json_t = json, fecha = fechaSalida }, TokenCookie);
+				if (importFiservFile == null || importFiservFile.Count <= 0)
+					return Json(new { Ok = false, error = true, msg = "Se ha producido un error al intentar procesar el archivo." });
+
+				JsonTransaccionesCierres = importFiservFile.First().json_cierres;
+				JsonTransaccionesCupones = importFiservFile.First().json_cupones;
+				JsonTransaccionesFile = importFiservFile.First().json_file;
 				return Json(new { Ok = true, error = false });
 			}
 			catch (Exception ex)
@@ -192,6 +210,98 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 		{
 			var lista = adms.Select(x => new ComboGenDto { Id = x.Adm_id, Descripcion = x.Adm_nombre });
 			return HelperMvc<ComboGenDto>.ListaGenerica(lista);
+		}
+		#endregion
+
+		#region clases locales
+		public class TransaccionFiservModel
+		{
+			[JsonProperty("n_tran")]
+			public string N_Tran { get; set; } = string.Empty;
+
+			[JsonProperty("fecha")]
+			public string Fecha { get; set; } = string.Empty;
+
+			[JsonProperty("n_term")]
+			public string N_Term { get; set; } = string.Empty;
+
+			[JsonProperty("operacion")]
+			public string Operacion { get; set; } = string.Empty;
+
+			[JsonProperty("estado")]
+			public string Estado { get; set; } = string.Empty;
+
+			[JsonProperty("adquiriente")]
+			public string Adquiriente { get; set; } = string.Empty;
+
+			[JsonProperty("billetera")]
+			public string Billetera { get; set; } = string.Empty;
+
+			[JsonProperty("producto")]
+			public string Producto { get; set; } = string.Empty;
+
+			[JsonProperty("respuesta")]
+			public string Respuesta { get; set; } = string.Empty;
+
+			[JsonProperty("autorizacion")]
+			public string Autorizacion { get; set; } = string.Empty;
+
+			[JsonProperty("moneda")]
+			public string Moneda { get; set; } = string.Empty;
+
+			[JsonProperty("importe")]
+			public decimal? Importe { get; set; }
+
+			[JsonProperty("importe_con_dto")]
+			public decimal? Importe_Con_Dto { get; set; }
+
+			[JsonProperty("comercio")]
+			public string Comercio { get; set; } = string.Empty;
+
+			[JsonProperty("n_term_sello")]
+			public string N_Term_Sello { get; set; } = string.Empty;
+
+			[JsonProperty("propina")]
+			public decimal? Propina { get; set; }
+
+			[JsonProperty("cashback")]
+			public decimal? Cashback { get; set; }
+
+			[JsonProperty("impuesto_dev")]
+			public decimal? Impuesto_Dev { get; set; }
+
+			[JsonProperty("mes_dife")]
+			public string Mes_Dife { get; set; } = string.Empty;
+
+			[JsonProperty("cuota")]
+			public int? Cuota { get; set; }
+
+			[JsonProperty("factura")]
+			public string Factura { get; set; } = string.Empty;
+
+			[JsonProperty("branch")]
+			public string Branch { get; set; } = string.Empty;
+
+			[JsonProperty("impuesto_cod")]
+			public string Impuesto_Cod { get; set; } = string.Empty;
+
+			[JsonProperty("cupon")]
+			public string Cupon { get; set; } = string.Empty;
+
+			[JsonProperty("lote")]
+			public string Lote { get; set; } = string.Empty;
+
+			[JsonProperty("adi")]
+			public string Adi { get; set; } = string.Empty;
+
+			[JsonProperty("tarjeta_n")]
+			public string Tarjeta_N { get; set; } = string.Empty;
+
+			[JsonProperty("tarjeta_v")]
+			public string Tarjeta_V { get; set; } = string.Empty;
+
+			[JsonProperty("tarjeta_mod")]
+			public string Tarjeta_Mod { get; set; } = string.Empty;
 		}
 		#endregion
 	}
