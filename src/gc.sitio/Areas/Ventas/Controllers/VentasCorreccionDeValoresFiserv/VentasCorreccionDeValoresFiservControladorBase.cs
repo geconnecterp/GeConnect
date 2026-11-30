@@ -1,4 +1,5 @@
 ﻿using gc.infraestructura.Core.EntidadesComunes.Options;
+using gc.infraestructura.Dtos;
 using gc.infraestructura.Dtos.Almacen;
 using gc.infraestructura.Dtos.Ventas;
 using gc.sitio.Controllers;
@@ -49,6 +50,24 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			{
 				var json = JsonConvert.SerializeObject(value);
 				_context.HttpContext?.Session.SetString("VtasPVCtlProcesoLista", json);
+			}
+		}
+
+		public string JsonTransacciones
+		{
+			get
+			{
+				var json = _context.HttpContext?.Session.GetString("JsonTransacciones");
+				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
+				{
+					return string.Empty;
+				}
+				return JsonConvert.DeserializeObject<string>(json) ?? string.Empty;
+			}
+			set
+			{
+				var json = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("JsonTransacciones", json);
 			}
 		}
 	}

@@ -4,6 +4,7 @@ using gc.infraestructura.Core.Exceptions;
 using gc.infraestructura.Dtos.Administracion;
 using gc.infraestructura.Dtos.Gen;
 using gc.infraestructura.Dtos.Ventas;
+using gc.infraestructura.EntidadesComunes.Options;
 using gc.infraestructura.Helpers;
 using gc.sitio.Areas.Ventas.Models.VentasCajasCorreccionValores;
 using gc.sitio.core.Servicios.Contratos;
@@ -11,6 +12,7 @@ using gc.sitio.core.Servicios.Contratos.Cajas;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Options;
+using static gc.sitio.Areas.Financieros.Controllers.CargarExtractoBancarioController;
 
 namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 {
@@ -126,6 +128,47 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					Mensaje = ex.Message
 				};
 				return PartialView("_gridMensaje", response);
+			}
+		}
+
+		[HttpPost]
+		public IActionResult AbrirModalImportar()
+		{
+			try
+			{
+				var auth = EstaAutenticado;
+				if (!auth.Item1 || auth.Item2 < DateTime.Now)
+					return RedirectToAction("Login", "Token", new { area = "seguridad" });
+
+				return PartialView("_modal_importar_trans_fiserv");
+			}
+			catch (Exception ex)
+			{
+				RespuestaGenerica<EntidadBase> response = new()
+				{
+					Ok = false,
+					EsError = true,
+					EsWarn = false,
+					Mensaje = ex.Message
+				};
+				return PartialView("_gridMensaje", response);
+			}
+		}
+
+		[HttpPost]
+		public JsonResult ImportarArchivo(string json)
+		{
+			try
+			{
+				if (!VerificarAutenticacion(out IActionResult redirectResult))
+					return Json(new { error = true, ok = false, mensaje = "No autorizado" });
+
+				JsonTransacciones = json;
+				return Json(new { Ok = true, error = false });
+			}
+			catch (Exception ex)
+			{
+				return Json(new { error = true, warn = false, msg = $"Se ha producido un error al intentar obtener los datos." });
 			}
 		}
 
