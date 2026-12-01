@@ -854,6 +854,9 @@ $(function () {
             case 'administrador':
                 abrirModuloAdministrador();
                 break;
+            case 'comprobantes-manuales':
+                window.location.assign($('[data-action="comprobantes-manuales"]').attr('data-url'));
+                break;
             case 'consulta-reportes':
                 window.location.assign(ConsultaComprobantesUrl);
                 break;

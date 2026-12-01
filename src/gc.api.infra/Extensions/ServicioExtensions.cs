@@ -196,6 +196,7 @@ namespace gc.api.infra.Extensions
             services.AddScoped<IApiCajaServicio, ApiCajaServicio>();
             services.AddScoped<IApiProductoFactServicio, ApiProductoFactServicio>();
             services.AddScoped<IApiPagoFactServicio, ApiPagoFactServicio>();
+            services.AddScoped<PuntosVentaManualesServicio>();
             services.AddScoped<IApiNotaCreditoServicio, ApiNotaCreditoServicio>();
             services.AddScoped<IApiRendicionServicio, ApiRendicionServicio>();
             services.AddScoped<CustodiaServicio>();

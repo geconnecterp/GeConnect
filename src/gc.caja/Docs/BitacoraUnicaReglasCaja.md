@@ -1,7 +1,7 @@
 # GECO Caja — Bitácora única de reglas de negocio consolidadas
 
 **Identificador:** CAJA-BITACORA-UNICA  
-**Versión vigente:** 1.97 — 2026-11-30
+**Versión vigente:** 1.98 — 2026-12-01
 **Ámbito:** gc.caja y sus servicios compartidos de Caja.  
 **Archivo canónico:** gc.caja/Docs/BitacoraUnicaReglasCaja.md, dentro de D:/Sis25/git/GeConnect/src.  
 **Cuaderno de referencia:** Arquitectura de Configuración y Acceso al Sistema de Caja.  
@@ -400,6 +400,14 @@ La aclaración técnica y la confirmación posterior del responsable prevalecen 
 
 **NDS-04 — Emisión.** Usar el modo real del puesto para mensajes; no reutilizar un éxito de FE indiscriminadamente. La frase antigua relativa sólo a impresión FE no justifica presentarse como FE en un controlador. [C]
 
+### Comprobantes de venta manuales
+
+**MAN-01 — Identificación.** El operador selecciona una cuenta habilitada y registra un comprobante ya emitido por otro medio para su incorporación a cuenta corriente y al libro IVA. El módulo tiene entrada propia en el menú de Caja. La sucursal del login determina el catálogo de PV manuales mediante `SPGECO_CAJA_PV_Manuales(@adm_id)`. Cada PV figura una vez. La selección determina los tipos permitidos mediante `SPGECO_CAJA_PV_Manuales_Tco(@caja_id)`. Se conserva la identidad de la caja operativa y su proceso/cierre. El número lo transcribe el operador con el prefijo del PV elegido. La fecha de emisión admite desde hoy menos 21 días hasta hoy, inclusive. [C/T]
+
+**MAN-02 — Conceptos y revisión.** Compartir el editor de ND/NC/FS para cargar concepto, neto, cantidad y alícuota. Calcular con el tipo y la letra del catálogo seleccionado. El resumen presenta los importes y percepciones del cálculo de Caja, con sus signos. El operador puede volver al detalle para corregirlo. La sesión del módulo manual mantiene su propio cálculo. [C/T]
+
+**MAN-03 — Registración.** Carlos definió un SP de confirmación específico. La operación lleva `co_tipo=MA`, el contexto de Caja y la identificación del comprobante externo (PV, tipo, número y fecha). Enviar los JSON calculados de productos/conceptos y subtotales, con valores, cancelaciones, uniones y sorteos vacíos (`[]`). La carga termina en registración, sin emisión fiscal ni impresión. La primera etapa llega hasta la revisión. Faltan nombre, parámetros y respuesta del nuevo SP para habilitar la registración. Modificación y eliminación quedaron para una etapa posterior. [C/P: charla con el analista, confirmación del responsable 2026-12-01]
+
 ## 13. Anulación, cambio de valores, rendiciones y cierre
 
 **ANU-01 — Anulación de Cobranza.** Cliente registrado; búsqueda de recibos por fecha inicial hoy, editable. Elegir un único recibo, confirmar con texto claro, signos de interrogación correctos, número e importe. Ocultar Emite. Bloquear la vista mientras confirma y después del éxito para impedir repetir por doble clic. Éxito retorna al menú. La fuente asigna el ajuste a la caja del recibo original; no afecta stock. Referencias: SPGECO_CAJA_B_Cobranzas y SPGECO_Opc_Anula_Cobranza. [C; F: N14]
@@ -794,6 +802,7 @@ Persisten observaciones AUD-06: todos los tipos muestran Sin descripción; el mo
 
 | Versión | Fecha | Cambio y autoridad |
 | --- | --- | --- |
+| 1.98 | 2026-12-01 | MAN-01 a MAN-03. Entrada de comprobantes manuales, catálogos confirmados en desarrollo y revisión del cálculo. Registración pendiente del contrato del DBA. |
 | 1.97 | 2026-11-30 | EMI-33: A4 de Factura A usa cmd_pneto a tres decimales, bloque de cliente en dos columnas y Subtotal=sum(cmd_subtotal_con_iva) de toda la factura. Tres comprobantes existentes y 14 PDFs/458 comprobaciones; tickets A y B/A4 intactos, Reportes compila sin errores. Sin cambios SP, emisión, cobros o impresión. |
 | 1.96 | 2026-11-27 | EMI-32: botón/vista temporal de consulta de comprobantes existentes por tipo/PV/número/repetición, con A4/TK y comparación sólo en pantalla. 65 verificaciones HTTP y revisión Chrome con PDF visibles; Caja compila sin errores. Sin SQL real, emisión, cobro ni impresión; prueba integrada pendiente. |
 | 1.95 | 2026-11-26 | EMI-31: aprobados e implementados los ajustes comunes A/B de EMI-30, manteniendo netos/IVA A y finales/transparencia B. Cuatro muestras ficticias de 3/27 productos, 12 casos sin mutación y 488 comprobaciones PDF; A4 intacto, QR 203 dpi y compilación Reportes sin errores. Sin emisión, cobros o impresión. |

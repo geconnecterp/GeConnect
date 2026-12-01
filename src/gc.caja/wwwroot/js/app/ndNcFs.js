@@ -5,7 +5,8 @@
     'use strict';
 
     const APP_BUSQUEDA = 'ND';
-    const LOG_PREFIX = '[ND/NC/FS]';
+    const manual = window.cabeceraComprobanteManual;
+    const LOG_PREFIX = manual ? '[MANUALES]' : '[ND/NC/FS]';
     const SELECTORES = {
         modal: '#modalIdentificarCliente',
         inputBusqueda: '#txtBuscarCliente',
@@ -114,7 +115,7 @@
 
         $(document).on('click', SELECTORES.btnCancelar, limpiarBusqueda);
 
-        $(document).on('click', SELECTORES.btnSalir, function () {
+        $(document).on('click', [SELECTORES.btnSalir, '#btnSalirManual'].join(', '), function () {
             cancelarOperacion(function () {
                 window.location.href = window.ndcfsMenuCajaUrl || '/';
             });
@@ -343,6 +344,7 @@
         const origen = String(cuenta?.origen || '').trim().toUpperCase();
         if (origen === 'N') return 'El cliente seleccionado no está habilitado.';
         if (origen === 'Q') return 'El proveedor seleccionado no está habilitado.';
+        if (manual && origen === 'F') return 'Seleccione una cuenta registrada para cargar el comprobante manual.';
         if (origen === 'F') return 'Para emitir NC o Factura de Servicio debe seleccionar un cliente registrado con cta_id válido. Consumidor final no está habilitado en este módulo.';
         if (origen !== 'C' && origen !== 'P') return 'El origen de la cuenta no está habilitado para este módulo.';
         if (!String(cuenta?.cta_id ?? cuenta?.id ?? '').trim()) return 'La cuenta seleccionada no posee un cta_id válido.';
@@ -467,7 +469,9 @@
             url: url,
             type: 'POST',
             dataType: 'json',
-            timeout: 30000
+            timeout: 30000,
+            headers: manual?.headers,
+            data: manual ? { cuentaId: cuentaSeleccionada.cta_id || cuentaSeleccionada.id } : undefined
         })
             .done(function (response) {
                 logPaso('Respuesta registro de cuenta', response);
@@ -517,14 +521,15 @@
         calculoActual = null;
         cargarOperaciones(response?.operacionesPermitidas || cuentaSeleccionada?.operacionesPermitidas || []);
         cargarIvaAlicuotas();
-        cargarTiposComprobanteOrigen();
+        if (manual) manual.cargarPuntos();
+        else cargarTiposComprobanteOrigen();
         hidratarDatosCuentaModulo(cuentaSeleccionada || response?.cuenta || {}, 'Conceptos');
         limpiarInputsConcepto();
         renderConceptos();
         actualizarVisibilidadOrigenNc();
         $(SELECTORES.modalConceptos).modal('show');
         setTimeout(function () {
-            $(SELECTORES.neto).trigger('focus');
+            $(manual ? '#manualPv' : SELECTORES.neto).trigger('focus');
         }, 350);
     }
 
@@ -787,6 +792,11 @@
     }
 
     function cargarIvaAlicuotasFallback() {
+        if (manual) {
+            $(SELECTORES.iva).empty().append(new Option('Sin alícuotas disponibles', ''));
+            mostrarMensajeConcepto('No se pudo cargar el catálogo de IVA. Reintente al agregar el concepto.');
+            return;
+        }
         logWarn('Usando fallback local de alicuotas IVA');
         const $select = $(SELECTORES.iva);
         $select.html(`
@@ -799,6 +809,10 @@
     }
 
     function agregarConcepto() {
+        if (manual && !ivaAlicuotasCargadas) {
+            cargarIvaAlicuotas();
+            return;
+        }
         const concepto = {
             concepto: String($(SELECTORES.concepto).val() || '').trim().toUpperCase(),
             cantidad: parsearNumero($(SELECTORES.cantidad).val(), 1),
@@ -939,7 +953,10 @@
             return;
         }
 
+        const identificacion = manual?.leer(cuentaSeleccionada.cta_id || cuentaSeleccionada.id);
+        if (manual && !identificacion) return;
         const request = {
+            manual: identificacion,
             coTipo: coTipo,
             tcoIdOri: obtenerTipoComprobanteOrigen(),
             cmCompteOri: obtenerComprobanteOrigenFormateado(),
@@ -967,6 +984,7 @@
             type: 'POST',
             contentType: 'application/json',
             dataType: 'json',
+            headers: manual?.headers,
             data: JSON.stringify(request),
             timeout: 45000
         })
@@ -1003,7 +1021,7 @@
         const operacion = response?.operacion || {};
         $('#lblNdcfsOperacionCalculo').text(`${operacion.codigo || ''} - ${operacion.descripcion || ''}`.trim());
         $('#lblNdcfsCuentaCalculo').text(cuentaSeleccionada?.cta_denominacion || cuentaSeleccionada?.denominacion || cuentaSeleccionada?.nombre || '-');
-        $('#lblNdcfsOrigenComprobanteCalculo').text(obtenerTextoComprobanteOrigen());
+        $('#lblNdcfsOrigenComprobanteCalculo').text(manual ? manual.resumen(response.manual) : obtenerTextoComprobanteOrigen());
         $('#lblNdcfsCantidadConceptosCalculo').text(String(conceptos.length));
 
         $(SELECTORES.modalConceptos).modal('hide');
@@ -1038,7 +1056,7 @@
             });
         }
 
-        const total = calcularTotalSubtotales(subtotales);
+        const total = manual ? response.calculo.total : calcularTotalSubtotales(subtotales);
         $(SELECTORES.totalCalculo).text(formatearMoneda(total));
     }
 
@@ -1456,7 +1474,8 @@
             url: url,
             type: 'POST',
             dataType: 'json',
-            timeout: 10000
+            timeout: 10000,
+            headers: manual?.headers
         })
             .always(function () {
                 callback?.();
@@ -1598,6 +1617,8 @@
                 return 'Nota de Credito';
             case 'FS':
                 return 'Factura de Servicio';
+            case 'MA':
+                return 'Comprobante manual';
             default:
                 return '';
         }

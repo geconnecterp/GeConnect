@@ -16,6 +16,7 @@
 <div class="cuenta-resumen-compacto" role="group" aria-label="Datos de la cuenta">
     @foreach (var campo in campos)
     {
+        if (ViewData["Manual"] is true && campo.Id == "Emite") continue;
         var id = $"{Model.Item1}{campo.Id}{Model.Item2}";
         <div class="cuenta-resumen-campo cuenta-resumen-@campo.Clase">
             <label for="@id">@campo.Etiqueta</label>

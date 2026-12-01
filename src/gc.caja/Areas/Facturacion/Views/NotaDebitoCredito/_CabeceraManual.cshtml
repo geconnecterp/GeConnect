@@ -1,0 +1,32 @@
+@{
+    var hoy = DateTime.Today;
+}
+<fieldset id="cabeceraManual" class="border rounded p-2"
+          data-puntos="@Url.Action("PuntosManuales")" data-tipos="@Url.Action("TiposManuales")">
+    <legend class="float-none w-auto px-1 fs-6">Comprobante ya emitido</legend>
+    @Html.AntiForgeryToken()
+    <div class="row g-2">
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="manualPv">Punto de venta manual</label>
+            <select id="manualPv" class="form-select" required></select>
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="manualTipo">Tipo de comprobante</label>
+            <select id="manualTipo" class="form-select" required disabled></select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="manualNumero">Número de comprobante</label>
+            <div class="input-group">
+                <span class="input-group-text" id="manualPrefijo">PV</span>
+                <input id="manualNumero" class="form-control" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{1,8}" placeholder="00000000" required />
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label" for="manualFecha">Fecha de emisión</label>
+            <input id="manualFecha" class="form-control" type="date" min="@hoy.AddDays(-21).ToString("yyyy-MM-dd")"
+                   max="@hoy.ToString("yyyy-MM-dd")" value="@hoy.ToString("yyyy-MM-dd")" required />
+        </div>
+    </div>
+    <div id="manualEstado" role="status" class="text-muted small mt-1"></div>
+    <button type="button" id="manualReintentar" class="btn btn-sm btn-outline-secondary d-none mt-1">Reintentar consulta</button>
+</fieldset>

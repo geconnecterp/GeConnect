@@ -23,6 +23,7 @@ namespace gc.sitio.core.Extensions
             services.AddScoped<ICheckoutServicio, CheckoutServicio>();
             services.AddScoped<IFactDiferidaServicio, FactDiferidaServicio>();
             services.AddScoped<ICtaCteServicio, CtaCteServicio>();
+            services.AddScoped<CatalogoComprobantesManuales>();
             services.AddScoped<INotaCreditoServicio, NotaCreditoServicio>();
             services.AddScoped<IRendicionServicio, RendicionServicio>();
             services.AddScoped<IAnulacionCobranzaServicio, AnulacionCobranzaServicio>();
