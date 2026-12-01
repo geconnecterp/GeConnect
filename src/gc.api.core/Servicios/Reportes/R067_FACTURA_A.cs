@@ -175,11 +175,14 @@ namespace gc.api.core.Servicios.Reportes
                 pdf.Add(new Paragraph(" ", fuenteChica) { SpacingAfter = 0f });
             }
             pdf.Add(new Paragraph(" ", fuenteChica) { SpacingAfter = 0f });
+            // Total de la columna final de TODO el comprobante, no sólo de la página.
+            // Los renglones ya incluyen sus impuestos/bonificaciones según FE_D; no se recalculan.
+            var subtotalConIva = productos.Sum(p => p.cmd_subtotal_con_iva);
             FacturaBase.GenerarDetallePaginado(pdf, writer,
                 CrearTablaProductosFacturaA(productos, fuenteChica, fuenteNormalBold),
                 CabeceraContinuacion,
                 (pagina, total) => FacturaBase.CrearPieFacturaA(pdf, encabezado, datosIva,
-                    datosPercepciones, pagina, total, fuenteNormal, fuenteNormalBold, fuenteChica, pagina > 0 ? _logger : null));
+                    datosPercepciones, subtotalConIva, pagina, total, fuenteNormal, fuenteNormalBold, fuenteChica, pagina > 0 ? _logger : null));
         }
 
         private static PdfPTable CrearTablaProductosFacturaA(List<FeDetResDto> productos, Font fuenteChica, Font fuenteNormalBold)
@@ -199,7 +202,7 @@ namespace gc.api.core.Servicios.Reportes
                 FacturaBase.AgregarCeldaProducto(tablaProductos, producto.p_id, fuenteChica, Element.ALIGN_CENTER);
                 FacturaBase.AgregarCeldaProducto(tablaProductos, producto.p_desc, fuenteChica, Element.ALIGN_LEFT);
                 FacturaBase.AgregarCeldaProducto(tablaProductos, FacturaBase.FormatearImporte(producto.cmd_cantidad), fuenteChica, Element.ALIGN_RIGHT);
-                FacturaBase.AgregarCeldaProducto(tablaProductos, FacturaBase.FormatearImporte(producto.cmd_pvta), fuenteChica, Element.ALIGN_RIGHT);
+                FacturaBase.AgregarCeldaProducto(tablaProductos, producto.cmd_pneto.ToString("N3", CultureInfo.GetCultureInfo("es-AR")), fuenteChica, Element.ALIGN_RIGHT);
                 FacturaBase.AgregarCeldaProducto(tablaProductos, FacturaBase.FormatearImporte(producto.cmd_subtotal), fuenteChica, Element.ALIGN_RIGHT);
                 FacturaBase.AgregarCeldaProducto(tablaProductos, FacturaBase.FormatearImporte(producto.cmd_ii), fuenteChica, Element.ALIGN_RIGHT);
                 FacturaBase.AgregarCeldaProducto(tablaProductos, FacturaBase.FormatearImporte(producto.iva_alicuota), fuenteChica, Element.ALIGN_RIGHT);
@@ -310,24 +313,29 @@ namespace gc.api.core.Servicios.Reportes
             Font fuenteNormalBold,
             Font fuenteChica)
         {
-            PdfPTable tablaCliente = new PdfPTable(2);
-            tablaCliente.WidthPercentage = 100;
-            tablaCliente.SetWidths(new float[] { 24f, 76f });
-
-            AgregarFilaDatos(tablaCliente, "CUIT:", encabezado.cm_cuit, fuenteNormalBold, fuenteNormal);
-            AgregarFilaDatos(tablaCliente, "Apellido y Nombre / Razón Social:", encabezado.cm_nombre, fuenteNormalBold, fuenteNormal);
-            AgregarFilaDatos(tablaCliente, "Condición frente al IVA:", encabezado.afip_desc_cli, fuenteNormalBold, fuenteNormal);
-            AgregarFilaDatos(tablaCliente, "Domicilio Comercial:", encabezado.cm_domicilio, fuenteNormalBold, fuenteNormal);
-            AgregarFilaDatos(tablaCliente, "Condición de Venta:", "", fuenteNormalBold, fuenteNormal);
-
-            PdfPCell celdaCliente = new PdfPCell(tablaCliente);
-            celdaCliente.Border = Rectangle.BOX;
-            celdaCliente.Padding = 3f;
-
-            PdfPTable wrapper = new PdfPTable(1);
-            wrapper.WidthPercentage = 100;
-            wrapper.AddCell(celdaCliente);
-
+            // Distribución del modelo de Factura A: CUIT/IVA a la izquierda,
+            // razón social/domicilio a la derecha y condición de venta debajo.
+            var tablaCliente = new PdfPTable(2) { WidthPercentage = 100 };
+            tablaCliente.SetWidths(new[] { 35f, 65f });
+            PdfPCell Dato(string etiqueta, string? valor, int columnas = 1)
+            {
+                var texto = new Phrase();
+                texto.Add(new Chunk(etiqueta + " ", fuenteNormalBold));
+                texto.Add(new Chunk(valor ?? string.Empty, fuenteNormal));
+                return new PdfPCell(texto) {
+                    Border = Rectangle.NO_BORDER, Colspan = columnas,
+                    HorizontalAlignment = Element.ALIGN_LEFT, VerticalAlignment = Element.ALIGN_TOP,
+                    Padding = 1.5f
+                };
+            }
+            tablaCliente.AddCell(Dato("CUIT:", encabezado.cm_cuit));
+            tablaCliente.AddCell(Dato("Apellido y Nombre / Razón Social:", encabezado.cm_nombre));
+            tablaCliente.AddCell(Dato("Condición frente al IVA:", encabezado.afip_desc_cli));
+            tablaCliente.AddCell(Dato("Domicilio Comercial:", encabezado.cm_domicilio));
+            // El contrato FE actual no devuelve condición de venta: no inferirla de otro dato.
+            tablaCliente.AddCell(Dato("Condición de Venta:", string.Empty, 2));
+            var wrapper = new PdfPTable(1) { WidthPercentage = 100 };
+            wrapper.AddCell(new PdfPCell(tablaCliente) { Border = Rectangle.BOX, Padding = 3f });
             pdf.Add(wrapper);
         }
 
@@ -581,42 +589,6 @@ namespace gc.api.core.Servicios.Reportes
                     SpacingAfter = 0f
                 });
             }
-        }
-
-        private void GenerarResumenOperacion(
-            Document pdf,
-            FeResDto encabezado,
-            Image logo,
-            Font fuenteTitulo,
-            Font fuenteSubtitulo,
-            Font fuenteChica,
-            Font fuenteNormalBold)
-        {
-            PdfPTable tabla = new PdfPTable(6);
-            tabla.WidthPercentage = 100;
-            tabla.SetWidths(new float[] { 16f, 12f, 16f, 12f, 16f, 12f });
-
-            AgregarCeldaResumenOperacion(tabla, "Subtotal:", fuenteChica, Element.ALIGN_RIGHT);
-            AgregarCeldaResumenOperacion(tabla, FormatearImporte(encabezado.cm_gravado), fuenteNormalBold, Element.ALIGN_RIGHT);
-            AgregarCeldaResumenOperacion(tabla, "Percep.:", fuenteChica, Element.ALIGN_RIGHT);
-            AgregarCeldaResumenOperacion(tabla, FormatearImporte(encabezado.cm_percepciones), fuenteNormalBold, Element.ALIGN_RIGHT);
-            AgregarCeldaResumenOperacion(tabla, "Rec/Dto.:", fuenteChica, Element.ALIGN_RIGHT);
-            AgregarCeldaResumenOperacion(tabla, FormatearImporte(encabezado.cm_dto), fuenteNormalBold, Element.ALIGN_RIGHT);
-
-            pdf.Add(tabla);
-        }
-
-        private static void AgregarCeldaResumenOperacion(
-            PdfPTable tabla,
-            string texto,
-            Font fuente,
-            int alineacion)
-        {
-            var celda = new PdfPCell(new Phrase(texto, fuente));
-            celda.Border = Rectangle.TOP_BORDER;
-            celda.HorizontalAlignment = alineacion;
-            celda.Padding = 1f;
-            tabla.AddCell(celda);
         }
 
         private void AgregarCeldaSinBorde(PdfPTable tabla, string texto, Font fuente, int alineacion)

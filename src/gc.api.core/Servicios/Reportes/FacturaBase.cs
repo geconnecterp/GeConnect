@@ -338,6 +338,7 @@ namespace gc.api.core.Servicios.Reportes
             FeResDto encabezado,
             List<FeIvaResDto> datosIva,
             List<FePerResDto> datosPercepciones,
+            decimal subtotalConIva,
             int paginaActual,
             int totalPaginas,
             Font fuenteNormal,
@@ -349,7 +350,7 @@ namespace gc.api.core.Servicios.Reportes
             resumen.TotalWidth = pdf.PageSize.Width - pdf.LeftMargin - pdf.RightMargin;
             resumen.SetWidths(new float[] { 16f, 12f, 16f, 12f, 16f, 12f });
             AgregarCeldaResumen(resumen, "Subtotal:", fuenteChica, Element.ALIGN_RIGHT);
-            AgregarCeldaResumen(resumen, FormatearImporte(encabezado.cm_gravado), fuenteNormalBold, Element.ALIGN_RIGHT);
+            AgregarCeldaResumen(resumen, FormatearImporte(subtotalConIva), fuenteNormalBold, Element.ALIGN_RIGHT);
             AgregarCeldaResumen(resumen, "Percep.:", fuenteChica, Element.ALIGN_RIGHT);
             AgregarCeldaResumen(resumen, FormatearImporte(encabezado.cm_percepciones), fuenteNormalBold, Element.ALIGN_RIGHT);
             AgregarCeldaResumen(resumen, "Rec/Dto.:", fuenteChica, Element.ALIGN_RIGHT);
