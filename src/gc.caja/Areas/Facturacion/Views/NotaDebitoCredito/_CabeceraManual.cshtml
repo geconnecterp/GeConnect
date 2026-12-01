@@ -21,10 +21,11 @@
                 <input id="manualNumero" class="form-control" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{1,8}" placeholder="00000000" required />
             </div>
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-md-2 was-validated">
             <label class="form-label" for="manualFecha">Fecha de emisión</label>
             <input id="manualFecha" class="form-control" type="date" min="@hoy.AddDays(-21).ToString("yyyy-MM-dd")"
-                   max="@hoy.ToString("yyyy-MM-dd")" value="@hoy.ToString("yyyy-MM-dd")" required />
+                   max="@hoy.ToString("yyyy-MM-dd")" value="@hoy.ToString("yyyy-MM-dd")" aria-describedby="manualFechaAviso" required />
+            <div id="manualFechaAviso" class="invalid-feedback">Ingrese una fecha entre el @hoy.AddDays(-21).ToString("dd/MM/yyyy") y el @hoy.ToString("dd/MM/yyyy"), inclusive.</div>
         </div>
     </div>
     <div id="manualEstado" role="status" class="text-muted small mt-1"></div>

@@ -11,6 +11,24 @@
     const reintentar = document.getElementById('manualReintentar');
     let consulta = 0;
 
+    const avisoFecha = document.getElementById('manualFechaAviso') || fecha.insertAdjacentElement('afterend', document.createElement('div'));
+    avisoFecha.id = 'manualFechaAviso';
+    avisoFecha.className = 'small text-danger';
+    avisoFecha.setAttribute('aria-live', 'polite');
+    fecha.setAttribute('aria-describedby', avisoFecha.id);
+
+    function actualizarAvisoFecha() {
+        let mensaje = fecha.validationMessage;
+        if (fecha.validity.rangeUnderflow) {
+            mensaje = 'Fecha mínima: ' + fecha.min.split('-').reverse().join('/') + '.';
+        } else if (fecha.validity.rangeOverflow) {
+            mensaje = 'Fecha máxima: ' + fecha.max.split('-').reverse().join('/') + '.';
+        }
+        fecha.classList.toggle('is-invalid', !fecha.validity.valid);
+        fecha.setAttribute('aria-invalid', String(!fecha.validity.valid));
+        if (avisoFecha.textContent !== mensaje) avisoFecha.textContent = mensaje;
+    }
+
     function opciones(select, texto) {
         select.replaceChildren(new Option(texto, ''));
         select.disabled = true;
@@ -68,6 +86,9 @@
         }
     }
 
+    fecha.addEventListener('input', actualizarAvisoFecha);
+    fecha.addEventListener('change', actualizarAvisoFecha);
+    actualizarAvisoFecha();
     pv.addEventListener('change', cargarTipos);
     reintentar.addEventListener('click', () => pv.value ? cargarTipos() : cargarPuntos());
     numero.addEventListener('input', () => numero.setCustomValidity(''));

@@ -1,7 +1,7 @@
 # GECO Caja — Bitácora única de reglas de negocio consolidadas
 
 **Identificador:** CAJA-BITACORA-UNICA  
-**Versión vigente:** 1.98 — 2026-12-01
+**Versión vigente:** 1.100 — 2026-12-01
 **Ámbito:** gc.caja y sus servicios compartidos de Caja.  
 **Archivo canónico:** gc.caja/Docs/BitacoraUnicaReglasCaja.md, dentro de D:/Sis25/git/GeConnect/src.  
 **Cuaderno de referencia:** Arquitectura de Configuración y Acceso al Sistema de Caja.  
@@ -402,7 +402,7 @@ La aclaración técnica y la confirmación posterior del responsable prevalecen 
 
 ### Comprobantes de venta manuales
 
-**MAN-01 — Identificación.** El operador selecciona una cuenta habilitada y registra un comprobante ya emitido por otro medio para su incorporación a cuenta corriente y al libro IVA. El módulo tiene entrada propia en el menú de Caja. La sucursal del login determina el catálogo de PV manuales mediante `SPGECO_CAJA_PV_Manuales(@adm_id)`. Cada PV figura una vez. La selección determina los tipos permitidos mediante `SPGECO_CAJA_PV_Manuales_Tco(@caja_id)`. Se conserva la identidad de la caja operativa y su proceso/cierre. El número lo transcribe el operador con el prefijo del PV elegido. La fecha de emisión admite desde hoy menos 21 días hasta hoy, inclusive. [C/T]
+**MAN-01 — Identificación.** El operador selecciona una cuenta habilitada y registra un comprobante ya emitido por otro medio para su incorporación a cuenta corriente y al libro IVA. El módulo tiene entrada propia en el menú de Caja. La sucursal del login determina el catálogo de PV manuales mediante `SPGECO_CAJA_PV_Manuales(@adm_id)`. Cada PV figura una vez. La selección determina los tipos permitidos mediante `SPGECO_CAJA_PV_Manuales_Tco(@caja_id)`. Se conserva la identidad de la caja operativa y su proceso/cierre. El número lo transcribe el operador con el prefijo del PV elegido. La fecha de emisión admite desde hoy menos 21 días hasta hoy, inclusive. Con la fecha vacía o fuera de ese rango, «Seguir» queda deshabilitado al editar. El motivo permanece visible debajo de la fecha hasta corregirla. Si supera los 21 días, el aviso indica la fecha mínima admitida. Al corregirla, vuelve a habilitarse si hay conceptos cargados y el cálculo está disponible. [C/T]
 
 **MAN-02 — Conceptos y revisión.** Compartir el editor de ND/NC/FS para cargar concepto, neto, cantidad y alícuota. Calcular con el tipo y la letra del catálogo seleccionado. El resumen presenta los importes y percepciones del cálculo de Caja, con sus signos. El operador puede volver al detalle para corregirlo. La sesión del módulo manual mantiene su propio cálculo. [C/T]
 
@@ -802,6 +802,8 @@ Persisten observaciones AUD-06: todos los tipos muestran Sin descripción; el mo
 
 | Versión | Fecha | Cambio y autoridad |
 | --- | --- | --- |
+| 1.100 | 2026-12-01 | MAN-01. El operador ve junto a la fecha de emisión el límite que impide seguir. |
+| 1.99 | 2026-12-01 | MAN-01. El responsable solicita deshabilitar «Seguir» al ingresar una fecha de emisión fuera de rango. |
 | 1.98 | 2026-12-01 | MAN-01 a MAN-03. Entrada de comprobantes manuales, catálogos confirmados en desarrollo y revisión del cálculo. Registración pendiente del contrato del DBA. |
 | 1.97 | 2026-11-30 | EMI-33: A4 de Factura A usa cmd_pneto a tres decimales, bloque de cliente en dos columnas y Subtotal=sum(cmd_subtotal_con_iva) de toda la factura. Tres comprobantes existentes y 14 PDFs/458 comprobaciones; tickets A y B/A4 intactos, Reportes compila sin errores. Sin cambios SP, emisión, cobros o impresión. |
 | 1.96 | 2026-11-27 | EMI-32: botón/vista temporal de consulta de comprobantes existentes por tipo/PV/número/repetición, con A4/TK y comparación sólo en pantalla. 65 verificaciones HTTP y revisión Chrome con PDF visibles; Caja compila sin errores. Sin SQL real, emisión, cobro ni impresión; prueba integrada pendiente. |

@@ -6,6 +6,7 @@
 
     const APP_BUSQUEDA = 'ND';
     const manual = window.cabeceraComprobanteManual;
+    const fechaManual = document.getElementById('manualFecha');
     const LOG_PREFIX = manual ? '[MANUALES]' : '[ND/NC/FS]';
     const SELECTORES = {
         modal: '#modalIdentificarCliente',
@@ -211,6 +212,7 @@
                 window.location.href = window.ndcfsMenuCajaUrl || '/';
             });
         });
+        $(fechaManual).on('input change', actualizarSeguirConceptos);
         $(document).on('click', SELECTORES.btnSeguirConceptos, calcularConceptos);
         $(document).on('click', SELECTORES.btnVolverCalculo, function () {
             $(SELECTORES.modalCalculo).modal('hide');
@@ -873,7 +875,13 @@
         renderConceptos();
     }
 
+    function actualizarSeguirConceptos() {
+        const fechaInvalida = fechaManual && !fechaManual.validity.valid;
+        $(SELECTORES.btnSeguirConceptos).prop('disabled', calculoEnCurso || conceptos.length === 0 || !!fechaInvalida);
+    }
+
     function renderConceptos() {
+        actualizarSeguirConceptos();
         const $tbody = $(SELECTORES.tbodyConceptos);
         $tbody.empty();
 
@@ -886,7 +894,6 @@
                     </td>
                 </tr>
             `);
-            $(SELECTORES.btnSeguirConceptos).prop('disabled', true);
             $(SELECTORES.totalConceptos).text(formatearMoneda(0));
             actualizarEstadoOperacionPorConceptos();
             return;
@@ -919,7 +926,6 @@
         });
 
         $(SELECTORES.totalConceptos).text(formatearMoneda(total));
-        $(SELECTORES.btnSeguirConceptos).prop('disabled', false);
         actualizarEstadoOperacionPorConceptos();
     }
 
@@ -977,7 +983,8 @@
         calculoEnCurso = true;
         calculoActual = null;
         mostrarLoaderNdcfs('Calculando operacion...');
-        $(SELECTORES.btnSeguirConceptos).prop('disabled', true).html('<i class="bx bx-loader-alt bx-spin"></i> CALCULANDO');
+        actualizarSeguirConceptos();
+        $(SELECTORES.btnSeguirConceptos).html('<i class="bx bx-loader-alt bx-spin"></i> CALCULANDO');
 
         $.ajax({
             url: url,
@@ -1009,7 +1016,8 @@
             .always(function () {
                 calculoEnCurso = false;
                 ocultarLoaderNdcfs();
-                $(SELECTORES.btnSeguirConceptos).prop('disabled', conceptos.length === 0).html('<i class="bx bx-right-arrow-circle"></i> SEGUIR');
+                actualizarSeguirConceptos();
+                $(SELECTORES.btnSeguirConceptos).html('<i class="bx bx-right-arrow-circle"></i> SEGUIR');
             });
     }
 
