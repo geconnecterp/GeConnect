@@ -187,7 +187,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 
 				JsonTransaccionesCierres = JsonConvert.DeserializeObject<List<CierreFiservModel>>(importFiservFile.First().json_cierres) ?? new List<CierreFiservModel>();
 				JsonTransaccionesCupones = JsonConvert.DeserializeObject<List<CuponFiservModel>>(importFiservFile.First().json_cupones) ?? new List<CuponFiservModel>();
-				JsonTransaccionesFile = importFiservFile.First().json_file;
+				JsonTransaccionesFile = JsonConvert.DeserializeObject<List<CuponNoEncontradoModel>>(importFiservFile.First().json_file) ?? new List<CuponNoEncontradoModel>();
 				return Json(new { Ok = true, error = false });
 			}
 			catch (Exception ex)
