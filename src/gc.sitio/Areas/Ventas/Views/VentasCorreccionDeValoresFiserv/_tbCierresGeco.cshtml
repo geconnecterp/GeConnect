@@ -64,7 +64,9 @@
 						onclick="selectReg(this, 'tbCierresGeco')"
 						data-nro-proceso="@item.caja_nro_proceso"
 						data-nro-cierre="@item.caja_nro_cierre"
-						data-nro-rend="@item.caja_nro_rend">
+						data-nro-rend="@item.caja_nro_rend"
+						data-cupones-totales="@item.cupones_totales"
+						data-cupones-encontrados="@item.cupones_encontrados">
 						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.caja_nro_proceso) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.caja_nro_proceso, FormatDato.Ninguno)</td>
 						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.caja_nro_cierre) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.caja_nro_cierre, FormatDato.Ninguno)</td>
 						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.caja_nro_rend) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.caja_nro_rend, FormatDato.Ninguno)</td>
@@ -75,7 +77,7 @@
 						<td class="text-center cell-fit-content">
 							@if (item.cupones_totales == item.cupones_encontrados)
 							{
-								<i class="bx bx-check-circle text-primary fs-5"
+								<i class="bx bx-check-circle text-info fs-5"
 								   title="Todos los cupones fueron encontrados"></i>
 							}
 							else

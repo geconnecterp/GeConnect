@@ -72,11 +72,11 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			}
 		}
 
-		public List<CierreFiservModel> JsonTransaccionesCierres
+		public List<CierreFiservModel> ListaTransaccionesCierres
 		{
 			get
 			{
-				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesCierres");
+				var json = _context.HttpContext?.Session.GetString("ListaTransaccionesCierres");
 				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
 				{
 					return [];
@@ -86,15 +86,15 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			set
 			{
 				var json = JsonConvert.SerializeObject(value);
-				_context.HttpContext?.Session.SetString("JsonTransaccionesCierres", json);
+				_context.HttpContext?.Session.SetString("ListaTransaccionesCierres", json);
 			}
 		}
 
-		public List<CuponFiservModel> JsonTransaccionesCupones
+		public List<CuponFiservModel> ListaTransaccionesCupones
 		{
 			get
 			{
-				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesCupones");
+				var json = _context.HttpContext?.Session.GetString("ListaTransaccionesCupones");
 				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
 				{
 					return [];
@@ -104,15 +104,15 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			set
 			{
 				var json = JsonConvert.SerializeObject(value);
-				_context.HttpContext?.Session.SetString("JsonTransaccionesCupones", json);
+				_context.HttpContext?.Session.SetString("ListaTransaccionesCupones", json);
 			}
 		}
 
-		public List<CuponNoEncontradoModel> JsonTransaccionesFile
+		public List<CuponNoEncontradoModel> ListaTransaccionesFile
 		{
 			get
 			{
-				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesFile");
+				var json = _context.HttpContext?.Session.GetString("ListaTransaccionesFile");
 				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
 				{
 					return [];
@@ -122,7 +122,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			set
 			{
 				var json = JsonConvert.SerializeObject(value);
-				_context.HttpContext?.Session.SetString("JsonTransaccionesFile", json);
+				_context.HttpContext?.Session.SetString("ListaTransaccionesFile", json);
 			}
 		}
 

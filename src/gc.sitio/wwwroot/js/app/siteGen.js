@@ -333,6 +333,25 @@ $(function () {
 //    CANCEL: 'C'
 //}
 
+function PostGenAsync(data, url, datatype = "json") {
+
+    return new Promise((resolve, reject) => {
+
+        PostGen(
+            data,
+            url,
+            function (response) {
+                resolve(response);
+            },
+            function (xhr) {
+                reject(xhr);
+            },
+            datatype
+        );
+
+    });
+}
+
 function PostGenHtml(data, path, retorno) {
     PostGen(data, path, retorno, fnError, "HTML");
 }

@@ -35,6 +35,42 @@
 		</div>
 	</div>
 </div>
+<div class="modal fade" id="modalProcesoArqueos" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+	<div class="modal-dialog modal-dialog-centered modal-lg">
+		<div class="modal-content">
+			<div class="modal-header bg-primary text-white">
+				<h5 class="modal-title">
+					Confirmando arqueos
+				</h5>
+			</div>
+			<div class="modal-body">
+				<div class="mb-3">
+					<div class="progress">
+						<div id="pbProcesoArqueos"
+							 class="progress-bar progress-bar-striped progress-bar-animated"
+							 role="progressbar"
+							 style="width:0%">
+							0%
+						</div>
+					</div>
+				</div>
+				<div class="mb-2">
+					<strong id="lblProcesoActual">
+						Iniciando...
+					</strong>
+				</div>
+				<div id="divLogProceso"
+					 style="height:300px;overflow-y:auto;font-size:12px;border:1px solid #dee2e6;padding:10px;background:#fafafa;">
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" id="btnSalirModalConfirmacionDeArqueo">
+					<i class="bx bx-x-circle me-1"></i> Salir
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
 @section scripts {
 	<script type="text/javascript">
 
@@ -45,9 +81,11 @@
 		let importarArchivoUrl = "@Url.Action("ImportarArchivo", "ventascorrecciondevaloresfiserv", new { area = "Ventas" })";
 		let cargarTablaCierresGecoUrl = "@Url.Action("CargarTablaCierresGeco", "ventascorrecciondevaloresfiserv", new { area = "Ventas" })";
 		let cargarTablaCuponesEnGecoUrl = "@Url.Action("CargarTablaCuponesEnGeco", "ventascorrecciondevaloresfiserv", new { area = "Ventas" })";
+		let cargarTablaCuponesNoEncontradosUrl = "@Url.Action("CargarTablaCuponesNoEncontrados", "ventascorrecciondevaloresfiserv", new { area = "Ventas" })";
 		let obtenerPartialDeValoresUrl = '@Url.Action("ObtenerPartialDeValores", "ventascorrecciondevaloresfiserv", new { area = "Ventas" })';
 		let actualizarItemConceptoValorEnDetalleRendUrl = '@Url.Action("ActualizarItemConceptoValorEnDetalleRend", "ventascorrecciondevaloresfiserv", new { area = "Ventas" })';
 		let actualizarDatosPostEditUrl = '@Url.Action("ActualizarDatosPostEdit", "ventascorrecciondevaloresfiserv", new { area = "Ventas" })';
+		let confirmarCtlArqueoUrl = '@Url.Action("ConfirmarCtlArqueo", "ventascorrecciondevaloresfiserv", new { area = "Ventas" })';
 	</script>
 
 	<script src="~/lib/xlsx/xlsx.full.min.js"></script>

@@ -185,9 +185,9 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 				if (importFiservFile == null || importFiservFile.Count <= 0)
 					return Json(new { Ok = false, error = true, msg = "Se ha producido un error al intentar procesar el archivo." });
 
-				JsonTransaccionesCierres = JsonConvert.DeserializeObject<List<CierreFiservModel>>(importFiservFile.First().json_cierres) ?? new List<CierreFiservModel>();
-				JsonTransaccionesCupones = JsonConvert.DeserializeObject<List<CuponFiservModel>>(importFiservFile.First().json_cupones) ?? new List<CuponFiservModel>();
-				JsonTransaccionesFile = JsonConvert.DeserializeObject<List<CuponNoEncontradoModel>>(importFiservFile.First().json_file) ?? new List<CuponNoEncontradoModel>();
+				ListaTransaccionesCierres = JsonConvert.DeserializeObject<List<CierreFiservModel>>(importFiservFile.First().json_cierres) ?? [];
+				ListaTransaccionesCupones = JsonConvert.DeserializeObject<List<CuponFiservModel>>(importFiservFile.First().json_cupones) ?? [];
+				ListaTransaccionesFile = JsonConvert.DeserializeObject<List<CuponNoEncontradoModel>>(importFiservFile.First().json_file) ?? [];
 				return Json(new { Ok = true, error = false });
 			}
 			catch (Exception ex)
@@ -211,9 +211,9 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 				if (importFiservFile == null || importFiservFile.Count <= 0)
 					return Json(new { Ok = false, error = true, msg = "Se ha producido un error al intentar procesar el archivo." });
 
-				JsonTransaccionesCierres = JsonConvert.DeserializeObject<List<CierreFiservModel>>(importFiservFile.First().json_cierres) ?? new List<CierreFiservModel>();
-				JsonTransaccionesCupones = JsonConvert.DeserializeObject<List<CuponFiservModel>>(importFiservFile.First().json_cupones) ?? new List<CuponFiservModel>();
-				JsonTransaccionesFile = JsonConvert.DeserializeObject<List<CuponNoEncontradoModel>>(importFiservFile.First().json_file) ?? new List<CuponNoEncontradoModel>();
+				ListaTransaccionesCierres = JsonConvert.DeserializeObject<List<CierreFiservModel>>(importFiservFile.First().json_cierres) ?? [];
+				ListaTransaccionesCupones = JsonConvert.DeserializeObject<List<CuponFiservModel>>(importFiservFile.First().json_cupones) ?? [];
+				ListaTransaccionesFile = JsonConvert.DeserializeObject<List<CuponNoEncontradoModel>>(importFiservFile.First().json_file) ?? [];
 				return Json(new { Ok = true, error = false });
 			}
 			catch (Exception ex)
@@ -232,7 +232,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					return RedirectToAction("Login", "Token", new { area = "seguridad" });
 
 				var lista = new List<CierreGecoDto>();
-				foreach (var item in JsonTransaccionesCierres)
+				foreach (var item in ListaTransaccionesCierres)
 				{
 					var newItem = new CierreGecoDto() 
 					{
@@ -272,7 +272,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 				if (!auth.Item1 || auth.Item2 < DateTime.Now)
 					return RedirectToAction("Login", "Token", new { area = "seguridad" });
 
-				var listaFiltrada = JsonTransaccionesCupones.Where(x => x.caja_nro_proceso == nro_proceso && x.caja_nro_cierre == nro_cierre && x.caja_nro_rend == caja_nro_rend).ToList();
+				var listaFiltrada = ListaTransaccionesCupones.Where(x => x.caja_nro_proceso == nro_proceso && x.caja_nro_cierre == nro_cierre && x.caja_nro_rend == caja_nro_rend).ToList();
 				var lista = new List<CuponEnGecoDto>();
 				if (listaFiltrada != null && listaFiltrada.Count() > 0)
 				{
@@ -314,6 +314,52 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			}
 		}
 
+		public IActionResult CargarTablaCuponesNoEncontrados()
+		{
+			var model = new CuponesNoEncontradosModel();
+			try
+			{
+				var auth = EstaAutenticado;
+				if (!auth.Item1 || auth.Item2 < DateTime.Now)
+					return RedirectToAction("Login", "Token", new { area = "seguridad" });
+
+				var lista = new List<CuponesNoEncontradosDto>();
+				foreach (var item in ListaTransaccionesFile)
+				{
+					var newItem = new CuponesNoEncontradosDto()
+					{
+						estado = item.estado,
+						fecha = item.fecha,
+						id = item.id,
+						ins_id = item.ins_id,
+						n_term = item.n_term,
+						n_tran = item.n_tran,
+						parte = item.parte,
+						producto = item.producto,
+						rb_dato1_valor = item.rb_dato1_valor, 
+						rb_dato2_valor = item.rb_dato2_valor,
+						rb_dato3_valor = item.rb_dato3_valor,
+						rb_importe = item.rb_importe,
+						rb_opcion_cuota = item.rb_opcion_cuota
+					};
+					lista.Add(newItem);
+				}
+				model.GrillaCuponesNoEncontrados = ObtenerGridCoreSmart<CuponesNoEncontradosDto>(lista);
+				return PartialView("_tbCuponesNoEncontrados", model);
+			}
+			catch (Exception ex)
+			{
+				RespuestaGenerica<EntidadBase> response = new()
+				{
+					Ok = false,
+					EsError = true,
+					EsWarn = false,
+					Mensaje = ex.Message
+				};
+				return PartialView("_gridMensaje", response);
+			}
+		}
+
 		[HttpPost]
 		public IActionResult ObtenerPartialDeValores(string ins_id, int rend_item, string caja_nro_proceso, int caja_nro_cierre, int caja_nro_rend)
 		{
@@ -328,7 +374,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 
 				var item = new CuponFiservModel();
 				if (!string.IsNullOrWhiteSpace(caja_nro_proceso) && !string.IsNullOrEmpty(ins_id))
-					item = JsonTransaccionesCupones.Where(x => x.ins_id == ins_id && x.caja_nro_proceso == caja_nro_proceso && x.caja_nro_cierre == caja_nro_cierre && x.caja_nro_rend == caja_nro_rend && x.rend_item == rend_item).FirstOrDefault();
+					item = ListaTransaccionesCupones.Where(x => x.ins_id == ins_id && x.caja_nro_proceso == caja_nro_proceso && x.caja_nro_cierre == caja_nro_cierre && x.caja_nro_rend == caja_nro_rend && x.rend_item == rend_item).FirstOrDefault();
 
 				//string partialName = $"_partial_modal_{ins_id}_{rend_item}_{caja_nro_proceso}_{caja_nro_cierre}_{caja_nro_rend}";
 				string partialName = $"_partial_modal_TC";
@@ -392,7 +438,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					throw new NegocioException(msg);
 				}
 
-				var lista = JsonTransaccionesCupones;
+				var lista = ListaTransaccionesCupones;
 
 				var item = lista
 					.Where(x => x.caja_nro_proceso == caja_nro_proceso &&
@@ -444,6 +490,74 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			catch (Exception ex)
 			{
 				return Json(new { Ok = false, error = true, msg = ex.Message });
+			}
+		}
+
+		[HttpPost]
+		public JsonResult ConfirmarCtlArqueo(ConfirmarCtlArqueoRequest request)
+		{
+			try
+			{
+				if (!VerificarAutenticacion(out IActionResult redirectResult))
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						msg = "No autorizado"
+					});
+				}
+
+				if (request == null)
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						msg = "No se ha recepcionado un request válido."
+					});
+				}
+
+				//var resultado = _apiVentasServicio.ConfirmarCtlArqueo(request, TokenCookie).Result;
+				//if (resultado != null && !resultado.Ok)
+				//{
+				//	return Json(new
+				//	{
+				//		Ok = false,
+				//		error = true,
+				//		caja_nro_proceso = request.caja_nro_proceso,
+				//		caja_nro_cierre = request.caja_nro_cierre,
+				//		caja_nro_rend = request.caja_nro_rend,
+				//		msg = $"Error al procesar Proceso {request.caja_nro_proceso} - Cierre {request.caja_nro_cierre} - Rend {request.caja_nro_rend}",
+				//		timestamp = DateTime.Now.ToString("HH:mm:ss")
+				//	});
+				//}
+				// SIMULACIÓN TEMPORAL
+				Task.Delay(500).Wait();
+
+				return Json(new
+				{
+					Ok = true,
+					error = false,
+					caja_nro_proceso = request.caja_nro_proceso,
+					caja_nro_cierre = request.caja_nro_cierre,
+					caja_nro_rend = request.caja_nro_rend,
+					msg = $"Procesado correctamente.",
+					timestamp = DateTime.Now.ToString("HH:mm:ss")
+				});
+			}
+			catch (Exception ex)
+			{
+				return Json(new
+				{
+					Ok = false,
+					error = true,
+					caja_nro_proceso = request?.caja_nro_proceso,
+					caja_nro_cierre = request?.caja_nro_cierre,
+					caja_nro_rend = request?.caja_nro_rend,
+					msg = ex.Message,
+					timestamp = DateTime.Now.ToString("HH:mm:ss")
+				});
 			}
 		}
 
