@@ -309,6 +309,7 @@ function EnviarJsonFiserv(registrosFiserv) {
 }
 
 function ActualizarDatosPostEdit() {
+	AbrirWaiting("Actualizando vistas...");
 	var data = {
 		fecha: $("#FechaProceso").val()
 	};
@@ -598,11 +599,9 @@ function GuardarDetalleDeValor(ins_id) {
 			}, false, ["Aceptar"], "error!", null);
 		}
 		else {
-			AbrirWaiting("Actualizando datos en tabla...");
-			ActualizarGrillas();
+			ActualizarDatosPostEdit();
 			existe_edicion = true;
 			$("#modalEdicionDeValores").modal("hide");
-			CerrarWaiting();
 		}
 	});
 }
