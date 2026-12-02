@@ -31,15 +31,23 @@
 						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.id) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.id, FormatDato.Ninguno)</td>
 						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.fecha) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.fecha, FormatDato.Fecha)</td>
 						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.producto) text-start cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.producto, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.nro_trans) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.nro_trans, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.nro_term) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.nro_term, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.tc_tra) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.tc_tra, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.lote) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.lote, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.cupon) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.cupon, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.importe) text-end cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.importe, FormatDato.Monto)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.proceso_cierre) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.proceso_cierre, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.n_tran) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.n_tran, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.n_term) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.n_term, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.rb_dato1_valor) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato1_valor, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.rb_dato2_valor) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato2_valor, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.rb_dato3_valor) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato3_valor, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.rb_importe) text-end cell-fit-content">@GridHelper.FormatearDato(item.rb_importe, FormatDato.Monto, true)</td>
+						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.parte) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.parte, FormatDato.Ninguno)</td>
 					</tr>
 				}
+			}
+			else
+			{
+				<tr>
+					<td colspan="10" class="text-center text-muted py-2">
+						<i class="bx bx-info-circle me-1"></i>No hay cupones FISERV
+					</td>
+				</tr>
 			}
 		</tbody>
 	</table>

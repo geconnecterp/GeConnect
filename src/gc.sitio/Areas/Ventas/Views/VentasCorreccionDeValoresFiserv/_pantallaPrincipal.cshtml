@@ -2,8 +2,18 @@
 @model PantallaPrincipalFiservModel
 @{
 }
+<style>
+	.ancho-botones {
+		width: 140px;
+	}
+
+	.ancho-container {
+		padding-left: 5px;
+		padding-right: 5px;
+	}
+</style>
 @Html.Hidden("FechaProceso", Model.Fecha)
-<div class="container-fluid min-vh-100 d-flex flex-column">
+<div class="container-fluid min-vh-100 d-flex flex-column ancho-container">
 	<div class="row mb-1">
 		<div class="col-12">
 			<div class="p-1 border rounded bg-light">
@@ -19,7 +29,7 @@
 		</div>
 	</div>
 	<div class="row col-12">
-		<div class="col-4" style="padding-right: 5px;">
+		<div class="col-5" style="padding-right: 5px;">
 			<div class="grid-golden">
 				<div class="grid-golden-header">
 					<div class="row align-items-md-center">
@@ -46,27 +56,27 @@
 						</div>
 					</div>
 				</div>
-				<div class="grid-golden-body" id="CierresGeco">
+				<div class="grid-golden-body" id="divCuponesEnGeco">
 					<partial name="_tbCuponesEnGeco" model="new CuponesEnGecoModel()" />
 				</div>
 			</div>
 		</div>
-		<div class="col-2" style="padding-left: 0px; padding-right: 0px;">
+		<div class="col-1" style="padding-left: 0px; padding-right: 0px;">
 			<div class="d-flex flex-column gap-1">
-				<button id="btnCargarArchivo" class="btn btn-sm btn-info">
+				<button id="btnCargarArchivo" class="btn btn-sm btn-info ancho-botones">
 					<i class="bx bx-import"></i> Cargar Archivo
 				</button>
-				<button id="btnConfirmarArqueo" class="btn btn-sm btn-primary">
+				<button id="btnConfirmarArqueo" class="btn btn-sm btn-primary ancho-botones">
 					<i class="bx bx-check"></i> Confirmar Arqueo
 				</button>
-				<button id="btnSalir" class="btn btn-sm btn-danger">
+				<button id="btnSalir" class="btn btn-sm btn-danger ancho-botones">
 					<i class="bx bx-x-circle"></i> Salir
 				</button>
 			</div>
 		</div>
 	</div>
 	<div class="row col-12 mt-3">
-		<div class="col-10">
+		<div class="col-11">
 			<div class="grid-golden">
 				<div class="grid-golden-header">
 					<div class="row align-items-md-center">
@@ -82,9 +92,9 @@
 				</div>
 			</div>
 		</div>
-		<div class="col-2" style="padding-left: 0px; padding-right: 0px;">
+		<div class="col-1" style="padding-left: 0px; padding-right: 0px;">
 			<div class="d-flex flex-column gap-1">
-				<button id="btnAgregarCupon" class="btn btn-sm btn-info">
+				<button id="btnAgregarCupon" class="btn btn-sm btn-info ancho-botones">
 					<i class="bx bx-plus"></i> Cargar Archivo
 				</button>
 			</div>

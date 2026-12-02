@@ -39,4 +39,9 @@ namespace gc.infraestructura.Dtos.Ventas
 		public bool pendiente { get; set; } //Viene desde el registro seleccionado de la clase VtasPVCtlRendDto
 		public bool puede_editar_importe => tcf_id != "EF";
 	}
+
+	public class VtasPVCtlRendDetalleFiservDto : VtasPVCtlRendDetalleDto
+	{ 
+		public string estado { get; set; } = string.Empty;
+	}
 }

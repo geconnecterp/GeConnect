@@ -72,16 +72,16 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			}
 		}
 
-		public string JsonTransaccionesCierres
+		public List<CierreFiservModel> JsonTransaccionesCierres
 		{
 			get
 			{
 				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesCierres");
 				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
 				{
-					return string.Empty;
+					return [];
 				}
-				return JsonConvert.DeserializeObject<string>(json) ?? string.Empty;
+				return JsonConvert.DeserializeObject<List<CierreFiservModel>>(json) ?? [];
 			}
 			set
 			{
@@ -90,16 +90,16 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			}
 		}
 
-		public string JsonTransaccionesCupones
+		public List<CuponFiservModel> JsonTransaccionesCupones
 		{
 			get
 			{
 				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesCupones");
 				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
 				{
-					return string.Empty;
+					return [];
 				}
-				return JsonConvert.DeserializeObject<string>(json) ?? string.Empty;
+				return JsonConvert.DeserializeObject<List<CuponFiservModel>>(json) ?? [];
 			}
 			set
 			{
@@ -108,16 +108,16 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			}
 		}
 
-		public string JsonTransaccionesFile
+		public List<CuponNoEncontradoModel> JsonTransaccionesFile
 		{
 			get
 			{
 				var json = _context.HttpContext?.Session.GetString("JsonTransaccionesFile");
 				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
 				{
-					return string.Empty;
+					return [];
 				}
-				return JsonConvert.DeserializeObject<string>(json) ?? string.Empty;
+				return JsonConvert.DeserializeObject<List<CuponNoEncontradoModel>>(json) ?? [];
 			}
 			set
 			{
@@ -126,5 +126,22 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 			}
 		}
 
+		public List<ABMChequeListaDto> ChequesLista
+		{
+			get
+			{
+				var json = _context.HttpContext?.Session.GetString("ChequesLista") ?? string.Empty;
+				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
+				{
+					return new List<ABMChequeListaDto>();
+				}
+				return JsonConvert.DeserializeObject<List<ABMChequeListaDto>>(json) ?? [];
+			}
+			set
+			{
+				var json = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("ChequesLista", json);
+			}
+		}
 	}
 }

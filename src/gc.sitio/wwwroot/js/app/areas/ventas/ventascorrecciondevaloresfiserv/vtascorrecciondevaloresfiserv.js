@@ -3,6 +3,40 @@ let sucDesc_selected = null;
 let sucId_selected = null;
 let diaId_selected = null;
 let fechaProceso_selected = null;
+let fila_cierre_seleccionada_actual = null;
+let fila_cupon_seleccionada_actual = null;
+let caja_nro_proceso_selected = null;
+let caja_nro_cierre_selected = null;
+let caja_nro_rend_selected = null;
+let cupon_caja_nro_proceso_selected = null;
+let cupon_caja_nro_cierre_selected = null;
+let cupon_caja_nro_rend_selected = null;
+let cupon_rend_item_selected = null;
+let cupon_ins_id_selected = null;
+
+const reglasValidacion = {
+	"TC": ["#listaMediosDePago", "#NroTarjeta", "#Lote", "#Cupon", "#Importe"],
+	"TD": ["#listaMediosDePago", "#NroTarjeta", "#Lote", "#Cupon", "#Importe"],
+
+	"MU": ["#listaMediosDePago", "#Titular", "#NroOrden", "#Cuit", "#Importe"],
+	"BA": ["#listaMediosDePago", "#NroDeposito", "#Importe"],
+
+	"CH": ["#listaBcoCheqs", "#NroCheque", "#Plaza", "#FechaVto", "#Importe", "#Rel01"],
+
+	"CI": ["Certificado", "CUIT", "Rel01", "FechaEmision", "Importe"]
+};
+
+const camposPorModal = {
+	"TC": ["listaMediosDePago", "NroTarjeta", "Lote", "Cupon", "Importe"],
+	"TD": ["listaMediosDePago", "NroTarjeta", "Lote", "Cupon", "Importe"],
+
+	"MU": ["MedioDePagoSeleccionado", "Titular", "NroOrden", "Cuit", "Importe"],
+	"BA": ["listaMediosDePago", "Banco", "NroCuenta", "NroDeposito", "Importe"],
+
+	"CH": ["BcoCheqsSeleccionado", "NroCheque", "Plaza", "FechaVto", "Importe", "Rel01"],
+
+	"CI": ["Certificado", "CUIT", "Rel01", "FechaEmision", "Importe"]
+};
 
 $(function () {
 	if ($("#divDetalle").is(":visible")) {
@@ -100,6 +134,7 @@ function InicializarBusqueda() {
 
 function CargarEventosEnPantallaPrincipal() {
 	$(document).on("click", "#btnCargarArchivo", abrirModalImportar);
+	$("#btnAgregarCupon").prop("disabled", true);
 }
 
 function abrirModalImportar() {
@@ -245,6 +280,7 @@ function validateFile(file) {
 	return true;
 }
 
+
 function formatFileSize(bytes) {
 	if (bytes === 0) return '0 Bytes';
 
@@ -266,9 +302,505 @@ function EnviarJsonFiserv(registrosFiserv) {
 	PostGen(data, importarArchivoUrl, function (html) {
 		const $modal = $("#modalImportarArchivo");
 		$modal.modal('hide');
-		//ActualizarGrillas();
+		ActualizarGrillas();
+		ActualizarEstadosDeBotones();
 		CerrarWaiting();
 	});
+}
+
+function ActualizarDatosPostEdit() {
+	var data = {
+		fecha: $("#FechaProceso").val()
+	};
+	PostGen(data, actualizarDatosPostEditUrl, function (html) {
+		const $modal = $("#modalImportarArchivo");
+		$modal.modal('hide');
+		ActualizarGrillas();
+		ActualizarEstadosDeBotones();
+		CerrarWaiting();
+	});
+}
+
+function ActualizarGrillas() {
+	//cargar tabla Cierres Geco
+	var data = {};
+	PostGenHtml(data, cargarTablaCierresGecoUrl, function (html) {
+		$("#divCierresGeco").html(html);
+		CargarEventosEnTabCierresGeco();
+		CerrarWaiting();
+	});
+
+}
+
+function SeleccionarPrimeraFilaCierres() {
+
+	const $primera = $("#tbCierresGeco tbody tr.fila-dato").first();
+
+	if ($primera.length === 0)
+		return;
+
+	fila_cierre_seleccionada_actual = $primera;
+
+	$("#tbCierresGeco tbody tr").removeClass("selected-row");
+	$primera.addClass("selected-row");
+
+	ProcesarSeleccionFilaCierres($primera);
+}
+
+function ProcesarSeleccionFilaCierres($fila) {
+
+	// Quitar selección previa
+	$("#tbCierresGeco tbody tr").removeClass("selected-row");
+
+	// Marcar fila seleccionada
+	$fila.addClass("selected-row");
+
+	// Guardar referencia
+	fila_cierre_seleccionada_actual = $fila;
+
+	// Guardar valores seleccionados
+	caja_nro_proceso_selected = $fila.data("nro-proceso");
+	caja_nro_cierre_selected = $fila.data("nro-cierre");
+	caja_nro_rend_selected = $fila.data("nro-rend");
+
+	// Cargar grilla de cupones en GECO
+	if (caja_nro_proceso_selected) {
+		CargarGrillaCuponesEnGeco();
+	}
+}
+
+function CargarGrillaCuponesEnGeco() {
+	if (!validarCierreSeleccionado()) {
+		AbrirMensaje("ATENCIÓN", "Debe seleccionar un Cierre.", function () {
+			$("#msjModal").modal("hide");
+			return;
+		}, false, ["Aceptar"], "error!", null);
+	}
+	else {
+		var data = { nro_proceso: caja_nro_proceso_selected, nro_cierre: caja_nro_cierre_selected, caja_nro_rend: caja_nro_rend_selected };
+		AbrirWaiting("Cargando datos de cupones de Cierre seleccionado...");
+		PostGenHtml(data, cargarTablaCuponesEnGecoUrl, function (html) {
+			CerrarWaiting();
+			$("#divCuponesEnGeco").html(html);
+			InicializaEventosGrillaCuponesEnGeco();
+		});
+	}
+}
+
+function InicializaEventosGrillaCuponesEnGeco() {
+	$(document).off("click", "#tbCuponesEnGeco tbody tr");
+	$(document).on("click", "#tbCuponesEnGeco tbody tr", function (e) {
+
+		if ($(e.target).is("button, a, .btn, i")) return;
+
+		const $nuevaFila = $(this);
+		ProcesarSeleccionFila($nuevaFila);
+	});
+
+	$(document).off("click", ".btnEditarValor");
+	$(document).on("click", ".btnEditarValor", function (e) {
+		e.stopPropagation(); // evita seleccionar la fila
+
+		const $btn = $(this);
+
+		const ins_id = $btn.data("ins-id");
+		const caja_nro_proceso = $btn.data("nro-proceso");
+		const caja_nro_cierre = $btn.data("nro-cierre");
+		const caja_nro_rend = $btn.data("nro-rend");
+		const rend_item = $btn.data("rend-item");
+
+		// Lógica de edición
+		AbrirModalEditarValor(ins_id, caja_nro_proceso, caja_nro_cierre, caja_nro_rend, rend_item);
+	});
+}
+
+function ProcesarSeleccionFila($fila) {
+
+	// Quitar selección previa
+	$("#tbCuponesEnGeco tbody tr").removeClass("selected-row");
+
+	// Marcar fila seleccionada
+	$fila.addClass("selected-row");
+
+	// Guardar referencia a la fila actual
+	fila_cupon_seleccionada_actual = $fila;
+
+	// Guardar valores seleccionados
+	cupon_caja_nro_proceso_selected = $fila.data("nro-proceso");
+	cupon_caja_nro_cierre_selected = $fila.data("nro-cierre");
+	cupon_caja_nro_rend_selected = $fila.data("nro-rend");
+	cupon_rend_item_selected = $fila.data("rend-item");
+	cupon_ins_id_selected = $fila.data("ins-id");
+}
+
+function CargarEventosEnTabCierresGeco() {
+	SeleccionarPrimeraFilaCierres();
+
+	$(document).off("click", "#tbCierresGeco tbody tr");
+	$(document).on("click", "#tbCierresGeco tbody tr", function (e) {
+
+		if ($(e.target).is("button, a, .btn, i")) return;
+
+		const $nuevaFila = $(this);
+		ProcesarSeleccionFilaCierres($nuevaFila);
+	});
+}
+
+function CargarEventosEnTabCuponesGeco() {
+	
+}
+
+function AbrirModalEditarValor(ins_id, caja_nro_proceso, caja_nro_cierre, caja_nro_rend, rend_item) {
+	if (ins_id == "") {
+		AbrirMensaje("ATENCIÓN", "Faltan datos...", function () {
+			$("#msjModal").modal("hide");
+			return true;
+		}, false, ["Aceptar"], "error!", null);
+	}
+	else {
+		AbrirWaiting("Cargando datos...");
+		var data = { ins_id, caja_nro_proceso, caja_nro_cierre, caja_nro_rend, rend_item };
+		PostGenHtml(data, obtenerPartialDeValoresUrl, function (obj) {
+			$("#divEdicionDeValores").html(obj);
+
+			getMaskForMoneyType("#Importe");
+			$(document).off("click", "#btnAceptarDesdeModalValores");
+			$(document).on("click", "#btnAceptarDesdeModalValores", function () {
+				ConfirmarGuardarDetalleDeValor(ins_id);
+			});
+
+			getMaskForCardNumber("#NroTarjeta");
+			inicializarCamposTC_TD();
+			CargarCamposEnTC_TD();
+			
+			const $modal = $("#modalEdicionDeValores");
+			$modal.data("tcf-id", "TC");
+			$modal.data("ins-id", ins_id);
+			//$modal.data("ins-detalle", ins_detalle);
+			$modal.data("rend-item", rend_item);
+
+			$modal.modal({
+				backdrop: 'static',
+			});
+			// Activar navegación con ENTER
+			habilitarNavegacionEnModal("#modalEdicionDeValores");
+			$modal.modal('show');
+
+			CerrarWaiting();
+			return true
+
+		});
+	}
+}
+
+function ConfirmarGuardarDetalleDeValor(ins_id) {
+	if (!ValidarGuardarDetalleDeValor(ins_id)) {
+		AbrirMensaje("ATENCIÓN", "Existen datos incompletos, por favor revise.", function () {
+			$("#msjModal").modal("hide");
+			return true;
+		}, false, ["Aceptar"], "error!", null);
+	}
+	else {
+		AbrirMensaje("ATENCIÓN", `¿Esta seguro que desea guardar los datos ingresados?`, function (e) {
+			$("#msjModal").modal("hide");
+			switch (e) {
+				case "SI":
+					GuardarDetalleDeValor(ins_id);
+					break;
+				case "NO":
+					break;
+				default: //NO
+					break;
+			}
+			return true;
+		}, true, ["SI", "NO"], "question!", null);
+	}
+}
+
+function GuardarDetalleDeValor(ins_id) {
+	// Obtener datos del modal
+	const data = obtenerDatosDelModal("TC");
+
+	if (!data) {
+		AbrirMensaje("ATENCIÓN", "Se ha producido un error al intentar obtener los datos para guardar.", function () {
+			$("#msjModal").modal("hide");
+			return true;
+		}, false, ["Aceptar"], "error!", null);
+		return;
+	}
+	const resultadoValidacion = validarCamposObligatorios("TC");
+	if (!resultadoValidacion.ok) {
+		AbrirMensaje("ATENCIÓN", resultadoValidacion.mensaje, function () {
+			$("#msjModal").modal("hide");
+			return true;
+		}, false, ["Aceptar"], "error!", null);
+		return;
+	}
+	// URL según tipo de medio de pago
+	let request;
+	let url = "";
+	let tcf_id = "TC";
+	switch (tcf_id) {
+		case "TC":
+		case "TD":
+			url = actualizarItemConceptoValorEnDetalleRendUrl;
+			request = new ObjValorCorreccionVtaPV(tcf_id, data.NroTarjeta, "Tarjeta", data.Lote, "Lote", data.Cupon, "Cupon", data.Importe, obtenerFechaActualISO(), "");
+			break;
+		default:
+			AbrirMensaje("ATENCIÓN", "El tipo de instrumento no tiene asociado un marco de guardado.", function () {
+				$("#msjModal").modal("hide");
+				return true;
+			}, false, ["Aceptar"], "error!", null);
+			return;
+	}
+	const $modal = $("#modalEdicionDeValores");
+	//const ins_id = $modal.data("ins-id");
+	let ins_id_2 = "";
+	let ins_des = "";
+	if (data.listaMediosDePago != undefined) {
+		let ins = data.listaMediosDePago.split("#");
+		if (ins.length > 1) {
+			ins_id_2 = ins[0];
+			ins_des = ins[1];
+		}
+	}
+	else {
+		ins_id_2 = $("#ins_id").val();
+		ins_des = $("#ins_desc").val();
+	}
+	console.log("ins_id", ins_id_2);
+	console.log("ins_des", ins_des);
+	//const ins_detalle = $modal.data("ins-detalle");
+	const rend_item = $modal.data("rend-item");
+
+	debeSeleccionarItemEditado = true;
+	rend_item_editado = rend_item;
+	request.ins_id = ins_id_2;
+	request.ins_des = ins_des;
+	var dataToSend = {
+		caja_nro_proceso: caja_nro_proceso_selected,
+		caja_nro_cierre: caja_nro_cierre_selected,
+		caja_nro_rend: caja_nro_rend_selected,
+		tcf_id: tcf_id,
+		ins_id: ins_id_2,
+		ins_des: ins_des,
+		rend_item: rend_item,
+		detalle: request
+	};
+	AbrirWaiting("Actualizando valor...");
+	PostGen(dataToSend, url, function (obj) {
+		CerrarWaiting();
+		if (obj.error === true || obj.warn === true) {
+			AbrirMensaje("ATENCIÓN", obj.msg, function () {
+				$("#msjModal").modal("hide");
+				existe_edicion = false;
+				return true;
+			}, false, ["Aceptar"], "error!", null);
+		}
+		else {
+			AbrirWaiting("Actualizando datos en tabla...");
+			ActualizarGrillas();
+			existe_edicion = true;
+			$("#modalEdicionDeValores").modal("hide");
+			CerrarWaiting();
+		}
+	});
+}
+
+function validarCamposObligatorios(tcf_id) {
+
+	const campos = reglasValidacion[tcf_id];
+	if (!campos) return true;
+
+	for (const selector of campos) {
+
+		const $campo = $(selector);
+		if ($campo.length === 0) continue;
+
+		const valor = ($campo.val() || "").trim();
+
+		// Validación básica
+		if (valor === "" || valor === "Seleccionar") {
+			marcarError($campo);
+			return { ok: false, mensaje: `El campo ${obtenerNombreCampo(selector)} es obligatorio` };
+		}
+
+		// Validación CUIT
+		if (selector === "#Cuit" && !validarCUIT(valor)) {
+			marcarError($campo);
+			return { ok: false, mensaje: "El CUIT ingresado no es válido" };
+		}
+
+		// Validación tarjeta (Luhn)
+		if (selector === "#NroTarjeta" && valor === "") {
+			marcarError($campo);
+			return false;
+		}
+		//if (selector === "#NroTarjeta" && !validarTarjetaLuhn(valor)) {
+		//	marcarError($campo);
+		//	return { ok: false, mensaje: "El número de tarjeta no es válido" };
+		//}
+
+		// Validación fecha cheque
+		if (selector === "#FechaVto" && !validarFechaCheque(valor)) {
+			marcarError($campo);
+			return { ok: false, mensaje: "La fecha de vencimiento no puede ser pasada" };
+		}
+	}
+
+	return { ok: true, mensaje: "" };
+
+	function marcarError($c) {
+		$c.focus(); // 🔥 foco inmediato
+	}
+}
+
+function obtenerNombreCampo(selector) {
+	switch (selector) {
+		case "#listaMediosDePago": return "Medio de Pago";
+		case "#NroTarjeta": return "Número de Tarjeta";
+		case "#Lote": return "Lote";
+		case "#Cupon": return "Cupón";
+		case "#Importe": return "Importe";
+		case "#Titular": return "Titular";
+		case "#NroOrden": return "Número de Orden";
+		case "#Cuit": return "CUIT";
+		case "#listaBcoCheqs": return "Banco";
+		case "#NroCheque": return "Número de Cheque";
+		case "#Plaza": return "Plaza";
+		case "#FechaVto": return "Fecha de Vencimiento";
+		case "#Rel01": return "Cliente";
+		default: return selector;
+	}
+}
+
+function validarCUIT(cuit) {
+	cuit = cuit.replace(/\D/g, "");
+
+	if (cuit.length !== 11) return false;
+
+	const coef = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+	let suma = 0;
+
+	for (let i = 0; i < 10; i++) {
+		suma += parseInt(cuit[i]) * coef[i];
+	}
+
+	let resto = suma % 11;
+	let digito = resto === 0 ? 0 : resto === 1 ? 9 : 11 - resto;
+
+	return digito === parseInt(cuit[10]);
+}
+
+function validarTarjetaLuhn(numero) {
+	numero = numero.replace(/\D/g, "");
+
+	let suma = 0;
+	let alternar = false;
+
+	for (let i = numero.length - 1; i >= 0; i--) {
+		let n = parseInt(numero[i]);
+
+		if (alternar) {
+			n *= 2;
+			if (n > 9) n -= 9;
+		}
+
+		suma += n;
+		alternar = !alternar;
+	}
+
+	return (suma % 10) === 0;
+}
+
+function validarFechaCheque(fechaStr) {
+	if (!fechaStr) return false;
+
+	const hoy = new Date();
+	hoy.setHours(0, 0, 0, 0);
+
+	const fecha = new Date(fechaStr);
+	fecha.setHours(0, 0, 0, 0);
+
+	return fecha >= hoy;
+}
+
+function obtenerDatosDelModal(tcf_id) {
+
+	const campos = camposPorModal[tcf_id];
+	if (!campos) return null;
+
+	const data = {};
+
+	campos.forEach(nombre => {
+		const selector = `#${nombre}`;
+		const $campo = $(selector);
+
+		if ($campo.length > 0) {
+
+			if (nombre === "Importe") {
+
+				const unmasked = $campo.inputmask("unmaskedvalue");
+				data[nombre] = parseFloat(unmasked || "0");
+
+			} else if (nombre === "listaMediosDePago") {
+
+				const val = $campo.val(); // ID
+				const texto = $campo.find("option:selected").text(); // "(TC01) Visa Crédito"
+
+				// Quitar "(TC01)" del texto
+				const textoLimpio = texto.replace(/\(.*?\)\s*/g, "").trim();
+
+				// Concatenar ID#Texto
+				data[nombre] = `${val}#${textoLimpio}`;
+
+			} else {
+
+				data[nombre] = $campo.val();
+			}
+		}
+	});
+
+	data["tcf_id"] = tcf_id;
+
+	return data;
+}
+
+function ValidarGuardarDetalleDeValor(tcf_id) {
+	const campos = reglasValidacion[tcf_id];
+	if (!campos) return true; // si no hay reglas, no valida
+
+	let valido = true;
+	let primerError = null;
+
+	campos.forEach(selector => {
+		const $campo = $(selector);
+
+		if ($campo.length === 0) return;
+
+		const valor = ($campo.val() || "").trim();
+
+		// Validación básica
+		if (valor === "" || valor === "Seleccionar") {
+			valido = false;
+
+			$campo.addClass("is-invalid");
+
+			if (!primerError) primerError = $campo;
+		} else {
+			$campo.removeClass("is-invalid");
+		}
+	});
+
+	if (!valido && primerError) {
+		primerError.focus();
+	}
+
+	return valido;
+}
+
+function ActualizarEstadosDeBotones() {
+	$("#btnCargarArchivo").prop("disabled", true);
 }
 
 function normalizarFechaSqlServer(fechaTexto) {
@@ -552,3 +1084,216 @@ function reiniciarImportacionDeArchivo(uploadId) {
 	$("#btnReiniciarImportacion").prop("disabled", true);
 }
 
+function getMaskForMoneyType(selector) {
+	$(selector).inputmask({
+		alias: 'numeric',
+		groupSeparator: ',',
+		radixPoint: '.',
+		digits: 2,
+		digitsOptional: false,
+		allowMinus: false,
+		prefix: '',
+		suffix: '',
+		rightAlign: true,
+		unmaskAsNumber: true
+	});
+}
+
+function getMaskForCardNumber(selector) {
+	$(selector).inputmask({
+		mask: "99999999",
+		placeholder: " ",
+		showMaskOnHover: false,
+		showMaskOnFocus: true,
+		clearIncomplete: true
+	});
+}
+
+function inicializarCamposTC_TD() {
+
+	// Aplicar máscara numérica estricta
+	$("#Lote, #Cupon").inputmask({
+		mask: "999999",
+		placeholder: "",
+		showMaskOnHover: false,
+		showMaskOnFocus: true,
+		clearIncomplete: false,
+		rightAlign: false
+	});
+
+	// Al salir del campo → completar con ceros
+	$(document).off("blur", "#Lote, #Cupon");
+	$(document).on("blur", "#Lote, #Cupon", function () {
+		let val = $(this).val().replace(/\D/g, "");
+		$(this).val(padLeftZeros(val, 6));
+	});
+}
+
+function CargarCamposEnTC_TD() {
+	//Tarjeta
+	const rend_dato1_valor = $("#rend_dato1_valor").val() || "";
+	//Lote
+	const rend_dato2_valor = $("#rend_dato2_valor").val() || "";
+	//Cupón
+	const rend_dato3_valor = $("#rend_dato3_valor").val() || "";
+	//Importe
+	const rend_importe_ok = $("#rend_importe_ok").val() || 0;
+	//Instrumento
+	const ins_id = $("#ins_id").val() || "";
+
+	if (rend_dato1_valor != "") {
+		$("#NroTarjeta").val(rend_dato1_valor);
+		getMaskForCardNumber($("#NroTarjeta"));
+	}
+	if (rend_dato2_valor != "") {
+		$("#Lote").val(padLeftZeros(rend_dato2_valor, 6));
+	}
+	if (rend_dato3_valor != "") {
+		$("#Cupon").val(padLeftZeros(rend_dato3_valor, 6));
+	}
+	if (rend_importe_ok > 0) {
+		$("#Importe").val(FormatearPrecio(rend_importe_ok));
+		getMaskForMoneyType($("#Importe"));
+	}
+	if (ins_id != "") {
+		$("#listaMediosDePago").val(ins_id);
+	}
+}
+
+function habilitarNavegacionEnModal(modalSelector) {
+
+	const selectorFocusables = `
+        ${modalSelector} input:visible:not([disabled]):not([readonly]),
+        ${modalSelector} select:visible:not([disabled]):not([readonly]),
+        ${modalSelector} textarea:visible:not([disabled]):not([readonly]),
+        ${modalSelector} button:visible:not([disabled])
+    `;
+
+	$(document).on("keydown", selectorFocusables, function (e) {
+
+		const $modal = $(modalSelector);
+
+		const $elements = $modal
+			.find("input:visible:not([disabled]):not([readonly]), " +
+				"select:visible:not([disabled]):not([readonly]), " +
+				"textarea:visible:not([disabled]):not([readonly]), " +
+				"button:visible:not([disabled])");
+
+		const index = $elements.index(this);
+
+		const isAceptar = $(this).is("#btnAceptarDesdeModalValores");
+		const isCancelar = $(this).is("#btnSalir");
+		const $primero = $modal.find("#listaMediosDePago");
+
+		// ============================
+		// ENTER
+		// ============================
+		if (e.key === "Enter") {
+			e.preventDefault();
+
+			if (isAceptar) {
+				// ENTER en Aceptar → ejecutar click
+				$(this).trigger("click");
+				return;
+			}
+
+			if (isCancelar) {
+				// ENTER en Cancelar → ejecutar click
+				$(this).trigger("click");
+				return;
+			}
+
+			// ENTER normal → siguiente
+			if (index < $elements.length - 1) {
+				$elements.eq(index + 1).focus();
+			} else {
+				// Último → ejecutar Aceptar
+				$modal.find("#btnAceptarDesdeModalValores").trigger("click");
+			}
+
+			return;
+		}
+
+		// ============================
+		// TAB (sin SHIFT)
+		// ============================
+		if (e.key === "Tab" && !e.shiftKey) {
+			e.preventDefault();
+
+			if (isAceptar) {
+				// TAB en Aceptar → pasar a Cancelar (NO ejecutar click)
+				$modal.find("#btnSalir").focus();
+				return;
+			}
+
+			if (isCancelar) {
+				// TAB en Cancelar → volver al primer elemento
+				$primero.focus();
+				return;
+			}
+
+			// TAB normal → siguiente
+			if (index < $elements.length - 1) {
+				$elements.eq(index + 1).focus();
+			} else {
+				// Último → ejecutar Aceptar
+				$modal.find("#btnAceptarDesdeModalValores").trigger("click");
+			}
+
+			return;
+		}
+
+		// ============================
+		// SHIFT+TAB → anterior
+		// ============================
+		if ((e.key === "Tab" && e.shiftKey) || (e.key === "Enter" && e.shiftKey)) {
+			e.preventDefault();
+
+			if (index > 0) {
+				$elements.eq(index - 1).focus();
+			}
+
+			return;
+		}
+	});
+
+
+}
+
+function FormatearPrecio(valor) {
+	return Number(valor).toLocaleString("en-US", {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2
+	});
+}
+
+function padLeftZeros(value, length) {
+	return value.toString().padStart(length, "0");
+}
+
+function obtenerFechaActualISO() {
+	return new Date().toISOString().split("T")[0];
+}
+
+class ObjValorCorreccionVtaPV {
+	constructor(tcf_id, op_dato1_valor, op_dato1_desc, op_dato2_valor, op_dato2_desc, op_dato3_valor, op_dato3_desc, op_importe, op_fecha_valor, cta_id) {
+		this.tcf_id = tcf_id;
+		this.op_dato1_valor = op_dato1_valor;
+		this.op_dato1_desc = op_dato1_desc;
+		this.op_dato2_valor = op_dato2_valor;
+		this.op_dato2_desc = op_dato2_desc;
+		this.op_dato3_valor = op_dato3_valor;
+		this.op_dato3_desc = op_dato3_desc;
+		this.op_fecha_valor = op_fecha_valor;
+		this.op_importe = op_importe;
+		this.cta_id = cta_id;
+	}
+};
+
+function validarCierreSeleccionado() {
+	if (caja_nro_proceso_selected == null || caja_nro_proceso_selected == undefined || caja_nro_proceso_selected == "")
+		return false;
+	if (caja_nro_cierre_selected == null || caja_nro_cierre_selected == undefined || caja_nro_cierre_selected == "")
+		return false;
+	return true;
+}

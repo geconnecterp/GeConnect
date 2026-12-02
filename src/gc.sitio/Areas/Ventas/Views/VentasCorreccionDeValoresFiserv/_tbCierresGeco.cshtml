@@ -2,39 +2,98 @@
 @{
 	var alt = true;
 	string clase = string.Empty;
+
+	string grupoActual = string.Empty;
+	string grupoAnterior = string.Empty;
 }
+<style>
+	#containerCierresGeco {
+		max-height: 500px; /* o la altura que necesites */
+		overflow-y: auto;
+	}
+
+	#tbCierresGeco thead tr.header th {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		background: linear-gradient(to bottom, #b8860b, #daa520);
+		color: white;
+	}
+
+	.table-wrapper {
+		max-height: 500px;
+		overflow-y: auto;
+		overflow-x: auto;
+	}
+</style>
 <div class="table-wrapper" id="containerCierresGeco">
 	<table class="table table-sm table-golden" id="tbCierresGeco">
 		<thead>
 			<tr class="header">
 				<th class="text-center">N° Proceso</th>
 				<th class="text-center">N° Cierre</th>
-				<th class="text-center">N° Renv</th>
+				<th class="text-center">N° Rend</th>
 				<th class="text-center">PV</th>
 				<th class="text-center">Cajero</th>
 				<th class="text-center">Cupones OK</th>
 				<th class="text-center">Cupon FILE</th>
+				<th class="text-center"></th>
 			</tr>
 		</thead>
 		<tbody>
 			@if (Model != null && Model.GrillaCierreGeco != null && Model.GrillaCierreGeco.ListaDatos != null && Model.GrillaCierreGeco.ListaDatos.Count > 0)
 			{
-				@foreach (var item in Model.GrillaCierreGeco.ListaDatos)
+				var lista = Model.GrillaCierreGeco.ListaDatos.OrderBy(x => x.adm_id).ThenBy(y => y.caja_nro_proceso).ThenBy(z => z.caja_nro_cierre).ThenBy(o => o.caja_nro_rend).ToList();
+				@foreach (var item in lista)
 				{
+					grupoActual = item.adm_id;
+					if (grupoActual != grupoAnterior)
+					{
+						var leyenda = $"Sucursal: {item.adm_id} {item.adm_nombre}";
+						<tr class="table-secondary fw-bold">
+							<td colspan="8" class="text-center">
+								<i class="bx bx-folder me-1"></i>
+								@leyenda
+							</td>
+						</tr>
+						grupoAnterior = grupoActual;
+						alt = true;
+					}
 					if (alt) { clase = "alt"; alt = false; } else { clase = string.Empty; alt = true; }
-					<tr class="@clase"
+					<tr class="fila-dato @clase"
 						onclick="selectReg(this, 'tbCierresGeco')"
-						data-nro-proceso="@item.nro_proceso"
-						data-nro-cierre="@item.nro_cierre">
-						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.nro_proceso) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.nro_proceso, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.nro_cierre) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.nro_cierre, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.nro_renv) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.nro_renv, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.pv) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.pv, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.cajero) text-start cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.cajero, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.cupones_ok) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.cupones_ok, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.cupon_file) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.cupon_file, FormatDato.Ninguno)</td>
+						data-nro-proceso="@item.caja_nro_proceso"
+						data-nro-cierre="@item.caja_nro_cierre"
+						data-nro-rend="@item.caja_nro_rend">
+						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.caja_nro_proceso) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.caja_nro_proceso, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.caja_nro_cierre) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.caja_nro_cierre, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.caja_nro_rend) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.caja_nro_rend, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.adm_id) align-center cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.adm_id, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.usu_id) text-start cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.usu_id, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.cupones_totales) text-end cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.cupones_totales, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCierreGeco.ObtenerClase(item.cupones_encontrados) text-end cell-fit-content">@Model.GrillaCierreGeco.FormatearDato(item.cupones_encontrados, FormatDato.Ninguno)</td>
+						<td class="text-center cell-fit-content">
+							@if (item.cupones_totales == item.cupones_encontrados)
+							{
+								<i class="bx bx-check-circle text-primary fs-5"
+								   title="Todos los cupones fueron encontrados"></i>
+							}
+							else
+							{
+								<i class="bx bx-x-circle text-danger fs-5"
+								   title="Existen cupones faltantes"></i>
+							}
+						</td>
 					</tr>
 				}
+			}
+			else
+			{
+				<tr>
+					<td colspan="8" class="text-center text-muted py-2">
+						<i class="bx bx-info-circle me-1"></i>No hay cierres GECO
+					</td>
+				</tr>
 			}
 		</tbody>
 	</table>

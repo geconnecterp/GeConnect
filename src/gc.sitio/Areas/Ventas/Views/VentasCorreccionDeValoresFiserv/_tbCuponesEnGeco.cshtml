@@ -3,6 +3,46 @@
 	var alt = true;
 	string clase = string.Empty;
 }
+<style>
+	#containerCuponesEnGeco {
+		max-height: 500px; /* o la altura que necesites */
+		overflow-y: auto;
+	}
+
+	#tbCuponesEnGeco thead tr.header th {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		background: linear-gradient(to bottom, #b8860b, #daa520);
+		color: white;
+	}
+
+	.table-wrapper {
+		max-height: 500px;
+		overflow-y: auto;
+		overflow-x: auto;
+	}
+
+	#tbCuponesEnGeco td.col-btn,
+	#tbCuponesEnGeco th.col-btn {
+		width: 8%;
+		max-width: 8%;
+		white-space: nowrap;
+	}
+
+	#tbCuponesEnGeco .btnEditarValor {
+		padding: 0 4px !important;
+		height: 20px !important;
+		line-height: 18px !important;
+		font-size: 0.70rem !important;
+		border-radius: 2px !important;
+	}
+
+		#tbCuponesEnGeco .btnEditarValor i {
+			font-size: 0.85rem !important;
+			line-height: 1 !important;
+		}
+</style>
 <div class="table-wrapper" id="containerCuponesEnGeco">
 	<table class="table table-sm table-golden" id="tbCuponesEnGeco">
 		<thead>
@@ -13,7 +53,8 @@
 				<th class="text-center">Lote</th>
 				<th class="text-center">Cupón</th>
 				<th class="text-center">Importe</th>
-				<th class="text-center">E</th>
+				<th class="text-center"></th>
+				<th class="col-btn"></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -24,16 +65,52 @@
 					if (alt) { clase = "alt"; alt = false; } else { clase = string.Empty; alt = true; }
 					<tr class="@clase"
 						onclick="selectReg(this, 'tbCuponesEnGeco')"
-						data-id="@item.id">
-						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.id) align-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.id, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.descripcion) text-start cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.descripcion, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.tc_tra) align-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.tc_tra, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.lote) align-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.lote, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.cupon) align-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.cupon, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.importe) text-end cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.importe, FormatDato.Monto)</td>
-						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.e) align-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.e, FormatDato.Ninguno)</td>
+						data-ins-id="@item.ins_id"
+						data-nro-proceso="@item.caja_nro_proceso"
+						data-nro-cierre="@item.caja_nro_cierre"
+						data-nro-rend="@item.caja_nro_rend"
+						data-rend-item="@item.rend_item">
+						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.ins_id) text-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.ins_id, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.ins_desc) text-start cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.ins_desc, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.rend_dato1_valor) text-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.rend_dato1_valor, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.rend_dato2_valor) text-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.rend_dato2_valor, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.rend_dato3_valor) text-center cell-fit-content">@Model.GrillaCuponEnGeco.FormatearDato(item.rend_dato3_valor, FormatDato.Ninguno)</td>
+						<td class="@Model.GrillaCuponEnGeco.ObtenerClase(item.rend_importe_ok) text-end cell-fit-content">@GridHelper.FormatearDato(item.rend_importe_ok, FormatDato.Monto, true)</td>
+						<td class="text-center cell-fit-content">
+							@if (item.estado != "N")
+							{
+								<i class="bx bx-check-circle text-primary fs-5"></i>
+							}
+							else
+							{
+								<i class="bx bx-x-circle text-danger fs-5"></i>
+							}
+						</td>
+						<td class="col-btn text-center">
+							@if (item.estado == "N")
+							{
+								<button type="button"
+										class="btn btn-sm btn-info btnEditarValor"
+										data-ins-id="@item.ins_id"
+										data-nro-proceso="@item.caja_nro_proceso"
+										data-nro-cierre="@item.caja_nro_cierre"
+										data-nro-rend="@item.caja_nro_rend"
+										data-rend-item="@item.rend_item"
+										title="Editar valor">
+									<i class="bx bx-edit"></i>
+								</button>
+							}
+						</td>
 					</tr>
 				}
+			}
+			else
+			{
+				<tr>
+					<td colspan="8" class="text-center text-muted py-2">
+						<i class="bx bx-info-circle me-1"></i>No hay cupones GECO
+					</td>
+				</tr>
 			}
 		</tbody>
 	</table>
