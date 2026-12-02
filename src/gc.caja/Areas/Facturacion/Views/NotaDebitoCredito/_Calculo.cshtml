@@ -11,7 +11,7 @@
                 <div>
                     <h5 class="modal-title mb-0" id="modalNdcfsCalculoLabel">
                         <i class="bx bx-calculator"></i>
-                        Nota de Debito - Nota de Credito - Factura de Servicio
+                        @(ViewData["Manual"] is true ? "Comprobantes de venta manuales" : "Nota de Debito - Nota de Credito - Factura de Servicio")
                     </h5>
                     <small>Calculo de la operacion</small>
                 </div>
@@ -79,7 +79,7 @@
                                     </div>
 
                                     <div class="ndcfs-operacion-item">
-                                        <span class="ndcfs-operacion-label">Comprobante ori.</span>
+                                        <span class="ndcfs-operacion-label">@(ViewData["Manual"] is true ? "Comprobante y fecha" : "Comprobante ori.")</span>
                                         <span class="ndcfs-operacion-value" id="lblNdcfsOrigenComprobanteCalculo">-</span>
                                     </div>
 
@@ -100,10 +100,17 @@
                         <i class="bx bx-arrow-back"></i>
                         VOLVER
                     </button>
-                    <button type="button" class="btn btn-success btn-lg px-5" id="btnNdcfsFinalizar">
-                        <i class="bx bx-check-circle"></i>
-                        FINALIZAR
-                    </button>
+                    @if (ViewData["Manual"] is true)
+                    {
+                        <span class="text-muted">Registración pendiente de habilitación.</span>
+                        <button type="button" id="btnSalirManual" class="btn btn-secondary">Salir al menú</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-success btn-lg px-5" id="btnNdcfsFinalizar">
+                            <i class="bx bx-check-circle"></i> FINALIZAR
+                        </button>
+                    }
                 </div>
             </div>
         </div>

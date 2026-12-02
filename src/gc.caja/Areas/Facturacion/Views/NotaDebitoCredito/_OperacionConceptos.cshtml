@@ -11,7 +11,7 @@
                 <div>
                     <h5 class="modal-title mb-0" id="modalNdcfsConceptosLabel">
                         <i class="bx bx-receipt"></i>
-                        Nota de Debito - Nota de Credito - Factura de Servicio
+                        @(ViewData["Manual"] is true ? "Comprobantes de venta manuales" : "Nota de Debito - Nota de Credito - Factura de Servicio")
                     </h5>
                     <small id="ndcfsConceptosSubtitulo" class="fw-bold">Carga de conceptos</small>
                 </div>
@@ -20,8 +20,12 @@
             <div class="modal-body ndcfs-body">
                 @await Html.PartialAsync("~/Areas/Facturacion/Views/Shared/_ResumenCuentaCompacto.cshtml", (Prefijo: "txtNdcfs", Sufijo: "Conceptos"))
 
+                @if (ViewData["Manual"] is true)
+                {
+                    @await Html.PartialAsync("_CabeceraManual")
+                }
                 <div class="ndcfs-editor">
-                    <div class="ndcfs-emite">
+                    <div class="ndcfs-emite @(ViewData["Manual"] is true ? "d-none" : "")">
                         <label class="form-label" for="cmbNdcfsOperacion">Emite</label>
                         <select class="form-select" id="cmbNdcfsOperacion"></select>
                     </div>

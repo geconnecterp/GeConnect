@@ -20,6 +20,9 @@
                             case "CobranzaDiferida":
                                 titulo = "COBRANZA DIFERIDA - Identificar Cliente";
                                 break;
+                            case "ComprobantesManuales":
+                                titulo = "COMPROBANTES DE VENTA MANUALES - Identificar cuenta";
+                                break;
                             case "NotaDebitoCredito":
                                 titulo = "NOTA DE DÉBITO - NOTA DE CRÉDITO - FACTURA DE SERVICIO";
                                 break;
@@ -189,7 +192,7 @@
                                            readonly>
                                 </div>
                             </div>
-                            <div class="col-md-2 @(modulo == "AnulacionCobranza" || modulo == "CambioValores" ? "d-none" : "")">
+                            <div class="col-md-2 @(modulo == "AnulacionCobranza" || modulo == "CambioValores" || modulo == "ComprobantesManuales" ? "d-none" : "")">
                                 <div class="input-group input-group-sm">
                                     <span class="input-group-text bg-white bg-opacity-25 text-white fw-semibold border-0">
                                         <i class='bx bx-file'></i> Emite

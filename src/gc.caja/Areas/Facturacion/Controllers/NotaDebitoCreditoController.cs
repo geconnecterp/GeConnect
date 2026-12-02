@@ -1,5 +1,6 @@
 using gc.infraestructura.Core.Helpers;
 using gc.caja.Controllers;
+using gc.caja.core.Servicios.Implementacion.Cajas;
 using gc.caja.core.Servicios.Contratos.Cajas;
 using gc.infraestructura.Core.EntidadesComunes.Options;
 using gc.infraestructura.Dtos.Cajas;
@@ -12,7 +13,7 @@ using Newtonsoft.Json.Linq;
 namespace gc.caja.Areas.Facturacion.Controllers
 {
     [Area("Facturacion")]
-    public class NotaDebitoCreditoController : ControladorBaseCaja
+    public partial class NotaDebitoCreditoController : ControladorBaseCaja
     {
         private const string SessionKeyContexto = "NDCFS_CONTEXTO";
         private readonly ICajaInitServicio _cajaInitServicio;
@@ -39,7 +40,9 @@ namespace gc.caja.Areas.Facturacion.Controllers
         }
 
         [HttpGet]
-        public IActionResult Index()
+        public IActionResult Index() => AbrirVista(false);
+
+        private IActionResult AbrirVista(bool manual)
         {
             if (!VerificarAutenticacion(out IActionResult redirectResult))
             {
@@ -60,7 +63,18 @@ namespace gc.caja.Areas.Facturacion.Controllers
             ViewBag.CajaId = caja.CajaId;
             ViewBag.CajaNombre = caja.Caja.caja_nombre ?? string.Empty;
 
-            return View();
+            if (manual)
+            {
+                var estado = _cajaInitServicio.ValidarDatosIniciales(caja);
+                if (!estado.Item1)
+                {
+                    TempData["Error"] = estado.Item2;
+                    return RedirectToAction("Index", "Home", new { area = "", menu = true });
+                }
+                ViewData["Manual"] = true;
+                ViewData["OmitirSalidaComprobantes"] = true;
+            }
+            return View("Index");
         }
 
         [HttpGet]
@@ -336,7 +350,9 @@ namespace gc.caja.Areas.Facturacion.Controllers
         }
 
         [HttpPost]
-        public JsonResult RegistrarCuentaSeleccionada()
+        public JsonResult RegistrarCuentaSeleccionada() => RegistrarCuenta(false);
+
+        private JsonResult RegistrarCuenta(bool manual, string? cuentaElegida = null)
         {
             try
             {
@@ -349,8 +365,10 @@ namespace gc.caja.Areas.Facturacion.Controllers
                     });
                 }
 
-                LimpiarContexto();
+                LimpiarContexto(manual);
                 var cuenta = ClienteActual;
+                if (manual && (cuenta == null || string.IsNullOrWhiteSpace(cuentaElegida) || cuenta.cta_id?.Trim() != cuentaElegida.Trim()))
+                    return Json(new { ok = false, mensaje = "La cuenta cambió. Vuelva a seleccionarla." });
                 if (cuenta == null)
                 {
                     _logger?.LogWarning(
@@ -424,7 +442,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
                 if (!EsCuentaRegistradaValida(origen, cuenta.cta_id))
                     return Json(new { ok = false, mensaje = "La cuenta seleccionada no posee un cta_id válido." });
 
-                var operacionesPermitidas = ObtenerOperacionesPermitidas(origen);
+                List<string> operacionesPermitidas = manual ? ["MA"] : ObtenerOperacionesPermitidas(origen);
                 var contexto = new NotaDebitoCreditoContextoSesion
                 {
                     Cuenta = cuenta,
@@ -433,7 +451,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
                     FechaCreacionUtc = DateTime.UtcNow
                 };
 
-                GuardarContexto(contexto);
+                GuardarContexto(contexto, manual);
 
                 _logger?.LogInformation(
                     "ND/NC/FS: cuenta registrada en contexto. Cuenta={CuentaId}, Origen={Origen}, Operaciones={Operaciones}, Usuario={Usuario}",
@@ -505,8 +523,13 @@ namespace gc.caja.Areas.Facturacion.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> CalcularConceptos([FromBody] NotaDebitoCreditoCalcularRequest request)
+        public Task<JsonResult> CalcularConceptos([FromBody] NotaDebitoCreditoCalcularRequest request) =>
+            Calcular(request);
+
+        private async Task<JsonResult> Calcular(NotaDebitoCreditoCalcularRequest request,
+            CatalogoComprobantesManuales? catalogoManual = null)
         {
+            var manual = catalogoManual != null;
             try
             {
                 if (!VerificarAutenticacion(out IActionResult redirectResult))
@@ -518,7 +541,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
                     });
                 }
 
-                var contexto = ObtenerContexto();
+                var contexto = ObtenerContexto(manual);
                 if (contexto == null)
                 {
                     return Json(new
@@ -531,7 +554,8 @@ namespace gc.caja.Areas.Facturacion.Controllers
                 contexto.JsonProductosCalculado = string.Empty;
                 contexto.JsonSubtotal = string.Empty;
                 contexto.FechaUltimoCalculoUtc = null;
-                GuardarContexto(contexto);
+                contexto.Manual = null;
+                GuardarContexto(contexto, manual);
 
                 var validacion = ValidarSolicitudCalculo(contexto, request);
                 if (!validacion.Ok)
@@ -553,6 +577,11 @@ namespace gc.caja.Areas.Facturacion.Controllers
                     });
                 }
 
+                if (catalogoManual != null)
+                {
+                    var error = await ValidarManual(request, contexto, catalogoManual);
+                    if (error != null) return Json(new { ok = false, mensaje = error });
+                }
                 var productosOriginales = new JArray();
                 var totalCantidad = 0m;
                 var totalControl = 0m;
@@ -626,14 +655,15 @@ namespace gc.caja.Areas.Facturacion.Controllers
                 contexto.JsonProductosCalculado = resultado.json_p;
                 contexto.JsonSubtotal = resultado.json_subtotal;
                 contexto.JsonSorteo = "[]";
-                contexto.Total = totalControl;
+                contexto.Total = manual ? TotalManualCalculado(resultado.json_p, resultado.json_subtotal) : totalControl;
                 contexto.FechaUltimoCalculoUtc = DateTime.UtcNow;
 
-                GuardarContexto(contexto);
+                GuardarContexto(contexto, manual);
 
                 return Json(new
                 {
                     ok = true,
+                    manual = contexto.Manual,
                     mensaje = "Conceptos calculados correctamente.",
                     operacion = CrearResumenOperacion(contexto.CoTipo),
                     cuenta = CrearResumenCuenta(contexto.Cuenta, contexto.Origen),
@@ -868,22 +898,22 @@ namespace gc.caja.Areas.Facturacion.Controllers
             }
         }
 
-        private void GuardarContexto(NotaDebitoCreditoContextoSesion contexto)
+        private void GuardarContexto(NotaDebitoCreditoContextoSesion contexto, bool manual = false)
         {
             HttpContext.Session.SetString(
-                SessionKeyContexto,
+                manual ? SessionManual : SessionKeyContexto,
                 JsonConvert.SerializeObject(contexto)
             );
         }
 
-        private void LimpiarContexto()
+        private void LimpiarContexto(bool manual = false)
         {
-            HttpContext.Session.Remove(SessionKeyContexto);
+            HttpContext.Session.Remove(manual ? SessionManual : SessionKeyContexto);
         }
 
-        private NotaDebitoCreditoContextoSesion? ObtenerContexto()
+        private NotaDebitoCreditoContextoSesion? ObtenerContexto(bool manual = false)
         {
-            var json = HttpContext.Session.GetString(SessionKeyContexto);
+            var json = HttpContext.Session.GetString(manual ? SessionManual : SessionKeyContexto);
             if (string.IsNullOrWhiteSpace(json))
             {
                 return null;
@@ -912,6 +942,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
                     "ND" => "Nota de Debito",
                     "NC" => "Nota de Credito",
                     "FS" => "Factura de Servicio",
+                    "MA" => "Comprobante manual",
                     _ => codigo
                 }
             };
@@ -1020,8 +1051,8 @@ namespace gc.caja.Areas.Facturacion.Controllers
                 cta_id = cuenta.cta_id,
                 ctac_dto = cuenta.ctac_dto_operacion,
                 ctc_id = cuenta.ctc_id ?? string.Empty,
-                tco_letra = cuenta.tco_letra ?? string.Empty,
-                tco_id = string.Empty,
+                tco_letra = contexto.Manual?.Letra ?? cuenta.tco_letra ?? string.Empty,
+                tco_id = contexto.Manual?.TcoId ?? string.Empty,
                 tco_id_ori = request.CoTipo?.Trim().ToUpperInvariant() == "NC"
                     ? (request.TcoIdOri ?? string.Empty).Trim()
                     : string.Empty,
@@ -1227,6 +1258,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
             public CuentaDatosResultadoDto Cuenta { get; set; } = new();
             public string Origen { get; set; } = string.Empty;
             public List<string> OperacionesPermitidas { get; set; } = new();
+            public CabeceraManual? Manual { get; set; }
             public DateTime FechaCreacionUtc { get; set; }
             public string CoTipo { get; set; } = string.Empty;
             public string TcoIdOri { get; set; } = string.Empty;
@@ -1246,6 +1278,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
             public string TcoIdOri { get; set; } = string.Empty;
             public string CmCompteOri { get; set; } = string.Empty;
             public string CmRepetidoOri { get; set; } = string.Empty;
+            public IdentificacionManual? Manual { get; set; }
             public List<NotaDebitoCreditoConceptoRequest> Conceptos { get; set; } = [];
         }
 

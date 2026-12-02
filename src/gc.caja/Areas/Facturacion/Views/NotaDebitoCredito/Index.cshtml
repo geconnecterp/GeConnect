@@ -1,7 +1,8 @@
 @{
-    ViewData["Title"] = "Nota de Debito, Credito y Factura de Servicio";
+    var manual = ViewData["Manual"] is true;
+    ViewData["Title"] = manual ? "Comprobantes de venta manuales" : "Nota de Debito, Credito y Factura de Servicio";
     Layout = "~/Views/Shared/_Layout.cshtml";
-    var modulo = "NotaDebitoCredito";
+    var modulo = manual ? "ComprobantesManuales" : "NotaDebitoCredito";
 }
 
 <div class="container-fluid p-4">
@@ -11,7 +12,7 @@
                 <div class="card-header bg-gradient-golden">
                     <h4 class="mb-0 text-white">
                         <i class="bx bx-transfer me-1"></i>
-                        Nota de Debito, Credito y Factura de Servicio
+                        @ViewData["Title"]
                     </h4>
                 </div>
 
@@ -56,9 +57,7 @@
                                 </h5>
 
                                 <p class="text-muted mb-0">
-                                    El sistema buscara clientes y proveedores habilitados.
-                                    La cuenta seleccionada definira que comprobantes se
-                                    podran emitir en los pasos siguientes.
+                                    @(manual ? "Seleccione una cuenta habilitada y cargue los datos del comprobante ya emitido." : "El sistema buscara clientes y proveedores habilitados. La cuenta seleccionada definira que comprobantes se podran emitir en los pasos siguientes.")
                                 </p>
                             </div>
                         </div>
@@ -102,10 +101,10 @@
             '@Url.Action("LimpiarSesionClientes", "Cliente", new { area = "Facturacion" })';
 
         var ndcfsRegistrarCuentaUrl =
-            '@Url.Action("RegistrarCuentaSeleccionada", "NotaDebitoCredito", new { area = "Facturacion" })';
+            '@Url.Action(manual ? "RegistrarCuentaManual" : "RegistrarCuentaSeleccionada", "NotaDebitoCredito", new { area = "Facturacion" })';
 
         var ndcfsCancelarOperacionUrl =
-            '@Url.Action("CancelarOperacion", "NotaDebitoCredito", new { area = "Facturacion" })';
+            '@Url.Action(manual ? "CancelarManual" : "CancelarOperacion", "NotaDebitoCredito", new { area = "Facturacion" })';
 
         var ndcfsObtenerIvaAlicuotasUrl =
             '@Url.Action("ObtenerIvaAlicuotas", "NotaDebitoCredito", new { area = "Facturacion" })';
@@ -114,21 +113,26 @@
             '@Url.Action("ObtenerTiposComprobante", "NotaDebitoCredito", new { area = "Facturacion" })';
 
         var ndcfsCalcularConceptosUrl =
-            '@Url.Action("CalcularConceptos", "NotaDebitoCredito", new { area = "Facturacion" })';
+            '@Url.Action(manual ? "CalcularManual" : "CalcularConceptos", "NotaDebitoCredito", new { area = "Facturacion" })';
 
         var ndcfsConfirmarOperacionUrl =
-            '@Url.Action("ConfirmarOperacion", "NotaDebitoCredito", new { area = "Facturacion" })';
+            '@(manual ? "" : Url.Action("ConfirmarOperacion", "NotaDebitoCredito", new { area = "Facturacion" }))';
 
         var ndcfsModuloIndexUrl =
-            '@Url.Action("Index", "NotaDebitoCredito", new { area = "Facturacion" })';
+            '@Url.Action(manual ? "Manuales" : "Index", "NotaDebitoCredito", new { area = "Facturacion" })';
 
         var ndcfsMenuCajaUrl =
             '@Url.MenuPrincipalCaja()';
     </script>
 
-    <script src="~/js/app/reportes.js"
-            asp-append-version="true">
-    </script>
+    @if (manual)
+    {
+        <script src="~/js/app/comprobantesManuales.js" asp-append-version="true"></script>
+    }
+    else
+    {
+        <script src="~/js/app/reportes.js" asp-append-version="true"></script>
+    }
     <script src="~/js/app/ndNcFs.js"
             asp-append-version="true">
     </script>
