@@ -1,4 +1,6 @@
-﻿using gc.api.core.Entidades;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Wordprocessing;
+using gc.api.core.Entidades;
 using gc.infraestructura.Core.EntidadesComunes.Options;
 using gc.infraestructura.Core.Exceptions;
 using gc.infraestructura.Dtos.Administracion;
@@ -417,11 +419,142 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 		}
 
 		[HttpPost]
+		public JsonResult AgregarCupon(string id, string n_term, string n_tran, string nro_proceso, int nro_cierre, int nro_rend)
+		{
+			var msg = string.Empty;
+			try
+			{
+				if (!VerificarAutenticacion(out IActionResult redirectResult))
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						msg = "No autorizado"
+					});
+				}
+
+				if (string.IsNullOrEmpty(id))
+				{
+					msg = "Faltan datos obligatorios: id";
+					throw new NegocioException(msg);
+				}
+				if (!int.TryParse(id, out int parsed_int))
+				{
+					msg = "El valor del siguiente parámetro es incorrecto: id";
+					throw new NegocioException(msg);
+				}
+				if (string.IsNullOrEmpty(n_term))
+				{
+					msg = "Faltan datos obligatorios: n_term";
+					throw new NegocioException(msg);
+				}
+				if (string.IsNullOrEmpty(n_tran))
+				{
+					msg = "Faltan datos obligatorios: n_term";
+					throw new NegocioException(msg);
+				}
+				if (string.IsNullOrEmpty(nro_proceso))
+				{
+					msg = "Faltan datos obligatorios: nro_proceso";
+					throw new NegocioException(msg);
+				}
+				if (nro_cierre <= 0)
+				{
+					msg = "Faltan datos obligatorios: nro_cierre";
+					throw new NegocioException(msg);
+				}
+				if (nro_rend <= 0)
+				{
+					msg = "Faltan datos obligatorios: nro_rend";
+					throw new NegocioException(msg);
+				}
+
+				var lista = ListaTransaccionesFile;
+
+				var item = lista
+					.Where(x => x.id == parsed_int &&
+								x.n_term == n_term &&
+								x.n_tran == n_tran)
+					.FirstOrDefault();
+
+				if (item == null)
+					throw new Exception("No se encontró el item para cargar.");
+
+				var itemMapped = new VtasPVCtlRendDetalleFiservDto();
+				if (item != null)
+				{
+					itemMapped.caja_nro_cierre = nro_cierre;
+					itemMapped.caja_nro_proceso = nro_proceso;
+					itemMapped.caja_nro_rend = nro_rend;
+					itemMapped.estado = item.estado;
+					itemMapped.ins_desc = item.producto;
+					itemMapped.ins_id = item.ins_id;
+					itemMapped.rend_dato1_valor = item.rb_dato1_valor;
+					itemMapped.rend_dato2_valor = item.rb_dato2_valor;
+					itemMapped.rend_dato3_valor = item.rb_dato3_valor;
+					itemMapped.ins_dato1_desc = "Tarjeta";
+					itemMapped.ins_dato2_desc = "Lote";
+					itemMapped.ins_dato3_desc = "Cupón";
+					itemMapped.rend_fecha_valor = item.fecha;
+					itemMapped.rend_importe_ok = item.rb_importe;
+					itemMapped.rend_item = 0;
+					itemMapped.rend_opcion_cuota = Convert.ToInt32(item.rb_opcion_cuota);
+				}
+				var detalle = new ConceptoValorDesdeCorreccionVtaPVDto()
+				{
+					cta_id = string.Empty,
+					ins_id = item.ins_id,
+					op_dato1_desc = "Tarjeta",
+					op_dato1_valor = item.rb_dato1_valor,
+					op_dato2_desc = "Lote",
+					op_dato2_valor = item.rb_dato2_valor,
+					op_dato3_desc = "Cupón",
+					op_dato3_valor = item.rb_dato3_valor,
+					op_fecha_valor = item.fecha,
+					op_importe = item.rb_importe,
+					tcf_id = "TC"
+				};
+				ObtenerConceptoValor(itemMapped, detalle, item.ins_id, item.producto);
+
+				var request = new GuardarCtlDetalleRequest()
+				{
+					caja_nro_proceso = nro_proceso,
+					caja_nro_cierre = nro_cierre,
+					caja_nro_rend = nro_rend,
+					tcf_id = "TC",
+					adm_id = AdministracionId,
+					usu_id = UserName,
+					json_rend = ArmarJsonDetalle(itemMapped),
+					app = "CTL"
+				};
+				PrintProperties(request);
+				var resultado = _apiVentasServicio.GuardarCtlDetalle(request, TokenCookie).Result;
+
+				return Json(new { Ok = true, error = false, msg = "", concepto = itemMapped.concepto_valor });
+			}
+			catch (Exception ex)
+			{
+				return Json(new { Ok = false, error = true, msg = ex.Message });
+			}
+		}
+
+		[HttpPost]
 		public JsonResult ActualizarItemConceptoValorEnDetalleRend(ConceptoValorDesdeCorreccionVtaPVDto detalle, string caja_nro_proceso, int caja_nro_cierre, int caja_nro_rend, string tcf_id, string ins_id, string ins_des, string ins_detalle, int rend_item)
 		{
 			var msg = string.Empty;
 			try
 			{
+				if (!VerificarAutenticacion(out IActionResult redirectResult))
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						msg = "No autorizado"
+					});
+				}
+
 				if (string.IsNullOrEmpty(caja_nro_proceso))
 				{
 					msg = "Faltan datos obligatorios: nro_proceso";

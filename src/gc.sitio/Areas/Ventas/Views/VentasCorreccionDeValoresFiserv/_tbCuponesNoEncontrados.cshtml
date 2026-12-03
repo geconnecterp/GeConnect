@@ -7,8 +7,8 @@
 	<table class="table table-sm table-golden" id="tbCuponesNoEncontrados">
 		<thead>
 			<tr class="header">
-				<th class="text-center">Fecha</th>
 				<th class="text-center">ID</th>
+				<th class="text-center">Fecha</th>
 				<th class="text-center">Producto</th>
 				<th class="text-center">N° Tran</th>
 				<th class="text-center">N° Term</th>
@@ -27,17 +27,19 @@
 					if (alt) { clase = "alt"; alt = false; } else { clase = string.Empty; alt = true; }
 					<tr class="@clase"
 						onclick="selectReg(this, 'tbCuponesEnGeco')"
-						data-id="@item.id">
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.id) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.id, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.fecha) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.fecha, FormatDato.Fecha)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.producto) text-start cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.producto, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.n_tran) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.n_tran, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.n_term) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.n_term, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.rb_dato1_valor) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato1_valor, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.rb_dato2_valor) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato2_valor, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.rb_dato3_valor) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato3_valor, FormatDato.Ninguno)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.rb_importe) text-end cell-fit-content">@GridHelper.FormatearDato(item.rb_importe, FormatDato.Monto, true)</td>
-						<td class="@Model.GrillaCuponesNoEncontrados.ObtenerClase(item.parte) text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.parte, FormatDato.Ninguno)</td>
+						data-id="@item.id"
+						data-n-term="@item.n_term"
+						data-n-tran="@item.n_tran">
+						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.id, FormatDato.Ninguno)</td>
+						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.fecha, FormatDato.Fecha)</td>
+						<td class="text-start cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.producto, FormatDato.Ninguno)</td>
+						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.n_tran, FormatDato.Ninguno)</td>
+						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.n_term, FormatDato.Ninguno)</td>
+						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato1_valor, FormatDato.Ninguno)</td>
+						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato2_valor, FormatDato.Ninguno)</td>
+						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.rb_dato3_valor, FormatDato.Ninguno)</td>
+						<td class="text-end cell-fit-content">@GridHelper.FormatearDato(item.rb_importe, FormatDato.Monto, true)</td>
+						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.parte, FormatDato.Ninguno)</td>
 					</tr>
 				}
 			}

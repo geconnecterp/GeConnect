@@ -132,7 +132,34 @@ function CargarEventosEnPantallaPrincipal() {
 
 function agregarCupon() {
 	if (filaCuponesNoEncontrados && filaCuponesNoEncontrados != undefined) {
-
+		AbrirMensaje("ATENCIÓN", `¿Esta seguro que desea agregar el Cupón?`, function (e) {
+			$("#msjModal").modal("hide");
+			switch (e) {
+				case "SI":
+					const id = filaCuponesNoEncontrados.data("id");
+					const n_term = filaCuponesNoEncontrados.data("n-term");
+					const n_tran = filaCuponesNoEncontrados.data("n-tran");
+					var data = { id, n_term, n_tran, nro_proceso: caja_nro_proceso_selected, nro_cierre: caja_nro_cierre_selected, nro_rend: caja_nro_rend_selected };
+					PostGen(data, agregarCuponUrl, function (obj) {
+						CerrarWaiting();
+						if (obj.error === true || obj.warn === true) {
+							MostrarError(obj.msg);
+						}
+						else {
+							ActualizarDatosPostEdit();
+						}
+					});
+					break;
+				case "NO":
+					break;
+				default: //NO
+					break;
+			}
+			return true;
+		}, true, ["SI", "NO"], "question!", null);
+	}
+	else {
+		MostrarError("Debe seleccionar un registro em Cupones Archivo FISERV no encontrados en GECO");
 	}
 }
 
@@ -519,6 +546,8 @@ function ProcesarSeleccionFilaCuponesNoEncontrados($nuevaFila) {
 
 	// Guardar referencia
 	filaCuponesNoEncontrados = $nuevaFila;
+
+	$("#btnAgregarCupon").prop("disabled", false);
 }
 
 function ObtenerFilasConfirmables() {
@@ -1508,4 +1537,19 @@ function validarCierreSeleccionado() {
 	if (caja_nro_cierre_selected == null || caja_nro_cierre_selected == undefined || caja_nro_cierre_selected == "")
 		return false;
 	return true;
+}
+
+function MostrarError(msg) {
+	AbrirMensaje(
+		"ATENCIÓN",
+		msg,
+		function () {
+			$("#msjModal").modal("hide");
+			return true;
+		},
+		false,
+		["Aceptar"],
+		"error!",
+		null
+	);
 }
