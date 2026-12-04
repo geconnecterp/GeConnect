@@ -438,37 +438,37 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 				if (string.IsNullOrEmpty(id))
 				{
 					msg = "Faltan datos obligatorios: id";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (!int.TryParse(id, out int parsed_int))
 				{
 					msg = "El valor del siguiente parámetro es incorrecto: id";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (string.IsNullOrEmpty(n_term))
 				{
 					msg = "Faltan datos obligatorios: n_term";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (string.IsNullOrEmpty(n_tran))
 				{
 					msg = "Faltan datos obligatorios: n_term";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (string.IsNullOrEmpty(nro_proceso))
 				{
 					msg = "Faltan datos obligatorios: nro_proceso";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (nro_cierre <= 0)
 				{
 					msg = "Faltan datos obligatorios: nro_cierre";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (nro_rend <= 0)
 				{
 					msg = "Faltan datos obligatorios: nro_rend";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 
 				var lista = ListaTransaccionesFile;
@@ -480,7 +480,10 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					.FirstOrDefault();
 
 				if (item == null)
-					throw new Exception("No se encontró el item para cargar.");
+				{
+					msg = "No se encontró el item para cargar.";
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
+				}
 
 				var itemMapped = new VtasPVCtlRendDetalleFiservDto();
 				if (item != null)
@@ -559,17 +562,17 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 				if (string.IsNullOrEmpty(caja_nro_proceso))
 				{
 					msg = "Faltan datos obligatorios: nro_proceso";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (caja_nro_cierre <= 0)
 				{
 					msg = "Faltan datos obligatorios: nro_cierre";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (caja_nro_rend <= 0)
 				{
 					msg = "Faltan datos obligatorios: caja_nro_rend";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 
 				var lista = ListaTransaccionesCupones;
@@ -581,7 +584,10 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					.FirstOrDefault(x => rend_item == 0 || x.rend_item == rend_item);
 
 				if (item == null)
-					throw new Exception("No se encontró el item para actualizar.");
+				{
+					msg = "No se encontró el item para actualizar.";
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
+				}
 
 				var itemMapped = new VtasPVCtlRendDetalleFiservDto();
 				if (item != null)

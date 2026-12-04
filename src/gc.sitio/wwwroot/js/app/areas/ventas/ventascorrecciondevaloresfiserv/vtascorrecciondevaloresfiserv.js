@@ -100,7 +100,6 @@ function ControlalistaSucursalesSelected() {
 }
 
 function InicializarBusqueda() {
-	console.log("InicializarBusqueda()");
 	sucDesc_selected = $("#listaSucursales").find("option:selected").text();
 	sucId_selected = $("#listaSucursales").find("option:selected").val();
 
@@ -110,7 +109,6 @@ function InicializarBusqueda() {
 	fechaProceso_selected = textoDia.split(" (")[0];
 
 	var data = { admDesc: sucDesc_selected, admId: sucId_selected, nroProceso: diaId_selected, fechaProceso: fechaProceso_selected };
-	console.log("data", data);
 	AbrirWaiting("Inicializando vista...");
 	PostGenHtml(data, inicializarVistaUrl, function (html) {
 		$("#divDetalle").html(html);
@@ -153,14 +151,12 @@ function agregarCupon() {
 				const parte = filaCuponesNoEncontrados.data("parte");
 
 				if (!parte || parte === "No detectado") {
-					console.log("No detectado");
 					// comportamiento actual
 					nro_proceso = caja_nro_proceso_selected;
 					nro_cierre = caja_nro_cierre_selected;
 					nro_rend = caja_nro_rend_selected;
 				}
 				else {
-					console.log("parte");
 					const match = parte.match(/^(.+?)\s*\((\d+)\)$/);
 
 					if (!match) {
@@ -193,7 +189,11 @@ function agregarCupon() {
 						MostrarError(obj.msg);
 					}
 					else {
-						ActualizarDatosPostEdit();
+						AbrirMensaje("ATENCIÓN", "Se ha agregado el cupón con éxito.", function () {
+							$("#msjModal").modal("hide");
+							ActualizarDatosPostEdit();
+							return;
+						}, false, ["Aceptar"], "succ!", null);
 					}
 				});
 
@@ -219,12 +219,10 @@ function ObtenerMaxNroRend(nroProceso, nroCierre) {
 
 		const procesoFila = String($fila.data("nro-proceso"));
 		const cierreFila = String($fila.data("nro-cierre"));
-		console.log("procesoFila", procesoFila, "cierreFila", cierreFila);
 		if (
 			procesoFila === String(nroProceso) &&
 			cierreFila === String(nroCierre)
 		) {
-			console.log("nroProceso", nroProceso, "nroCierre", nroCierre);
 			const nroRend = parseInt(
 				$fila.data("nro-rend") || 0,
 				10
@@ -233,7 +231,6 @@ function ObtenerMaxNroRend(nroProceso, nroCierre) {
 			if (nroRend > maxNroRend) {
 				maxNroRend = nroRend;
 			}
-			console.log("maxNroRend", maxNroRend);
 		}
 	});
 
@@ -306,7 +303,6 @@ async function HanlderConfirmarArqueo() {
 				},
 				confirmarCtlArqueoUrl
 			);
-			console.log("response", response);
 			if (response.ok) {
 
 				exitosos++;
@@ -517,7 +513,6 @@ function handleFileSelection(file, uploadId) {
 
 	$(document).trigger('fileSelected', [file, uploadId]);
 
-	console.log(`✅ Archivo seleccionado (${uploadId}):`, file.name, formatFileSize(file.size));
 }
 
 function validateFile(file) {
@@ -560,7 +555,6 @@ function EnviarJsonFiserv(registrosFiserv) {
 		fecha: $("#FechaProceso").val()
 	};
 
-	console.log("data", data);
 	AbrirWaiting("Cargando datos...");
 	PostGen(data, importarArchivoUrl, function (html) {
 		const $modal = $("#modalImportarArchivo");
@@ -704,6 +698,7 @@ function CargarGrillaCuponesEnGeco() {
 			CerrarWaiting();
 			$("#divCuponesEnGeco").html(html);
 			InicializaEventosGrillaCuponesEnGeco();
+			RestaurarSeleccionCupon();
 		});
 	}
 }
@@ -755,15 +750,19 @@ function ProcesarSeleccionFila($fila) {
 }
 
 function CargarEventosEnTabCierresGeco() {
-	SeleccionarPrimeraFilaCierres();
+
+	if (!RestaurarSeleccionCierre()) {
+		SeleccionarPrimeraFilaCierres();
+	}
 
 	$(document).off("click", "#tbCierresGeco tbody tr");
+
 	$(document).on("click", "#tbCierresGeco tbody tr", function (e) {
 
-		if ($(e.target).is("button, a, .btn, i")) return;
+		if ($(e.target).is("button, a, .btn, i"))
+			return;
 
-		const $nuevaFila = $(this);
-		ProcesarSeleccionFilaCierres($nuevaFila);
+		ProcesarSeleccionFilaCierres($(this));
 	});
 }
 
@@ -875,7 +874,6 @@ function GuardarDetalleDeValor(ins_id) {
 			return;
 	}
 	const $modal = $("#modalEdicionDeValores");
-	//const ins_id = $modal.data("ins-id");
 	let ins_id_2 = "";
 	let ins_des = "";
 	if (data.listaMediosDePago != undefined) {
@@ -889,9 +887,6 @@ function GuardarDetalleDeValor(ins_id) {
 		ins_id_2 = $("#ins_id").val();
 		ins_des = $("#ins_desc").val();
 	}
-	console.log("ins_id", ins_id_2);
-	console.log("ins_des", ins_des);
-	//const ins_detalle = $modal.data("ins-detalle");
 	const rend_item = $modal.data("rend-item");
 
 	debeSeleccionarItemEditado = true;
@@ -919,9 +914,14 @@ function GuardarDetalleDeValor(ins_id) {
 			}, false, ["Aceptar"], "error!", null);
 		}
 		else {
-			ActualizarDatosPostEdit();
-			existe_edicion = true;
-			$("#modalEdicionDeValores").modal("hide");
+			AbrirMensaje("ATENCIÓN", "Se ha editado el cupón con éxito.", function () {
+				$("#msjModal").modal("hide");
+				ActualizarDatosPostEdit();
+				existe_edicion = true;
+				$("#modalEdicionDeValores").modal("hide");
+				return;
+			}, false, ["Aceptar"], "succ!", null);
+			
 		}
 	});
 }
@@ -1141,9 +1141,6 @@ function normalizarFechaSqlServer(fechaTexto) {
 }
 
 $(document).on('fileSelected', function (event, file, uploadId) {
-
-	console.log('✅ Archivo seleccionado:', file.name);
-
 	ProcesarArchivoFiserv(file);
 });
 
@@ -1218,16 +1215,12 @@ function ProcesarArchivoFiserv(archivo) {
 				true
 			);
 
-			console.log("JSON generado", registrosFiserv);
-
 			actualizarProgreso(
 				100,
 				"Importación completa",
 				false,
 				true
 			);
-
-			console.log("Cantidad registros:", registrosFiserv.length);
 
 			// Próximo paso:
 			// EnviarJsonFiserv(registros);
@@ -1246,8 +1239,6 @@ function ProcesarArchivoFiserv(archivo) {
 			);
 		}
 		catch (error) {
-
-			console.error(error);
 
 			mostrarErroresImportacion([
 				"Ocurrió un error al procesar el archivo."
@@ -1629,5 +1620,96 @@ function MostrarError(msg) {
 		["Aceptar"],
 		"error!",
 		null
+	);
+}
+
+function RestaurarSeleccionCierre() {
+
+	const $fila = $("#tbCierresGeco tbody tr.fila-dato").filter(function () {
+
+		return String($(this).data("nro-proceso")) === String(caja_nro_proceso_selected)
+			&& String($(this).data("nro-cierre")) === String(caja_nro_cierre_selected)
+			&& String($(this).data("nro-rend")) === String(caja_nro_rend_selected);
+
+	}).first();
+
+	if ($fila.length) {
+
+		$("#tbCierresGeco tbody tr").removeClass("selected-row");
+
+		$fila.addClass("selected-row");
+
+		fila_cierre_seleccionada_actual = $fila;
+
+		ScrollFilaVisible(
+			$fila,
+			"#containerCierresGeco"
+		);
+
+		// refrescar variables globales
+		caja_nro_proceso_selected = $fila.data("nro-proceso");
+		caja_nro_cierre_selected = $fila.data("nro-cierre");
+		caja_nro_rend_selected = $fila.data("nro-rend");
+
+		// cargar cupones del cierre restaurado
+		CargarGrillaCuponesEnGeco();
+
+		return true;
+	}
+
+	return false;
+}
+
+function RestaurarSeleccionCupon() {
+
+	const $fila = $("#tbCuponesEnGeco tbody tr").filter(function () {
+
+		return String($(this).data("nro-proceso")) === String(cupon_caja_nro_proceso_selected)
+			&& String($(this).data("nro-cierre")) === String(cupon_caja_nro_cierre_selected)
+			&& String($(this).data("nro-rend")) === String(cupon_caja_nro_rend_selected)
+			&& String($(this).data("rend-item")) === String(cupon_rend_item_selected)
+			&& String($(this).data("ins-id")) === String(cupon_ins_id_selected);
+
+	}).first();
+
+	if ($fila.length) {
+
+		$("#tbCuponesEnGeco tbody tr").removeClass("selected-row");
+
+		$fila.addClass("selected-row");
+
+		fila_cupon_seleccionada_actual = $fila;
+
+		ScrollFilaVisible(
+			$fila,
+			"#containerCuponesEnGeco"
+		);
+
+		return true;
+	}
+
+	return false;
+}
+
+function ScrollFilaVisible($fila, selectorContenedor) {
+
+	if (!$fila || !$fila.length)
+		return;
+
+	const $contenedor = $(selectorContenedor);
+
+	const contenedorTop = $contenedor.offset().top;
+	const filaTop = $fila.offset().top;
+
+	const scrollActual = $contenedor.scrollTop();
+
+	const nuevoScroll =
+		scrollActual +
+		(filaTop - contenedorTop) -
+		($contenedor.height() / 2);
+
+	$contenedor.animate(
+		{ scrollTop: nuevoScroll },
+		150
 	);
 }

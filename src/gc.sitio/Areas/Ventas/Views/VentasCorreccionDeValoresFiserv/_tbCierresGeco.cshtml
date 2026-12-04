@@ -25,6 +25,19 @@
 		overflow-y: auto;
 		overflow-x: auto;
 	}
+
+	.fila-grupo-sucursal {
+		font-size: 1rem !important;
+		font-weight: 700;
+		color: #495057 !important;
+	}
+
+		.fila-grupo-sucursal td {
+			font-size: 1rem !important;
+			font-weight: 700 !important;
+			text-align: left;
+			padding-left: 10px;
+		}
 </style>
 <div class="table-wrapper" id="containerCierresGeco">
 	<table class="table table-sm table-golden" id="tbCierresGeco">
@@ -50,9 +63,9 @@
 					if (grupoActual != grupoAnterior)
 					{
 						var leyenda = $"Sucursal: {item.adm_id} {item.adm_nombre}";
-						<tr class="table-secondary fw-bold">
-							<td colspan="8" class="text-center">
-								<i class="bx bx-folder me-1"></i>
+						<tr class="table-secondary fila-grupo-sucursal">
+							<td colspan="8">
+								<i class="bx bx-buildings me-1"></i>
 								@leyenda
 							</td>
 						</tr>
