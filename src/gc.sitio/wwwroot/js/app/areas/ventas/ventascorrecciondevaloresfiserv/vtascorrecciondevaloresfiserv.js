@@ -131,37 +131,115 @@ function CargarEventosEnPantallaPrincipal() {
 }
 
 function agregarCupon() {
-	if (filaCuponesNoEncontrados && filaCuponesNoEncontrados != undefined) {
-		AbrirMensaje("ATENCIÓN", `¿Esta seguro que desea agregar el Cupón?`, function (e) {
-			$("#msjModal").modal("hide");
-			switch (e) {
-				case "SI":
-					const id = filaCuponesNoEncontrados.data("id");
-					const n_term = filaCuponesNoEncontrados.data("n-term");
-					const n_tran = filaCuponesNoEncontrados.data("n-tran");
-					var data = { id, n_term, n_tran, nro_proceso: caja_nro_proceso_selected, nro_cierre: caja_nro_cierre_selected, nro_rend: caja_nro_rend_selected };
-					PostGen(data, agregarCuponUrl, function (obj) {
-						CerrarWaiting();
-						if (obj.error === true || obj.warn === true) {
-							MostrarError(obj.msg);
-						}
-						else {
-							ActualizarDatosPostEdit();
-						}
-					});
-					break;
-				case "NO":
-					break;
-				default: //NO
-					break;
-			}
-			return true;
-		}, true, ["SI", "NO"], "question!", null);
+	if (filaCuponesNoEncontrados && filaCuponesNoEncontrados.length) {
+
+		AbrirMensaje("ATENCIÓN",
+			"¿Esta seguro que desea agregar el Cupón?",
+			function (e) {
+
+				$("#msjModal").modal("hide");
+
+				if (e !== "SI")
+					return true;
+
+				const id = filaCuponesNoEncontrados.data("id");
+				const n_term = filaCuponesNoEncontrados.data("n-term");
+				const n_tran = filaCuponesNoEncontrados.data("n-tran");
+
+				let nro_proceso;
+				let nro_cierre;
+				let nro_rend;
+
+				const parte = filaCuponesNoEncontrados.data("parte");
+
+				if (!parte || parte === "No detectado") {
+					console.log("No detectado");
+					// comportamiento actual
+					nro_proceso = caja_nro_proceso_selected;
+					nro_cierre = caja_nro_cierre_selected;
+					nro_rend = caja_nro_rend_selected;
+				}
+				else {
+					console.log("parte");
+					const match = parte.match(/^(.+?)\s*\((\d+)\)$/);
+
+					if (!match) {
+						MostrarError(`Formato inválido de Parte: ${parte}`);
+						return;
+					}
+
+					nro_proceso = match[1].trim();
+					nro_cierre = parseInt(match[2], 10);
+
+					nro_rend = ObtenerMaxNroRend(
+						nro_proceso,
+						nro_cierre
+					);
+				}
+
+				var data = {
+					id,
+					n_term,
+					n_tran,
+					nro_proceso,
+					nro_cierre,
+					nro_rend
+				};
+
+				PostGen(data, agregarCuponUrl, function (obj) {
+					CerrarWaiting();
+
+					if (obj.error === true || obj.warn === true) {
+						MostrarError(obj.msg);
+					}
+					else {
+						ActualizarDatosPostEdit();
+					}
+				});
+
+				return true;
+			},
+			true,
+			["SI", "NO"],
+			"question!",
+			null);
 	}
 	else {
 		MostrarError("Debe seleccionar un registro em Cupones Archivo FISERV no encontrados en GECO");
 	}
 }
+
+function ObtenerMaxNroRend(nroProceso, nroCierre) {
+
+	let maxNroRend = 0;
+
+	$("#tbCierresGeco tbody tr").each(function () {
+
+		const $fila = $(this);
+
+		const procesoFila = String($fila.data("nro-proceso"));
+		const cierreFila = String($fila.data("nro-cierre"));
+		console.log("procesoFila", procesoFila, "cierreFila", cierreFila);
+		if (
+			procesoFila === String(nroProceso) &&
+			cierreFila === String(nroCierre)
+		) {
+			console.log("nroProceso", nroProceso, "nroCierre", nroCierre);
+			const nroRend = parseInt(
+				$fila.data("nro-rend") || 0,
+				10
+			);
+
+			if (nroRend > maxNroRend) {
+				maxNroRend = nroRend;
+			}
+			console.log("maxNroRend", maxNroRend);
+		}
+	});
+
+	return maxNroRend;
+}
+
 
 function ConfirmarArqueos() {
 

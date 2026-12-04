@@ -29,7 +29,8 @@
 						onclick="selectReg(this, 'tbCuponesEnGeco')"
 						data-id="@item.id"
 						data-n-term="@item.n_term"
-						data-n-tran="@item.n_tran">
+						data-n-tran="@item.n_tran"
+						data-parte="@item.parte">
 						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.id, FormatDato.Ninguno)</td>
 						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.fecha, FormatDato.Fecha)</td>
 						<td class="text-start cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.producto, FormatDato.Ninguno)</td>

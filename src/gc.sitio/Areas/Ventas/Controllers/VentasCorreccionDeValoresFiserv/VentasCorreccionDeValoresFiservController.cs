@@ -337,6 +337,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 						n_term = item.n_term,
 						n_tran = item.n_tran,
 						parte = item.parte,
+						//parte = "00-06742(07)",
 						producto = item.producto,
 						rb_dato1_valor = item.rb_dato1_valor, 
 						rb_dato2_valor = item.rb_dato2_valor,
