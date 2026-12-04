@@ -658,22 +658,22 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					});
 				}
 
-				//var resultado = _apiVentasServicio.ConfirmarCtlArqueo(request, TokenCookie).Result;
-				//if (resultado != null && !resultado.Ok)
-				//{
-				//	return Json(new
-				//	{
-				//		Ok = false,
-				//		error = true,
-				//		caja_nro_proceso = request.caja_nro_proceso,
-				//		caja_nro_cierre = request.caja_nro_cierre,
-				//		caja_nro_rend = request.caja_nro_rend,
-				//		msg = $"Error al procesar Proceso {request.caja_nro_proceso} - Cierre {request.caja_nro_cierre} - Rend {request.caja_nro_rend}",
-				//		timestamp = DateTime.Now.ToString("HH:mm:ss")
-				//	});
-				//}
+				var resultado = _apiVentasServicio.ConfirmarCtlArqueo(request, TokenCookie).Result;
+				if (resultado != null && !resultado.Ok)
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						caja_nro_proceso = request.caja_nro_proceso,
+						caja_nro_cierre = request.caja_nro_cierre,
+						caja_nro_rend = request.caja_nro_rend,
+						msg = $"Error al procesar Proceso {request.caja_nro_proceso} - Cierre {request.caja_nro_cierre} - Rend {request.caja_nro_rend}",
+						timestamp = DateTime.Now.ToString("HH:mm:ss")
+					});
+				}
 				// SIMULACIÓN TEMPORAL
-				Task.Delay(500).Wait();
+				//Task.Delay(500).Wait();
 
 				return Json(new
 				{
