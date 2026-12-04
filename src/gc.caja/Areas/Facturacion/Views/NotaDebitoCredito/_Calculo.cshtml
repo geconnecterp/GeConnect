@@ -102,15 +102,11 @@
                     </button>
                     @if (ViewData["Manual"] is true)
                     {
-                        <span class="text-muted">Registración pendiente de habilitación.</span>
                         <button type="button" id="btnSalirManual" class="btn btn-secondary">Salir al menú</button>
                     }
-                    else
-                    {
-                        <button type="button" class="btn btn-success btn-lg px-5" id="btnNdcfsFinalizar">
-                            <i class="bx bx-check-circle"></i> FINALIZAR
-                        </button>
-                    }
+                    <button type="button" class="btn btn-success btn-lg px-5" id="btnNdcfsFinalizar">
+                        <i class="bx bx-check-circle"></i> @(ViewData["Manual"] is true ? "REGISTRAR" : "FINALIZAR")
+                    </button>
                 </div>
             </div>
         </div>

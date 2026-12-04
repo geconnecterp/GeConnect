@@ -1,7 +1,7 @@
 # GECO Caja — Bitácora única de reglas de negocio consolidadas
 
 **Identificador:** CAJA-BITACORA-UNICA  
-**Versión vigente:** 1.100 — 2026-12-01
+**Versión vigente:** 1.102 — 2026-12-03
 **Ámbito:** gc.caja y sus servicios compartidos de Caja.  
 **Archivo canónico:** gc.caja/Docs/BitacoraUnicaReglasCaja.md, dentro de D:/Sis25/git/GeConnect/src.  
 **Cuaderno de referencia:** Arquitectura de Configuración y Acceso al Sistema de Caja.  
@@ -406,7 +406,9 @@ La aclaración técnica y la confirmación posterior del responsable prevalecen 
 
 **MAN-02 — Conceptos y revisión.** Compartir el editor de ND/NC/FS para cargar concepto, neto, cantidad y alícuota. Calcular con el tipo y la letra del catálogo seleccionado. El resumen presenta los importes y percepciones del cálculo de Caja, con sus signos. El operador puede volver al detalle para corregirlo. La sesión del módulo manual mantiene su propio cálculo. [C/T]
 
-**MAN-03 — Registración.** Carlos definió un SP de confirmación específico. La operación lleva `co_tipo=MA`, el contexto de Caja y la identificación del comprobante externo (PV, tipo, número y fecha). Enviar los JSON calculados de productos/conceptos y subtotales, con valores, cancelaciones, uniones y sorteos vacíos (`[]`). La carga termina en registración, sin emisión fiscal ni impresión. La primera etapa llega hasta la revisión. Faltan nombre, parámetros y respuesta del nuevo SP para habilitar la registración. Modificación y eliminación quedaron para una etapa posterior. [C/P: charla con el analista, confirmación del responsable 2026-12-01]
+**MAN-03 — Registración.** «Registrar» confirma el resumen vigente con `SPGECO_CAJA_Ope_Confirmar_Manual`. La API toma el usuario y la sucursal de la sesión autenticada. La caja operativa aporta el proceso y el cierre. Del talonario se envían por separado el PV, el tipo, la letra, el número sin prefijo y la fecha de emisión. El SP recibe `co_tipo=MA` y los arrays `json_p` y `json_subtotal` tal como los devolvió el cálculo. La carga no usa medios de pago, CAE ni impresión. Ante un rechazo se muestra el mensaje del SP. Si se pierde la respuesta, hay que verificar la registración antes de iniciar otra carga. Modificación y eliminación continúan fuera del alcance. [Contrato desplegado por Carlos y verificado el 2026-12-03]
+
+**MAN-04 — Duplicados, fechas y cierre.** El SP desplegado rechaza el mismo tipo y número completo, incluso si existe con otro `cm_repetido`. Forma el número con el PV y ocho dígitos. Usa la fecha de emisión para el período del Libro IVA y el vencimiento de cuenta corriente. Queda para revisión de Carlos la diferencia con el criterio del 2026-12-02, que pedía usar el mes de carga para el Libro IVA. Caja conserva la fecha del comprobante. La cuenta corriente registra debe para FT/TK/ND y haber para NC. En `cajas_ope` el SP asigna el importe positivo a `co_ctacte` y el negativo de una NC a `co_cobranza_dif`. El archivo `SPGECO_CAJA_Ope_Confirmar_Manual.propuesta.sql` se conserva como antecedente. [SP desplegado, consultado en desarrollo el 2026-12-03]
 
 ## 13. Anulación, cambio de valores, rendiciones y cierre
 
@@ -802,6 +804,8 @@ Persisten observaciones AUD-06: todos los tipos muestran Sin descripción; el mo
 
 | Versión | Fecha | Cambio y autoridad |
 | --- | --- | --- |
+| 1.102 | 2026-12-03 | MAN-03 y MAN-04. Confirmación manual integrada según el contrato desplegado por Carlos. Documentada la diferencia de período IVA entre carga y emisión. |
+| 1.101 | 2026-12-02 | MAN-04. El responsable define rechazo de duplicados, mes del Libro IVA y fecha de vencimiento. La clasificación de MA en el cierre queda a decisión de Carlos. |
 | 1.100 | 2026-12-01 | MAN-01. El operador ve junto a la fecha de emisión el límite que impide seguir. |
 | 1.99 | 2026-12-01 | MAN-01. El responsable solicita deshabilitar «Seguir» al ingresar una fecha de emisión fuera de rango. |
 | 1.98 | 2026-12-01 | MAN-01 a MAN-03. Entrada de comprobantes manuales, catálogos confirmados en desarrollo y revisión del cálculo. Registración pendiente del contrato del DBA. |

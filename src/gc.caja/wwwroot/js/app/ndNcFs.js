@@ -1161,8 +1161,9 @@
         logPaso('Solicitando confirmacion final al operador', calculoActual);
         confirmacionPendiente = true;
         AbrirMensaje(
-            'Confirmar Operacion',
-            `
+            manual ? 'Registrar comprobante manual' : 'Confirmar Operacion',
+            manual ? `<p>¿Registrar en cuenta corriente el comprobante <strong>${escaparHtml(manual.resumen(calculoActual.manual))}</strong> por <strong>${formatearMoneda(calculoActual.calculo.total)}</strong>?</p>
+                <p>El comprobante ya fue emitido. Esta carga no genera una impresión.</p>` : `
                 <div class="text-start">
                     <p class="mb-2"><strong>Â¿Desea finalizar la operacion?</strong></p>
                     <p class="mb-0">Se emitira el comprobante y se registrara en cuenta corriente.</p>
@@ -1204,14 +1205,16 @@
             url: url,
             type: 'POST',
             dataType: 'json',
+            headers: manual?.headers,
+            data: manual ? { revision: calculoActual.revisionManual } : undefined,
             timeout: 45000
         })
             .done(function (response) {
                 logPaso('Response confirmacion de operacion', response);
                 ocultarEsperaFinalizacion();
-                operacionFinalizada = response?.ok === true || response?.operacion_confirmada === true;
+                operacionFinalizada = response?.ok === true || response?.operacion_confirmada === true || response?.resultado_incierto === true;
                 if (!response || response.ok !== true) {
-                    mostrarMensaje('Atencion', response?.mensaje || 'No se pudo confirmar la operacion.', 'warn!');
+                    mostrarMensaje('Atencion', escaparHtml(response?.mensaje || 'No se pudo confirmar la operacion.'), 'warn!');
                     return;
                 }
 
@@ -1225,12 +1228,12 @@
                     status: xhr?.status,
                     response: xhr?.responseJSON || xhr?.responseText
                 });
-                mostrarMensaje('Resultado no verificado', 'No se pudo verificar si el comprobante fue emitido. No repita la operacion; verifique el resultado antes de continuar.', 'error!');
+                mostrarMensaje('Resultado no verificado', manual ? 'Verifique si el comprobante manual quedó registrado antes de intentar otra carga.' : 'No se pudo verificar si el comprobante fue emitido. No repita la operacion; verifique el resultado antes de continuar.', 'error!');
             })
             .always(function () {
                 confirmacionEnCurso = false;
                 ocultarEsperaFinalizacion();
-                $(SELECTORES.btnFinalizar).prop('disabled', operacionFinalizada).html('<i class="bx bx-check-circle"></i> FINALIZAR');
+                $(SELECTORES.btnFinalizar).prop('disabled', operacionFinalizada).html('<i class="bx bx-check-circle"></i> ' + (manual ? 'REGISTRAR' : 'FINALIZAR'));
                 $(SELECTORES.btnVolverCalculo).prop('disabled', operacionFinalizada);
             });
     }
@@ -1277,7 +1280,7 @@
         const comprobante = Array.isArray(response?.data)
             ? response.data[0]
             : null;
-        const debeImprimir = response?.debe_imprimir === true;
+        const debeImprimir = !manual && response?.debe_imprimir === true;
         const modoReporte = String(response?.reporte_modo || 'PANTALLA')
             .trim()
             .toUpperCase();
@@ -1289,7 +1292,7 @@
                 mensaje,
                 function () {
                     $('#msjModal').modal('hide');
-                    window.location.href = obtenerUrlReinicioModulo();
+                    window.location.href = manual ? window.ndcfsMenuCajaUrl : obtenerUrlReinicioModulo();
                 },
                 false,
                 ['Aceptar'],
@@ -1300,9 +1303,9 @@
 
         const cerrarConExito = function () {
             mostrarResultadoYVolver(
-                'Operacion Confirmada',
+                manual ? 'Comprobante registrado' : 'Operacion Confirmada',
                 mensajeOperacion,
-                'success!'
+                manual ? 'succ!' : 'success!'
             );
         };
 
@@ -1369,7 +1372,7 @@
         if (numero || letra || tipo) {
             html += `<div class="alert alert-success mb-3">
                 <div class="mb-2">
-                    <strong class="d-block text-uppercase">Comprobante emitido</strong>
+                    <strong class="d-block text-uppercase">${manual ? 'Comprobante registrado' : 'Comprobante emitido'}</strong>
                     ${letra ? `<span class="badge bg-primary fs-6">${escaparHtml(letra)}</span>` : ''}
                 </div>
                 <div class="mt-2">

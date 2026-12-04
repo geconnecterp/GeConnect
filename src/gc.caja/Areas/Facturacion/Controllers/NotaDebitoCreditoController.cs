@@ -657,6 +657,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
                 contexto.JsonSorteo = "[]";
                 contexto.Total = manual ? TotalManualCalculado(resultado.json_p, resultado.json_subtotal) : totalControl;
                 contexto.FechaUltimoCalculoUtc = DateTime.UtcNow;
+                contexto.RevisionManual = manual ? Guid.NewGuid() : null;
 
                 GuardarContexto(contexto, manual);
 
@@ -664,6 +665,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
                 {
                     ok = true,
                     manual = contexto.Manual,
+                    revisionManual = contexto.RevisionManual,
                     mensaje = "Conceptos calculados correctamente.",
                     operacion = CrearResumenOperacion(contexto.CoTipo),
                     cuenta = CrearResumenCuenta(contexto.Cuenta, contexto.Origen),
@@ -1259,6 +1261,7 @@ namespace gc.caja.Areas.Facturacion.Controllers
             public string Origen { get; set; } = string.Empty;
             public List<string> OperacionesPermitidas { get; set; } = new();
             public CabeceraManual? Manual { get; set; }
+            public Guid? RevisionManual { get; set; }
             public DateTime FechaCreacionUtc { get; set; }
             public string CoTipo { get; set; } = string.Empty;
             public string TcoIdOri { get; set; } = string.Empty;
