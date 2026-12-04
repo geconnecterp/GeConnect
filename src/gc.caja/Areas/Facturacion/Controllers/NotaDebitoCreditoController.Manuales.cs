@@ -1,4 +1,6 @@
 using gc.caja.core.Servicios.Implementacion.Cajas;
+using gc.infraestructura.Dtos.Cajas.Request;
+using gc.infraestructura.Dtos.Gen;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Text.RegularExpressions;
@@ -11,7 +13,7 @@ public partial class NotaDebitoCreditoController
 {
     private const string SessionManual = "COMPROBANTE_MANUAL";
     public sealed record IdentificacionManual(string PuntoVenta, string TcoId, string Numero, DateOnly Fecha, string CuentaId);
-    private sealed record CabeceraManual(string PuntoVenta, string TcoId, string Tipo, string Letra, string Comprobante, DateOnly Fecha);
+    private sealed record CabeceraManual(string PuntoVenta, string TcoId, string Tipo, string Letra, string Comprobante, DateOnly Fecha, string CajaOperativa, string Proceso, int Cierre);
 
     [Authorize, HttpGet]
     public IActionResult Manuales() => AbrirVista(true);
@@ -92,7 +94,55 @@ public partial class NotaDebitoCreditoController
         var permitidas = alicuotas.ListaEntidad.Select(a => a.IVA_Alicuota).ToHashSet();
         if (request.Conceptos.Any(c => !permitidas.Contains(c.AlicuotaIva)))
             return "Hay conceptos con una alícuota de IVA que no pertenece al catálogo.";
-        contexto.Manual = new(punto, tcoId, tipo.tco_desc, tipo.tco_letra, comprobante, dato.Fecha);
+        if (!int.TryParse(caja.Caja.caja_nro_cierre, out var cierre) || string.IsNullOrWhiteSpace(caja.Caja.caja_nro_proceso))
+            return "No se pudo identificar el proceso y el cierre de la caja.";
+        contexto.Manual = new(punto, tcoId, tipo.tco_desc, tipo.tco_letra, comprobante, dato.Fecha,
+            caja.CajaId, caja.Caja.caja_nro_proceso.Trim(), cierre);
         return null;
+    }
+
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfirmarManual(Guid revision, [FromServices] CatalogoComprobantesManuales servicio)
+    {
+        if (!VerificarAutenticacion(out _) || string.IsNullOrWhiteSpace(TokenCookie)) return Unauthorized();
+        var contexto = ObtenerContexto(true);
+        if (revision == Guid.Empty || contexto?.RevisionManual != revision || contexto.Manual is not { } manual ||
+            contexto.CoTipo != "MA" || contexto.FechaUltimoCalculoUtc == null || contexto.Total <= 0)
+            return Json(new { ok = false, mensaje = "El resumen manual ya no está vigente. Vuelva a calcularlo." });
+
+        var caja = CajaActual;
+        if (caja?.Caja == null || caja.CajaId != manual.CajaOperativa ||
+            caja.Caja.caja_nro_proceso?.Trim() != manual.Proceso ||
+            !int.TryParse(caja.Caja.caja_nro_cierre, out var cierre) || cierre != manual.Cierre)
+            return Json(new { ok = false, mensaje = "Cambió el puesto o el cierre de Caja. Vuelva a iniciar la carga manual." });
+
+        var cuenta = contexto.Cuenta;
+        var solicitud = new ConfirmarManualDto {
+            caja_id = manual.CajaOperativa, caja_nro_proceso = manual.Proceso, caja_nro_cierre = cierre,
+            pv_manual = manual.PuntoVenta, numero_manual = manual.Comprobante[(manual.PuntoVenta.Length + 1)..],
+            tco_id = manual.TcoId, tco_letra = manual.Letra, fecha_emision = manual.Fecha,
+            cta_id = cuenta.cta_id.Trim(), afip_id = cuenta.afip_id?.Trim() ?? "", tdoc_id = cuenta.tdoc_id?.Trim() ?? "",
+            cta_documento = cuenta.cta_documento?.Trim() ?? "", cta_denominacion = cuenta.cta_denominacion?.Trim() ?? "",
+            cta_domicilio = cuenta.cta_domicilio?.Trim() ?? "", json_p = contexto.JsonProductosCalculado, json_subtotal = contexto.JsonSubtotal
+        };
+        RespuestaDto respuesta;
+        try { respuesta = await servicio.Confirmar(solicitud, TokenCookie); }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "[MANUALES] Resultado sin verificar. Tipo={Tipo} Comprobante={Comprobante}", manual.TcoId, manual.Comprobante);
+            contexto.RevisionManual = null;
+            GuardarContexto(contexto, true);
+            return Json(new { ok = false, resultado_incierto = true, mensaje = $"No se pudo verificar la registración de {manual.Comprobante}. Consulte el comprobante antes de intentar otra carga." });
+        }
+        if (respuesta.resultado != 0)
+            return Json(new { ok = false, mensaje = respuesta.resultado_msj });
+        LimpiarContexto(true);
+        RegistrarOperacionConfirmada();
+        if (!TryParsearComprobanteJson(respuesta.resultado_id, out var registrado) || registrado == null ||
+            registrado.cm_compte != manual.Comprobante || registrado.tco_id != manual.TcoId || registrado.tco_letra != manual.Letra || registrado.cm_repetido != "0")
+            return Json(new { ok = false, operacion_confirmada = true, mensaje = "El SP confirmó la registración, pero no se pudo verificar su identificación. No vuelva a cargar el comprobante." });
+
+        return Json(new { ok = true, operacion_confirmada = true, mensaje = "Comprobante manual registrado en cuenta corriente.",
+            debe_imprimir = false, data = new[] { registrado } });
     }
 }

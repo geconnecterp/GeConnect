@@ -116,7 +116,7 @@
             '@Url.Action(manual ? "CalcularManual" : "CalcularConceptos", "NotaDebitoCredito", new { area = "Facturacion" })';
 
         var ndcfsConfirmarOperacionUrl =
-            '@(manual ? "" : Url.Action("ConfirmarOperacion", "NotaDebitoCredito", new { area = "Facturacion" }))';
+            '@Url.Action(manual ? "ConfirmarManual" : "ConfirmarOperacion", "NotaDebitoCredito", new { area = "Facturacion" })';
 
         var ndcfsModuloIndexUrl =
             '@Url.Action(manual ? "Manuales" : "Index", "NotaDebitoCredito", new { area = "Facturacion" })';
