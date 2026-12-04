@@ -7,8 +7,6 @@ using gc.infraestructura.Dtos.Consultas;
 using gc.infraestructura.Dtos.Gen;
 using gc.infraestructura.EntidadesComunes.Options;
 using gc.infraestructura.Helpers;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -37,119 +35,18 @@ namespace gc.api.core.Servicios.Reportes
         }
         public string Generar(ReporteSolicitudDto solicitud)
         {
-            float[] anchos;
-
-            PdfWriter? writer = null;
-            Document pdf;
-
             try
             {
-                var ms = new MemoryStream();
-                #region Obteniendo registros desde la base de datos
-                string ctaId;
-                string tit;
-                List<ConsCompTotDto> registros = ObtenerDatos(solicitud, out ctaId,out tit);
-
+                var registros = ObtenerDatos(solicitud, out var ctaId, out var titulo);
                 if (registros == null || registros.Count == 0)
-                {
                     throw new NegocioException($"No se encontraron registros de la cuenta corriente {ctaId}.");
-                }
-                var neto = registros.Sum(x => x.Cm_total);
-                var tot = registros.Sum(x => x.Nc_cm_total);
 
-                var regs = registros.Select(x => new
-                {
-                    Mes = $"{x.Periodo}",
-                    TotNeto = x.Cm_neto,
-                    TotFact = x.Cm_total,
-                    DifMesAnt = x.Dif_m_ant,
-
-                }).ToList();
-
-                //buscando datos del cliente
-                var c = _cuentaSv.GetCuentaComercialLista(ctaId, 'T');
-
-                if (c == null || c.Count == 0)
-                {
+                var cuentas = _cuentaSv.GetCuentaComercialLista(ctaId, 'T');
+                if (cuentas == null || cuentas.Count == 0)
                     throw new NegocioException($"No se encontraron datos del cliente {ctaId}.");
-                }
-                var cliente = c[0];
-                cliente.Monto = 0m;
-                cliente.MontoEtiqueta = "";
-                //COMPLETAMOS EL TITULO DEL REPORTE AGREGANDO LA DENOMINACIÓN DE LA CUENTA
-                tit += cliente.Cta_Denominacion;
-                solicitud.Titulo = tit;
-                solicitud.Cuenta = cliente;
 
-                #endregion
-                #region Scripts PDF
-                #region instanciamos el pdf
-                pdf = HelperPdf.GenerarInstanciaAndInit(ref writer, out ms, HojaSize.A4, true);
-
-                // Agregar el evento de pie de página
-                writer.PageEvent = new CustomPdfPageEventHelper(solicitud.Observacion);
-
-                var logo = HelperPdf.CargaLogo(solicitud.LogoPath, 20, pdf.PageSize.Height - 10, 20);
-
-                #endregion
-                //****=============================****/
-                //****  CAMBIAR ANCHOS DE COLUMNAS ****
-                //****=============================****/
-                anchos = [25f, 25f, 25f, 25f];
-
-                var chico = HelperPdf.FontChicoPredeterminado();
-                var normal = HelperPdf.FontNormalPredeterminado();
-                var normalBold = HelperPdf.FontNormalPredeterminado(true);
-                var titulo = HelperPdf.FontTituloPredeterminado();
-                var subtitulo = HelperPdf.FontSubtituloPredeterminado();
-
-                #region Generación de Cabecera               
-                PdfPTable tabla = GeneraCabeceraPdf(solicitud, logo, chico, titulo,_empresaGeco);
-                Phrase phrase = new Phrase();
-                phrase.Add(tabla);
-
-                // Crear el HeaderFooter con el Phrase que contiene la tabla
-                HeaderFooter header = new HeaderFooter(phrase, false)
-                {
-                    Alignment = Element.ALIGN_TOP,
-                    BorderWidth = 0,
-                };
-
-                pdf.Header = header;
-                #endregion
-
-                pdf.Open();
-
-                //#region Datos del Cliente o Proveedor
-                //tabla = HelperPdf.GeneraTabla(4, [20f, 70f, 5f, 5f], 100, 10, 10);
-                ////hay que ir a buscar los datos del cliente para presentarlos en pantalla.
-                //HelperPdf.CargarTablaClienteProveedor(pdf, c[0], normal, normalBold);
-                //#endregion
-
-                #region Carga del Listado
-
-                HelperPdf.GeneraCabeceraLista(pdf, _titulos, anchos, normalBold);
-                //utilizo cliente.Monto para el total previamente cargado, pero ya dejo preparado el helper para definir
-                //multiples campos con totales. Ejemplo: Debe, Haber y Saldo.
-                //var totales = new Dictionary<string, decimal>
-                //        {
-                //            { "Debe", 15420.50m },
-                //            { "Haber", 10325.30m },
-                //            { "Saldo", 5095.20m }
-                //        };
-                var totales = new Dictionary<string, decimal>{
-                    { "TotNeto", neto},
-                    { "TotFact",tot} };
-
-                HelperPdf.GenerarListadoDesdeLista(pdf, regs, _campos, anchos, chico, false, true, totales, culturaNumerica: "en-US");
-
-                #endregion
-
-                pdf.Close();
-                #endregion
-
-                return Convert.ToBase64String(ms.ToArray());
-
+                return Convert.ToBase64String(CuentaCorrientePdf.Comprobantes(
+                    solicitud, _empresaGeco, cuentas[0], registros, titulo));
             }
             catch (NegocioException)
             {
@@ -173,7 +70,7 @@ namespace gc.api.core.Servicios.Reportes
             bool relCuil = solicitud.Parametros.GetValueOrDefault("relCuil", "").ToBoolean();
             //Se obtiene el id del usuario (userId) y se asignan los valores de pag y reg
             string userId = solicitud.Parametros.GetValueOrDefault("userId", "").ToString() ?? "";
-            titulo = $"Compras de los últimos {meses} meses\r\nCuenta: ({ctaId}) ";
+            titulo = $"Compras de los últimos {meses} meses";
             return _consultaServicio.ConsultaComprobantesMeses(ctaId, meses, relCuil, userId);
 
         }

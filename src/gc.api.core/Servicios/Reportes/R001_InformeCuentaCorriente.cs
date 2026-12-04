@@ -7,8 +7,6 @@ using gc.infraestructura.Dtos.Consultas;
 using gc.infraestructura.Dtos.Gen;
 using gc.infraestructura.EntidadesComunes.Options;
 using gc.infraestructura.Helpers;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -38,14 +36,8 @@ namespace gc.api.core.Servicios.Reportes
         public string Generar(ReporteSolicitudDto solicitud)
         {
 
-            float[] anchos;
-
-            PdfWriter? writer = null;
-            Document pdf;
             try
             {
-                var ms = new MemoryStream();
-
                 #region Obteniendo registros desde la base de datos
                 string ctaId;
                 List<ConsCtaCteDto> registros = ObtenerDatos(solicitud, out ctaId);
@@ -55,15 +47,6 @@ namespace gc.api.core.Servicios.Reportes
                     throw new NegocioException($"No se encontraron registros de la cuenta corriente {ctaId}.");
                 }
 
-                var regs= registros.Select(x => new
-                {
-                    Movimiento = string.IsNullOrEmpty(x.Dia_movi) ? "0000-00000000" : x.Dia_movi,
-                    Fecha = x.Cc_fecha,
-                    Descripion = $"{x.Tco_desc} {x.Cm_compte} {x.Cc_concepto}".Trim(),
-                    Debe = x.Cc_debe,
-                    Haber = x.Cc_haber,
-                    Saldo = x.Cc_saldo
-                }).ToList();
                 //buscando datos del cliente
                 var c = _cuentaSv.GetCuentaComercialLista(ctaId, 'T');
 
@@ -72,68 +55,12 @@ namespace gc.api.core.Servicios.Reportes
                     throw new NegocioException($"No se encontraron datos del cliente {ctaId}.");
                 }
                 var cliente = c[0];
-                cliente.Monto = regs.Last().Saldo;
+                cliente.Monto = registros[^1].Cc_saldo;
                 cliente.MontoEtiqueta = "Saldo:";
 
-                #endregion               
-                #region Scripts PDF
-
-                anchos = [15f, 10f, 45f, 10f, 10f, 10f];
-                var chico = HelperPdf.FontChicoPredeterminado();
-                var normal = HelperPdf.FontNormalPredeterminado();
-                var normalBold = HelperPdf.FontNormalPredeterminado(true);
-                var titulo = HelperPdf.FontTituloPredeterminado();
-                var subtitulo = HelperPdf.FontSubtituloPredeterminado();
-
-                #region instanciamos el pdf
-                pdf = HelperPdf.GenerarInstanciaAndInit(ref writer, out ms, HojaSize.A4, true);
-
-                // Agregar el evento de pie de página
-                writer.PageEvent = new CustomPdfPageEventHelper(solicitud.Observacion);
-
-                var logo = HelperPdf.CargaLogo(solicitud.LogoPath, 20, pdf.PageSize.Height - 10, 20);
-
                 #endregion
-
-                #region Generación de Cabecera               
-
-                PdfPTable tabla = GeneraCabeceraPdf(solicitud, logo, chico, titulo, _empresaGeco);
-
-                // Convertir la tabla en un Phrase
-                Phrase phrase = new Phrase();
-                phrase.Add(tabla);
-
-                // Crear el HeaderFooter con el Phrase que contiene la tabla
-                HeaderFooter header = new HeaderFooter(phrase, false)
-                {
-                    Alignment = Element.ALIGN_TOP,
-                    BorderWidth = 0,
-                    //BorderWidthBottom = 1,   
-
-                };
-
-                pdf.Header = header;
-                #endregion
-
-                pdf.Open();
-
-                #region Datos del Cliente o Proveedor
-                tabla = HelperPdf.GeneraTabla(4, [20f, 60f, 10f, 10f], 100, 10, 10);
-                //hay que ir a buscar los datos del cliente para presentarlos en pantalla.
-                HelperPdf.CargarTablaClienteProveedor(pdf, c[0], normal, normalBold);
-                #endregion
-
-                #region Carga del Listado
-
-                HelperPdf.GeneraCabeceraLista(pdf, _titulos, anchos, normalBold);
-                HelperPdf.GenerarListadoDesdeLista(pdf, regs, _campos, anchos, chico, culturaNumerica: "en-US");
-
-                #endregion
-
-                pdf.Close();
-                #endregion
-
-                return Convert.ToBase64String(ms.ToArray());
+                // Presentación exclusiva de R001; los helpers compartidos y las exportaciones no cambian.
+                return Convert.ToBase64String(CuentaCorrientePdf.Generar(solicitud, _empresaGeco, cliente, registros));
 
             }
             catch (NegocioException)
