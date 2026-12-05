@@ -592,6 +592,21 @@ namespace gc.api.Controllers.Ventas
 			return Ok(response);
 		}
 
+		[HttpPost]
+		[ProducesResponseType((int)HttpStatusCode.OK, Type = typeof(ApiResponse<ImportMPFileResultDto>))]
+		[ProducesResponseType((int)HttpStatusCode.BadRequest)]
+		[Route("[action]")]
+		public IActionResult ImportarMpFile(ImportMPFileResultRequest request)
+		{
+			ApiResponse<List<ImportMPFileResultDto>> response;
+			_logger.LogInformation($"{GetType().Name} - {MethodBase.GetCurrentMethod()?.Name}");
+			var res = _iApiVentasServicio.ImportarMpFile(request);
+
+			response = new ApiResponse<List<ImportMPFileResultDto>>(res);
+
+			return Ok(response);
+		}
+
 		private static MetadataGrid? BuildMetadata(List<SorteoCargaListaDto>? lista, QueryFilters filtro)
 		{
 			if (lista == null || lista.Count == 0)

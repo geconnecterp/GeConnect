@@ -1,0 +1,95 @@
+﻿@model FiltroCorreccionValoresMPModel
+@{
+	Layout = "~/views/shared/_Layout.cshtml";
+	var filtro = new QueryFilters() { Modelo = ModeloFilter.CAJA_CORRECCION_VALORES_MP, Rel01 = [], Rel02 = [], Rel03 = [], Rel04 = [] };
+}
+@section styles {
+	<link rel="stylesheet" href="~/css/simplePagination.css" />
+	<link rel="stylesheet" href="~/lib/jstree/themes/default/style.min.css" />
+}
+<style>
+</style>
+<div style="margin-left: 25%;">
+	<partial name="_botonera" model="filtro" />
+</div>
+<div class="collapse" id="divFiltro">
+	<partial name="_filtros" model="Model" />
+	@Html.Hidden("pagEstado", false)
+</div>
+<div class="collapse" id="divDetalle"></div>
+
+<div class="modal fade modal-golden" id="modalImportarArchivo" tabindex="-1" aria-labelledby="tituloImportarArchivo" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<div id="divModalImportarArchivoMP">
+			</div>
+
+		</div>
+	</div>
+</div>
+<div class="modal fade modal-golden in" id="modalEdicionDeValores" tabindex="-1" style="display: none;" aria-hidden="true" data-backdrop="static">
+	<div class="modal-dialog modal-x" role="document">
+		<div class="modal-content">
+			<div id="divEdicionDeValores">
+			</div>
+		</div>
+	</div>
+</div>
+<div class="modal fade" id="modalProcesoArqueos" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+	<div class="modal-dialog modal-dialog-centered modal-lg">
+		<div class="modal-content">
+			<div class="modal-header bg-primary text-white">
+				<h5 class="modal-title">
+					Confirmando arqueos
+				</h5>
+			</div>
+			<div class="modal-body">
+				<div class="mb-3">
+					<div class="progress">
+						<div id="pbProcesoArqueos"
+							 class="progress-bar progress-bar-striped progress-bar-animated"
+							 role="progressbar"
+							 style="width:0%">
+							0%
+						</div>
+					</div>
+				</div>
+				<div class="mb-2">
+					<strong id="lblProcesoActual">
+						Iniciando...
+					</strong>
+				</div>
+				<div id="divLogProceso"
+					 style="height:300px;overflow-y:auto;font-size:12px;border:1px solid #dee2e6;padding:10px;background:#fafafa;">
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" id="btnSalirModalConfirmacionDeArqueo">
+					<i class="bx bx-x-circle me-1"></i> Salir
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+@section scripts {
+	<script type="text/javascript">
+
+		let homeCtlFiservUrl = '@Url.Action("index", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+		let inicializarVistaUrl = '@Url.Action("InicializarVista", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+		let obtenerDiasPorSucursalUrl = '@Url.Action("ObtenerDiasPorSucursal", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+		let abrirModalImportarUrl = '@Url.Action("AbrirModalImportar", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+		let importarArchivoUrl = "@Url.Action("ImportarArchivo", "ventascorrecciondevaloresmp", new { area = "Ventas" })";
+		let cargarTablaCierresGecoUrl = "@Url.Action("CargarTablaCierresGeco", "ventascorrecciondevaloresmp", new { area = "Ventas" })";
+		let cargarTablaCuponesEnGecoUrl = "@Url.Action("CargarTablaCuponesEnGeco", "ventascorrecciondevaloresmp", new { area = "Ventas" })";
+		let cargarTablaCuponesNoEncontradosUrl = "@Url.Action("CargarTablaCuponesNoEncontrados", "ventascorrecciondevaloresmp", new { area = "Ventas" })";
+		let obtenerPartialDeValoresUrl = '@Url.Action("ObtenerPartialDeValores", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+		let actualizarItemConceptoValorEnDetalleRendUrl = '@Url.Action("ActualizarItemConceptoValorEnDetalleRend", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+		let actualizarDatosPostEditUrl = '@Url.Action("ActualizarDatosPostEdit", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+		let confirmarCtlArqueoUrl = '@Url.Action("ConfirmarCtlArqueo", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+		let agregarCuponUrl = '@Url.Action("AgregarCupon", "ventascorrecciondevaloresmp", new { area = "Ventas" })';
+	</script>
+
+	<script src="~/lib/xlsx/xlsx.full.min.js"></script>
+	<script src="~/js/app/siteGen.js"></script>
+	<script src="~/js/app/areas/ventas/ventascorrecciondevaloresmp/vtascorrecciondevaloresmp.js" type="text/javascript"></script>
+}

@@ -538,6 +538,18 @@ function validateFile(file) {
 	return true;
 }
 
+function showUploadError(message) {
+	// ✅ MEJORAR: Usar sistema de notificaciones más robusto
+	if (typeof AbrirMensaje === 'function') {
+		AbrirMensaje("ERROR", message, () => $("#msjModal").modal("hide"), false, ["Aceptar"], "error!", null);
+	} else if (typeof showNotification === 'function') {
+		showNotification('error', message);
+	} else {
+		console.error('Upload Error:', message);
+		alert(message);
+	}
+}
+
 
 function formatFileSize(bytes) {
 	if (bytes === 0) return '0 Bytes';
@@ -557,11 +569,21 @@ function EnviarJsonFiserv(registrosFiserv) {
 
 	AbrirWaiting("Cargando datos...");
 	PostGen(data, importarArchivoUrl, function (html) {
-		const $modal = $("#modalImportarArchivo");
-		$modal.modal('hide');
-		ActualizarGrillas();
-		ActualizarEstadosDeBotones();
 		CerrarWaiting();
+		if (obj.error === true || obj.warn === true) {
+			AbrirMensaje("ATENCIÓN", obj.msg, function () {
+				$("#msjModal").modal("hide");
+				existe_edicion = false;
+				return true;
+			}, false, ["Aceptar"], "error!", null);
+		}
+		else {
+			const $modal = $("#modalImportarArchivo");
+			$modal.modal('hide');
+			ActualizarGrillas();
+			ActualizarEstadosDeBotones();
+			CerrarWaiting();
+		}
 	});
 }
 
@@ -1198,9 +1220,7 @@ function ProcesarArchivoFiserv(archivo) {
 				errores.push("El archivo no contiene registros.");
 			}
 
-			if (!matriz[0] || matriz[0].length < 29) {
-				errores.push("El archivo no posee todas las columnas requeridas hasta AC.");
-			}
+			errores.push(...ValidarFormatoFiserv(matriz));
 
 			if (errores.length > 0) {
 				mostrarErroresImportacion(errores);
@@ -1689,6 +1709,56 @@ function RestaurarSeleccionCupon() {
 	}
 
 	return false;
+}
+
+function ValidarFormatoFiserv(matriz) {
+
+	const errores = [];
+
+	const encabezadosArchivo = (matriz[0] || []).map(x =>
+		String(x || "").trim().toUpperCase()
+	);
+
+	if (encabezadosArchivo.length < 29) {
+
+		errores.push(
+			`El archivo posee ${encabezadosArchivo.length} columnas y se requieren al menos 29 hasta la columna AC.`
+		);
+
+		return errores;
+	}
+
+	const validaciones = {
+		0: "NRO. TRANSACCIÓN",
+		1: "FECHA",
+		2: "TERMINAL",
+		11: "MONTO TOTAL",
+		23: "TICKET",
+		24: "LOTE",
+		26: "TARJETA",
+		28: "MODO DE INGRESO"
+	};
+
+	for (const indice in validaciones) {
+
+		const esperado = validaciones[indice];
+
+		const recibido = String(
+			encabezadosArchivo[indice] || ""
+		).trim().toUpperCase();
+
+		if (recibido !== esperado) {
+
+			errores.push(
+				`El archivo no corresponde al formato Fiserv. La columna ${parseInt(indice) + 1
+				} debería ser "${esperado}" y se encontró "${recibido}".`
+			);
+
+			break;
+		}
+	}
+
+	return errores;
 }
 
 function ScrollFilaVisible($fila, selectorContenedor) {
