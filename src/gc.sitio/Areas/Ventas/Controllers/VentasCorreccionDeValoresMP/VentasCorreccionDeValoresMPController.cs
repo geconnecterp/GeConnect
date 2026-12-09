@@ -183,9 +183,9 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresMP
 				if (importFiservFile == null || importFiservFile.Count <= 0)
 					return Json(new { Ok = false, error = true, msg = "Se ha producido un error al intentar procesar el archivo." });
 
-				ListaTransaccionesCierresMP = JsonConvert.DeserializeObject<List<CierreMPModel>>(importFiservFile.First().json_cierres) ?? [];
-				ListaTransaccionesCuponesMP = JsonConvert.DeserializeObject<List<CuponMPModel>>(importFiservFile.First().json_cupones) ?? [];
-				ListaTransaccionesFileMP = JsonConvert.DeserializeObject<List<CuponNoEncontradoMPModel>>(importFiservFile.First().json_file) ?? [];
+				ListaTransaccionesCierresMP = JsonConvert.DeserializeObject<List<CierreMPModel>>(NormalizarJsonArray(importFiservFile.FirstOrDefault().json_cierres)) ?? [];
+				ListaTransaccionesCuponesMP = JsonConvert.DeserializeObject<List<CuponMPModel>>(NormalizarJsonArray(importFiservFile.FirstOrDefault().json_cupones)) ?? [];
+				ListaTransaccionesFileMP = JsonConvert.DeserializeObject<List<CuponNoEncontradoMPModel>>(NormalizarJsonArray(importFiservFile.FirstOrDefault().json_file)) ?? [];
 				return Json(new { Ok = true, error = false });
 			}
 			catch (Exception ex)
@@ -333,7 +333,359 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresMP
 			}
 		}
 
+		[HttpPost]
+		public IActionResult ObtenerPartialDeValores(string ins_id, int rend_item, string caja_nro_proceso, int caja_nro_cierre, int caja_nro_rend)
+		{
+			try
+			{
+				var auth = EstaAutenticado;
+				if (!auth.Item1 || auth.Item2 < DateTime.Now)
+					return RedirectToAction("Login", "Token", new { area = "seguridad" });
+
+				if (string.IsNullOrWhiteSpace(ins_id))
+					throw new NegocioException("Faltan datos obligatorios: ins_id");
+
+				var item = new CuponMPModel();
+				if (!string.IsNullOrWhiteSpace(caja_nro_proceso) && !string.IsNullOrEmpty(ins_id))
+					item = ListaTransaccionesCuponesMP.Where(x => x.ins_id == ins_id && x.caja_nro_proceso == caja_nro_proceso && x.caja_nro_cierre == caja_nro_cierre && x.caja_nro_rend == caja_nro_rend && x.rend_item == rend_item).FirstOrDefault();
+
+				//string partialName = $"_partial_modal_{ins_id}_{rend_item}_{caja_nro_proceso}_{caja_nro_cierre}_{caja_nro_rend}";
+				string partialName = $"_partial_modal_BA";
+				var model = ObtenerModelDesdeTcf_id("BA");
+				var itemMapped = new VtasPVCtlRendDetalleMpDto();
+				if (item != null)
+				{
+					itemMapped.caja_nro_cierre = item.caja_nro_cierre;
+					itemMapped.caja_nro_proceso = item.caja_nro_proceso;
+					itemMapped.caja_nro_rend = item.caja_nro_rend;
+					itemMapped.estado = item.estado;
+					itemMapped.ins_desc = item.ins_desc;
+					itemMapped.ins_id = item.ins_id;
+					itemMapped.rend_dato1_valor = item.rend_dato1_valor;
+					itemMapped.rend_dato2_valor = item.rend_dato2_valor;
+					itemMapped.rend_dato3_valor = item.rend_dato3_valor;
+					itemMapped.ins_dato1_desc = "Tarjeta";
+					itemMapped.ins_dato2_desc = "Lote";
+					itemMapped.ins_dato3_desc = "Cupón";
+					itemMapped.rend_fecha_valor = item.rend_fecha_valor;
+					itemMapped.rend_importe_ok = item.rend_importe_ok;
+					itemMapped.rend_item = item.rend_item;
+					itemMapped.rend_opcion_cuota = item.rend_opcion_cuota;
+				}
+				model.Item = itemMapped;
+				return PartialView(partialName, model);
+			}
+
+			catch (Exception ex)
+			{
+				RespuestaGenerica<EntidadBase> response = new()
+				{
+					Ok = false,
+					EsError = true,
+					EsWarn = false,
+					Mensaje = ex.Message
+				};
+				return PartialView("_gridMensaje", response);
+			}
+		}
+
+		[HttpPost]
+		public JsonResult ActualizarItemConceptoValorEnDetalleRend(ConceptoValorDesdeCorreccionVtaPVDto detalle, string caja_nro_proceso, int caja_nro_cierre, int caja_nro_rend, string tcf_id, string ins_id, string ins_des, string ins_detalle, int rend_item)
+		{
+			var msg = string.Empty;
+			try
+			{
+				if (!VerificarAutenticacion(out IActionResult redirectResult))
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						msg = "No autorizado"
+					});
+				}
+
+				if (string.IsNullOrEmpty(caja_nro_proceso))
+				{
+					msg = "Faltan datos obligatorios: nro_proceso";
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
+				}
+				if (caja_nro_cierre <= 0)
+				{
+					msg = "Faltan datos obligatorios: nro_cierre";
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
+				}
+				if (caja_nro_rend <= 0)
+				{
+					msg = "Faltan datos obligatorios: caja_nro_rend";
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
+				}
+
+				var lista = ListaTransaccionesCuponesMP;
+
+				var item = lista
+					.Where(x => x.caja_nro_proceso == caja_nro_proceso &&
+								x.caja_nro_cierre == caja_nro_cierre &&
+								x.caja_nro_rend == caja_nro_rend)
+					.FirstOrDefault(x => rend_item == 0 || x.rend_item == rend_item);
+
+				if (item == null)
+				{
+					msg = "No se encontró el item para actualizar.";
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
+				}
+
+				var itemMapped = new VtasPVCtlRendDetalleMpDto();
+				if (item != null)
+				{
+					itemMapped.caja_nro_cierre = item.caja_nro_cierre;
+					itemMapped.caja_nro_proceso = item.caja_nro_proceso;
+					itemMapped.caja_nro_rend = item.caja_nro_rend;
+					itemMapped.estado = item.estado;
+					itemMapped.ins_desc = item.ins_desc;
+					itemMapped.ins_id = item.ins_id;
+					itemMapped.rend_dato1_valor = detalle.op_dato1_valor;
+					itemMapped.rend_dato2_valor = detalle.op_dato2_valor;
+					itemMapped.rend_dato3_valor = detalle.op_dato3_valor;
+					itemMapped.ins_dato1_desc = "Tarjeta";
+					itemMapped.ins_dato2_desc = "Lote";
+					itemMapped.ins_dato3_desc = "Cupón";
+					itemMapped.rend_fecha_valor = detalle.op_fecha_valor;
+					itemMapped.rend_importe_ok = detalle.op_importe;
+					itemMapped.rend_item = item.rend_item;
+					itemMapped.rend_opcion_cuota = item.rend_opcion_cuota;
+				}
+				ObtenerConceptoValor(itemMapped, detalle, ins_id, ins_des);
+
+				var request = new GuardarCtlDetalleRequest()
+				{
+					caja_nro_proceso = caja_nro_proceso,
+					caja_nro_cierre = caja_nro_cierre,
+					caja_nro_rend = caja_nro_rend,
+					tcf_id = tcf_id,
+					adm_id = AdministracionId,
+					usu_id = UserName,
+					json_rend = ArmarJsonDetalle(itemMapped),
+					app = "CTL"
+				};
+				PrintProperties(request);
+				var resultado = _apiVentasServicio.GuardarCtlDetalle(request, TokenCookie).Result;
+				if (resultado.Ok)
+					return Json(new	{ Ok = true, error = false, msg = "", concepto = itemMapped.concepto_valor });
+				else if (resultado.EsError)
+					return Json(new { Ok = false, error = true, warn = false, msg = resultado.Mensaje, concepto = string.Empty });
+				else
+					return Json(new { Ok = false, error = false, warn = true, msg = resultado.Mensaje, concepto = string.Empty });
+			}
+			catch (Exception ex)
+			{
+				return Json(new { Ok = false, error = true, msg = ex.Message });
+			}
+		}
+
+		[HttpPost]
+		public JsonResult ActualizarDatosPostEdit(string fecha)
+		{
+			try
+			{
+				if (!VerificarAutenticacion(out IActionResult redirectResult))
+					return Json(new { error = true, ok = false, mensaje = "No autorizado" });
+
+				if (!DateTime.TryParseExact(fecha, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime fechaSalida))
+					return Json(new { error = true, ok = false, mensaje = "Se ha producido un error al intentar obtener la fecha." });
+
+				var importFiservFile = _apiVentasServicio.ImportarFiservFile(new ImportFiservFileResultRequest() { json_t = "[]", fecha = fechaSalida }, TokenCookie);
+				if (importFiservFile == null || importFiservFile.Count <= 0)
+					return Json(new { Ok = false, error = true, msg = "Se ha producido un error al intentar procesar el archivo." });
+
+				ListaTransaccionesCierresMP = JsonConvert.DeserializeObject<List<CierreMPModel>>(importFiservFile.First().json_cierres) ?? [];
+				ListaTransaccionesCuponesMP = JsonConvert.DeserializeObject<List<CuponMPModel>>(importFiservFile.First().json_cupones) ?? [];
+				ListaTransaccionesFileMP = JsonConvert.DeserializeObject<List<CuponNoEncontradoMPModel>>(importFiservFile.First().json_file) ?? [];
+				return Json(new { Ok = true, error = false });
+			}
+			catch (Exception ex)
+			{
+				return Json(new { error = true, warn = false, msg = $"Se ha producido un error al intentar obtener los datos." });
+			}
+		}
+
+		[HttpPost]
+		public JsonResult ConfirmarCtlArqueo(ConfirmarCtlArqueoRequest request)
+		{
+			try
+			{
+				if (!VerificarAutenticacion(out IActionResult redirectResult))
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						msg = "No autorizado"
+					});
+				}
+
+				if (request == null)
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						msg = "No se ha recepcionado un request válido."
+					});
+				}
+
+				var resultado = _apiVentasServicio.ConfirmarCtlArqueo(request, TokenCookie).Result;
+				if (resultado != null && !resultado.Ok)
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						caja_nro_proceso = request.caja_nro_proceso,
+						caja_nro_cierre = request.caja_nro_cierre,
+						caja_nro_rend = request.caja_nro_rend,
+						msg = $"Error al procesar Proceso {request.caja_nro_proceso} - Cierre {request.caja_nro_cierre} - Rend {request.caja_nro_rend} - {resultado.Mensaje}",
+						timestamp = DateTime.Now.ToString("HH:mm:ss")
+					});
+				}
+				// SIMULACIÓN TEMPORAL
+				//Task.Delay(500).Wait();
+
+				return Json(new
+				{
+					Ok = true,
+					error = false,
+					caja_nro_proceso = request.caja_nro_proceso,
+					caja_nro_cierre = request.caja_nro_cierre,
+					caja_nro_rend = request.caja_nro_rend,
+					msg = $"Procesado correctamente.",
+					timestamp = DateTime.Now.ToString("HH:mm:ss")
+				});
+			}
+			catch (Exception ex)
+			{
+				return Json(new
+				{
+					Ok = false,
+					error = true,
+					caja_nro_proceso = request?.caja_nro_proceso,
+					caja_nro_cierre = request?.caja_nro_cierre,
+					caja_nro_rend = request?.caja_nro_rend,
+					msg = ex.Message,
+					timestamp = DateTime.Now.ToString("HH:mm:ss")
+				});
+			}
+		}
+
 		#region Metodos Privados
+		private string ArmarJsonDetalle(VtasPVCtlRendDetalleMpDto item)
+		{
+			try
+			{
+				var propsAExcluir = new[] { "concepto_valor", "ins_detalle_bool", "pendiente" };
+				var settings = new JsonSerializerSettings
+				{
+					ContractResolver = new IgnoreAndTrimResolver(propsAExcluir),
+					Formatting = Formatting.None
+				};
+				var lista = new List<VtasPVCtlRendDetalleMpDto>
+				{
+					item
+				};
+				string json = JsonConvert.SerializeObject(lista, settings);
+				return json;
+			}
+			catch (Exception)
+			{
+				return string.Empty;
+			}
+		}
+		void ObtenerConceptoValor(VtasPVCtlRendDetalleMpDto source, ConceptoValorDesdeCorreccionVtaPVDto detalle, string ins_id, string ins_des)
+		{
+			var dato1_valor = string.IsNullOrWhiteSpace(detalle.op_dato1_valor) && string.IsNullOrWhiteSpace(detalle.op_dato1_desc) ? string.Empty : detalle.op_dato1_valor;
+			var dato2_valor = string.IsNullOrWhiteSpace(detalle.op_dato2_valor) && string.IsNullOrWhiteSpace(detalle.op_dato2_desc) ? string.Empty : $"{detalle.op_dato2_desc}:{detalle.op_dato2_valor}";
+			var dato3_valor = string.IsNullOrWhiteSpace(detalle.op_dato3_valor) && string.IsNullOrWhiteSpace(detalle.op_dato3_desc) ? string.Empty : $"{detalle.op_dato3_desc}:{detalle.op_dato3_valor}";
+			var dato_fecha = detalle.op_fecha_valor != null ? $"Fecha Val.:{detalle.op_fecha_valor.Value:dd/MM/yyyy}" : string.Empty;
+			source.rend_dato1_valor = detalle.op_dato1_valor;
+			source.rend_dato2_valor = detalle.op_dato2_valor;
+			source.rend_dato3_valor = detalle.op_dato3_valor;
+			source.rend_fecha = detalle.op_fecha_valor.Value;
+			source.concepto_valor = $"{dato1_valor} {dato2_valor} {dato3_valor} {dato_fecha}";
+			source.rend_importe_ok = detalle.op_importe;
+			source.ins_id = ins_id;
+			source.ins_desc = ins_des;
+		}
+
+		private IMedioDePago ObtenerModelDesdeTcf_id(string tcf_id)
+		{
+			switch (tcf_id)
+			{
+				case "EF":
+					var modelEF = new MedioDePagoFiservEFModel();
+					return modelEF;
+				case "TC":
+					var modelTC = new MedioDePagoFiservTCModel
+					{
+						ListaMediosDePago = ObtenerMediosDePago(tcf_id)
+					};
+					return modelTC;
+				case "TD":
+					var modelTD = new MedioDePagoFiservTDModel
+					{
+						ListaMediosDePago = ObtenerMediosDePago(tcf_id)
+					};
+					return modelTD;
+				case "MU":
+					var modelMU = new MedioDePagoFiservMUModel()
+					{
+						ListaMediosDePago = ObtenerMediosDePago(tcf_id)
+					};
+					return modelMU;
+				case "CH":
+					var modelCH = new MedioDePagoFiservCHModel()
+					{
+						ListaBcoCheqs = ObtenerChequeLista(),
+						FechaVto = DateTime.Now.Date
+					};
+					var Rel01List = new List<ComboGenDto>();
+					ViewBag.Rel01List = HelperMvc<ComboGenDto>.ListaGenerica(Rel01List);
+					return modelCH;
+				case "BA":
+					var modelBA = new MedioDePagoMpBAModel()
+					{
+						ListaMediosDePago = ObtenerMediosDePago(tcf_id)
+					};
+					return modelBA;
+				case "CI":
+					var modelCI = new MedioDePagoFiservCIModel();
+					return modelCI;
+				default:
+					var modelNI = new MedioDePagoFiservNIModel();
+					return modelNI;
+			}
+		}
+		private SelectList ObtenerChequeLista()
+		{
+			var cheques = _bancoServicio.GetBancoChequeLista(TokenCookie);
+			if (cheques != null && cheques.Count > 0)
+			{
+				ChequesLista = cheques;
+				return HelperMvc<ComboGenDto>.ListaGenerica(cheques.Select(x => new ComboGenDto { Id = x.bc_id, Descripcion = x.bc_denominacion }));
+			}
+			else
+			{
+				ChequesLista = [];
+				return HelperMvc<ComboGenDto>.ListaGenerica([]);
+			}
+		}
+		private SelectList ObtenerMediosDePago(string tcf_id)
+		{
+			var medios = _iABMMedioDePagoServicio.ObtenerMediosDePagoLista(tcf_id, TokenCookie).Result;
+			if (medios != null && medios.ListaEntidad != null && medios.ListaEntidad.Count > 0)
+				return HelperMvc<ComboGenDto>.ListaGenerica(medios.ListaEntidad.Select(x => new ComboGenDto { Id = x.ins_id, Descripcion = x.ins_lista }));
+			else
+				return HelperMvc<ComboGenDto>.ListaGenerica([]);
+		}
 		private void CargarDatosIniciales(FiltroCorreccionValoresMPModel model)
 		{
 			var sucursales = _administracionServicio.ObtenerAdministraciones("S", TokenCookie);
@@ -352,6 +704,12 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresMP
 		{
 			var lista = adms.Select(x => new ComboGenDto { Id = x.Adm_id, Descripcion = x.Adm_nombre });
 			return HelperMvc<ComboGenDto>.ListaGenerica(lista);
+		}
+		private string NormalizarJsonArray(string json)
+		{
+			return string.IsNullOrWhiteSpace(json) || json.Trim() == "{}"
+				? "[]"
+				: json;
 		}
 		#endregion
 

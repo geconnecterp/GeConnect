@@ -668,7 +668,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 						caja_nro_proceso = request.caja_nro_proceso,
 						caja_nro_cierre = request.caja_nro_cierre,
 						caja_nro_rend = request.caja_nro_rend,
-						msg = $"Error al procesar Proceso {request.caja_nro_proceso} - Cierre {request.caja_nro_cierre} - Rend {request.caja_nro_rend}",
+						msg = $"Error al procesar Proceso {request.caja_nro_proceso} - Cierre {request.caja_nro_cierre} - Rend {request.caja_nro_rend} - {resultado.Mensaje}",
 						timestamp = DateTime.Now.ToString("HH:mm:ss")
 					});
 				}

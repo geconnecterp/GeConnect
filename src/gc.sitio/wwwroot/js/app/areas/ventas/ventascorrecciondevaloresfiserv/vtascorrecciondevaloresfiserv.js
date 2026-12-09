@@ -123,7 +123,9 @@ function CargarEventosEnPantallaPrincipal() {
 	$(document).on("click", "#btnCargarArchivo", abrirModalImportar);
 	$(document).on("click", "#btnAgregarCupon", agregarCupon);
 	$(document).on("click", "#btnConfirmarArqueo", ConfirmarArqueos);
-	//
+	$("#btnSalir").on("click", function () {
+		window.location.href = homeCtlFiservUrl;
+	});
 	$("#btnAgregarCupon").prop("disabled", true);
 	$("#btnConfirmarArqueo").prop("disabled", true);
 }
@@ -568,7 +570,7 @@ function EnviarJsonFiserv(registrosFiserv) {
 	};
 
 	AbrirWaiting("Cargando datos...");
-	PostGen(data, importarArchivoUrl, function (html) {
+	PostGen(data, importarArchivoUrl, function (obj) {
 		CerrarWaiting();
 		if (obj.error === true || obj.warn === true) {
 			AbrirMensaje("ATENCIÓN", obj.msg, function () {

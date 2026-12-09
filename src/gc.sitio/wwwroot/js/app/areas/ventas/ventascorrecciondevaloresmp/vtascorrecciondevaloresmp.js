@@ -46,7 +46,7 @@ $(function () {
 	$("#divFiltro").collapse("show");
 
 	$("#btnCancel").on("click", function () {
-		window.location.href = homeCtlFiservUrl;
+		window.location.href = homeCtlMpUrl;
 	});
 
 	$("#lbSucursales").text("Sucursal");
@@ -123,7 +123,9 @@ function CargarEventosEnPantallaPrincipal() {
 	$(document).on("click", "#btnCargarArchivo", abrirModalImportar);
 	$(document).on("click", "#btnAgregarCupon", agregarCupon);
 	$(document).on("click", "#btnConfirmarArqueo", ConfirmarArqueos);
-	//
+	$("#btnSalir").on("click", function () {
+		window.location.href = homeCtlMpUrl;
+	});
 	$("#btnAgregarCupon").prop("disabled", true);
 	$("#btnConfirmarArqueo").prop("disabled", true);
 }
@@ -175,7 +177,7 @@ function AbrirModalProcesoArqueos() {
 }
 
 function RedirigirAlIndex() {
-	window.location.href = homeCtlFiservUrl;
+	window.location.href = homeCtlMpUrl;
 }
 
 function AgregarLogProceso(texto, color = "black") {
@@ -195,7 +197,151 @@ function CerrarModalProcesoArqueos() {
 	$("#modalProcesoArqueos").modal("hide");
 }
 
-function ConfirmarArqueos() { }
+function ConfirmarArqueos() {
+	const registros = ObtenerFilasConfirmables();
+
+	if (registros.length === 0) {
+		MostrarError("No existen arqueos pendientes para procesar.");
+		return;
+	}
+
+	AbrirMensaje("ATENCIÓN", `¿Esta seguro que desea confirmar el Arqueo?`, function (e) {
+		$("#msjModal").modal("hide");
+		switch (e) {
+			case "SI":
+				HanlderConfirmarArqueo();
+				break;
+			case "NO":
+				break;
+			default: //NO
+				break;
+		}
+		return true;
+	}, true, ["SI", "NO"], "question!", null);
+}
+
+async function HanlderConfirmarArqueo() {
+	const registros = ObtenerFilasConfirmables();
+
+	AbrirModalProcesoArqueos();
+
+	let exitosos = 0;
+	let errores = 0;
+
+	for (let i = 0; i < registros.length; i++) {
+
+		const item = registros[i];
+
+		const porcentaje =
+			Math.round(((i + 1) * 100) / registros.length);
+
+		$("#pbProcesoArqueos")
+			.css("width", porcentaje + "%")
+			.text(porcentaje + "%");
+
+		$("#lblProcesoActual").text(
+			`Procesando ${i + 1} de ${registros.length}`
+		);
+
+		item.fila.removeClass("table-success table-danger");
+		item.fila.addClass("table-warning");
+
+		AgregarLogProceso(
+			`Procesando Proceso ${item.caja_nro_proceso} | Cierre ${item.caja_nro_cierre} | Rend ${item.caja_nro_rend}`
+		);
+
+		try {
+
+			const response = await PostGenAsync(
+				{
+					caja_nro_proceso: item.caja_nro_proceso,
+					caja_nro_cierre: item.caja_nro_cierre,
+					caja_nro_rend: item.caja_nro_rend
+				},
+				confirmarCtlArqueoUrl
+			);
+			if (response.ok) {
+
+				exitosos++;
+
+				item.fila
+					.removeClass("table-warning")
+					.addClass("table-success");
+
+				AgregarLogProceso(
+					`[${response.timestamp}] OK - Proceso ${response.caja_nro_proceso} / Cierre ${response.caja_nro_cierre} / Rend ${response.caja_nro_rend}`,
+					"green"
+				);
+			}
+			else {
+
+				errores++;
+
+				item.fila
+					.removeClass("table-warning")
+					.addClass("table-danger");
+
+				AgregarLogProceso(
+					`✖ ERROR - ${response.msg}`,
+					"red"
+				);
+			}
+		}
+		catch (e) {
+
+			errores++;
+
+			item.fila
+				.removeClass("table-warning")
+				.addClass("table-danger");
+
+			AgregarLogProceso(
+				`✖ ERROR AJAX - Proceso ${item.caja_nro_proceso}`,
+				"red"
+			);
+		}
+	}
+
+	$("#lblProcesoActual").html(
+		`<b>Finalizado</b> | OK: ${exitosos} | Error: ${errores}`
+	);
+
+	AgregarLogProceso(
+		"---------------------------------------"
+	);
+
+	AgregarLogProceso(
+		`Finalizado. Exitosos: ${exitosos} - Errores: ${errores}`,
+		"#0d6efd"
+	);
+
+	$("#btnSalirModalConfirmacionDeArqueo").prop("disabled", false);
+}
+
+function ObtenerFilasConfirmables() {
+
+	const filas = [];
+
+	$("#tbCierresGeco tbody tr.fila-dato").each(function () {
+
+		const $fila = $(this);
+
+		if (
+			Number($fila.data("cupones-totales")) ===
+			Number($fila.data("cupones-encontrados"))
+		) {
+			filas.push({
+				fila: $fila,
+				caja_nro_proceso: $fila.data("nro-proceso"),
+				caja_nro_cierre: $fila.data("nro-cierre"),
+				caja_nro_rend: $fila.data("nro-rend")
+			});
+		}
+
+	});
+
+	return filas;
+}
 
 function abrirModalImportar() {
 	AbrirWaiting();
@@ -292,6 +438,31 @@ function ActualizarGrillas() {
 		CargarEventosEnTabCuponesNoEncontrados();
 		CerrarWaiting();
 	});
+}
+
+function CargarEventosEnTabCuponesNoEncontrados() {
+	filaCuponesNoEncontrados = null;
+	$(document).off("click", "#tbCuponesNoEncontrados tbody tr");
+	$(document).on("click", "#tbCuponesNoEncontrados tbody tr", function (e) {
+
+		if ($(e.target).is("button, a, .btn, i")) return;
+
+		const $nuevaFila = $(this);
+		ProcesarSeleccionFilaCuponesNoEncontrados($nuevaFila);
+	});
+}
+
+function ProcesarSeleccionFilaCuponesNoEncontrados($nuevaFila) {
+	// Quitar selección previa
+	$("#tbCuponesNoEncontrados tbody tr").removeClass("selected-row");
+
+	// Marcar fila seleccionada
+	$nuevaFila.addClass("selected-row");
+
+	// Guardar referencia
+	filaCuponesNoEncontrados = $nuevaFila;
+
+	$("#btnAgregarCupon").prop("disabled", false);
 }
 
 function CargarEventosEnTabCierresGeco() {
@@ -670,12 +841,19 @@ function GuardarDetalleDeValor(ins_id) {
 	AbrirWaiting("Actualizando valor...");
 	PostGen(dataToSend, url, function (obj) {
 		CerrarWaiting();
-		if (obj.error === true || obj.warn === true) {
+		if (obj.error === true) {
 			AbrirMensaje("ATENCIÓN", obj.msg, function () {
 				$("#msjModal").modal("hide");
 				existe_edicion = false;
 				return true;
 			}, false, ["Aceptar"], "error!", null);
+		}
+		else if (obj.warn === true) {
+			AbrirMensaje("ATENCIÓN", obj.msg, function () {
+				$("#msjModal").modal("hide");
+				existe_edicion = false;
+				return true;
+			}, false, ["Aceptar"], "warn!", null);
 		}
 		else {
 			AbrirMensaje("ATENCIÓN", "Se ha editado el cupón con éxito.", function () {
@@ -1193,8 +1371,13 @@ function CargarCamposEnBA() {
 	if (rend_dato1_valor != "") {
 		$("#Banco").val(rend_dato1_valor);
 	}
-	if (rend_dato2_valor != "") {
+	if (
+		rend_dato2_valor &&
+		rend_dato2_valor.trim().toLowerCase() !== "s/d"
+	) {
 		$("#NroCuenta").val(padLeftZeros(rend_dato2_valor, 6));
+	} else {
+		$("#NroCuenta").val(rend_dato2_valor);
 	}
 	if (rend_dato3_valor != "") {
 		$("#NroDeposito").val(padLeftZeros(rend_dato3_valor, 6));
