@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using System.Data;
+using System.Globalization;
 
 namespace gc.infraestructura.Helpers
 {
@@ -325,43 +326,41 @@ namespace gc.infraestructura.Helpers
 
         internal DateTime MapDateTime(SqlDataReader dr, string column, bool ignoreCase = false)
         {
-            if (HasColumn(dr, column, ignoreCase))
-            {
-                var columnValue = dr[column]?.ToString();
-                if (!string.IsNullOrEmpty(columnValue))
-                {
-                    try
-                    {
-                        return Convert.ToDateTime(columnValue);
-                    }
-                    catch
-                    {
-                        return columnValue.ToDateFormat_dd_mm_yyyy();
-                    }
-                }
-            }
-            return DateTime.MinValue;
-        }
+			if (!HasColumn(dr, column, ignoreCase) || dr[column] == null || dr[column] == DBNull.Value)
+				return DateTime.MinValue;
+
+			if (dr[column] is DateTime dateTime)
+				return dateTime;
+
+			var columnValue = dr[column].ToString();
+
+			if (string.IsNullOrWhiteSpace(columnValue))
+				return DateTime.MinValue;
+
+			if (TryParseDateTime(columnValue, out var result))
+				return result;
+
+			return DateTime.MinValue;
+		}
 
         internal DateTime? MapDateTimeNulleable(SqlDataReader dr, string column, bool ignoreCase = false)
         {
-            if (HasColumn(dr, column, ignoreCase))
-            {
-                var columnValue = dr[column]?.ToString();
-                if (!string.IsNullOrEmpty(columnValue))
-                {
-                    try
-                    {
-                        return Convert.ToDateTime(columnValue);
-                    }
-                    catch
-                    {
-                        return columnValue.ToDateFormat_dd_mm_yyyy();
-                    }
-                }
-            }
-            return null;
-        }
+			if (!HasColumn(dr, column, ignoreCase) || dr[column] == null || dr[column] == DBNull.Value)
+				return null;
+
+			if (dr[column] is DateTime dateTime)
+				return dateTime;
+
+			var columnValue = dr[column].ToString();
+
+			if (string.IsNullOrWhiteSpace(columnValue))
+				return null;
+
+			if (TryParseDateTime(columnValue, out var result))
+				return result;
+
+			return null;
+		}
 
         internal string MapString(SqlDataReader dr, string column, bool ignoreCase = false)
         {
@@ -390,8 +389,31 @@ namespace gc.infraestructura.Helpers
             }
             return null;
         }
+		private static bool TryParseDateTime(string value, out DateTime result)
+		{
+			var formatos = new[]
+			{
+		        "yyyyMMdd HH:mm:ss:fff",
+		        "yyyyMMdd HH:mm:ss.fff",
+		        "yyyy-MM-dd HH:mm:ss.fff",
+		        "yyyy-MM-dd HH:mm:ss",
+		        "dd/MM/yyyy HH:mm:ss",
+		        "dd/MM/yyyy"
+	        };
 
-    }
+			return DateTime.TryParseExact(
+				value.Trim(),
+				formatos,
+				CultureInfo.InvariantCulture,
+				DateTimeStyles.AllowWhiteSpaces,
+				out result)
+				|| DateTime.TryParse(
+					value.Trim(),
+					CultureInfo.InvariantCulture,
+					DateTimeStyles.AllowWhiteSpaces,
+					out result);
+		}
+	}
 
     #endregion
 }

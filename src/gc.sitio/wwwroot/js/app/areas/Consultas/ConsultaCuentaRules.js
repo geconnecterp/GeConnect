@@ -2,6 +2,7 @@
     $("#btnImprimirCtaCte").on("click", function () {
         fkey = ModImpresion.ModCtaCte;
         var data = prepararContextoGestorCuenta(GeneradorParametros(fkey), [1]);
+        console.log("btnImprimirCtaCte_click", data);
         invocacionGestorDoc(data);
     });
     $("#btnImprimirVenc").on("click", function () {
@@ -34,6 +35,7 @@ function prepararContextoGestorCuenta(data, reportesPreseleccionados) {
 
     data.moduloGestor = "CCUENTAS";
     data.reportesPreseleccionados = reportesPreseleccionados;
+    console.log("prepararContextoGestorCuenta", data);
     return data;
 }
 
@@ -64,6 +66,7 @@ function GeneradorParametros(mod) {
                 modulo: mod, parametros: [ consCta.toString(), fechaD.toString() ]
                 //modulo: mod
             };
+            console.log("GeneradorParametros", data);
             return data;
 
         case ModImpresion.ModVenc:

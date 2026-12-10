@@ -31,8 +31,8 @@ namespace gc.api.core.Servicios.Reportes
 			_consultaServicio = consulta;
 
 			_empresaGeco = empresa.Value;
-			_titulos = ["N° OP", "Tipo", "Fecha", "Proveedor", "Anulada", "Usuario", "Importe"];
-			_campos = ["op_compte", "opt_desc", "op_fecha", "cta_denominacion", "op_anulada_desc", "usu_apellidoynombre", "op_importe"];
+			_titulos = ["Código", "Cód. Barra", "Descripción", "Cod. Prov.", "Ult. Mov.", "Ult. Recep.", "Ref. P", "Unid. Pres.", "Conteo", "Stock", "Diferencia"];
+			_campos = ["Codigo", "Barra", "Descripcion", "Prov", "UltMov", "UltRec", "RefP", "UnidPres", "Conteo", "Stock", "Dif"];
 			_logger = logger;
 		}
 
@@ -217,13 +217,23 @@ namespace gc.api.core.Servicios.Reportes
 			//hago el modelo de dato aca ya que necesito los datos de la cuenta
 			var regs = registros.Select(x => new
 			{
-
+				Codigo = x.p_id,
+				Barra = x.p_id_barrado,
+				Descripcion = x.p_desc,
+				Prov = x.p_id_prov,
+				UltMov = x.stk_ult_mov?.ToString("dd/MM/yyyy"),
+				UltRec = x.rp_fecha?.ToString("dd/MM/yyyy"),
+				RefP = x.rp_dias,
+				UnidPres = x.p_unidad_pres,
+				Conteo = string.Empty,
+				Stock = x.PermiteDecimales ? x.stk.ToString("0.00") : x.stk.ToString("0"),
+				Dif = string.Empty
 			}).ToList();
 
 
 			#endregion
 
-			return GeneraTXT(regs, _campos);
+			return GeneraTXT(regs, _campos, "en-US", "dd/MM/yyyy");
 		}
 
 		public string GenerarXls(ReporteSolicitudDto solicitud)
@@ -241,12 +251,22 @@ namespace gc.api.core.Servicios.Reportes
 			//hago el modelo de dato aca ya que necesito los datos de la cuenta
 			var regs = registros.Select(x => new
 			{
-
+				Codigo = x.p_id,
+				Barra = x.p_id_barrado,
+				Descripcion = x.p_desc,
+				Prov = x.p_id_prov,
+				UltMov = x.stk_ult_mov?.ToString("dd/MM/yyyy"),
+				UltRec = x.rp_fecha?.ToString("dd/MM/yyyy"),
+				RefP = x.rp_dias,
+				UnidPres = x.p_unidad_pres,
+				Conteo = string.Empty,
+				Stock = x.PermiteDecimales ? x.stk.ToString("0.00") : x.stk.ToString("0"),
+				Dif = string.Empty
 			}).ToList();
 
 			#endregion
 
-			return GeneraFileXLS(regs, _titulos, _campos);
+			return GeneraFileXLS(regs, _titulos, _campos, formatoFecha: "dd/MM/yyyy");
 		}
 	}
 }
