@@ -267,6 +267,10 @@ function buildQueryFilters(pag) {
 }
 
 function EvaluarBotonImprimir(tabId) {
+	if (tabId == "export") {
+		return;
+	}
+
 	const tablaSelector = TabToTableMap[tabId];
 	if (!tablaSelector) {
 		$("#btnImprimir").hide();
@@ -340,6 +344,10 @@ function HandlerImprimirReporteRendicionCierre() {
 		}
 		cargarReporteEnArre(81, data, "Reporte Rendición de Cierre de Caja", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -353,6 +361,10 @@ function HandlerImprimirReporteAnaliticoOperaciones() {
 		}
 		cargarReporteEnArre(82, data, "Reporte Analítico de Operaciones", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 

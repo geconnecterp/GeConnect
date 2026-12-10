@@ -105,6 +105,10 @@ function InicializarPantallaPrincipal() {
 }
 
 function EvaluarBotonImprimir(tabId) {
+	if (tabId == "export") {
+		return;
+	}
+
 	const tablaSelector = TabToTableMap[tabId];
 	if (!tablaSelector) {
 		$("#btnImprimir").hide();
@@ -197,6 +201,10 @@ function HandlerImprimirMensual() {
 		}
 		cargarReporteEnArre(69, data, "Análisis de Venta Mensual", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -232,6 +240,10 @@ function HandlerImprimirDetalleDiario() {
 		}
 		cargarReporteEnArre(70, data, "Análisis de Venta Diario", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -267,6 +279,10 @@ function HandlerImprimirDetalleHora() {
 		}
 		cargarReporteEnArre(71, data, "Análisis de Venta por Hora", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -302,6 +318,10 @@ function HandlerImprimirDetalleSucursal() {
 		}
 		cargarReporteEnArre(72, data, "Análisis de Venta por Sucursal", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -337,6 +357,10 @@ function HandlerImprimirDetalleCierre() {
 		}
 		cargarReporteEnArre(73, data, "Análisis de Venta por Cierre", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -370,6 +394,10 @@ function HandlerImprimirDetalleAnual() {
 		}
 		cargarReporteEnArre(74, data, "Análisis de Venta Anual", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
