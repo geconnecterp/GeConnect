@@ -11,6 +11,7 @@
 
 	string fechaAnterior = null;
 	string conceptoAnterior = null;
+	string boxAnterior = null;
 }
 <style>
 	#containerListaProducto {
@@ -121,23 +122,36 @@
 
 							bool repetirFecha = item.FechaFormateada == fechaAnterior;
 							bool repetirConcepto = item.sm_concepto == conceptoAnterior;
+							bool repetirBox = item.box_id == boxAnterior;
 
 							<tr class="@clase" onclick="selectReg(this, 'tbGridProductos')">
 								<!-- FECHA -->
 								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.FechaFormateada) align-center cell-fit-content">
-									@(repetirFecha ? "" : Model.GrillaProductoMovStk.FormatearDato(item.FechaFormateada, FormatDato.Ninguno))
+									@(repetirFecha && repetirConcepto && repetirBox 
+																? "" 
+																: Model.GrillaProductoMovStk.FormatearDato(item.FechaFormateada, FormatDato.Ninguno))
 								</td>
 
 								<!-- CONCEPTO -->
 								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.sm_concepto) text-start cell-fit-content">
-									@(repetirConcepto ? "" : Model.GrillaProductoMovStk.FormatearDato(item.sm_concepto, FormatDato.Ninguno))
+									@(repetirFecha && repetirConcepto && repetirBox 
+																? "" 
+																: Model.GrillaProductoMovStk.FormatearDato(item.sm_concepto, FormatDato.Ninguno))
 								</td>
-								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.box_id) align-center cell-fit-content">@Model.GrillaProductoMovStk.FormatearDato(item.box_id, FormatDato.Ninguno)</td>
+								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.box_id) align-center cell-fit-content">
+									@(repetirFecha && repetirConcepto && repetirBox
+																? ""
+																: Model.GrillaProductoMovStk.FormatearDato(item.box_id, FormatDato.Ninguno))
+								</td>
+								@* <td class="@Model.GrillaProductoMovStk.ObtenerClase(item.box_id) align-center cell-fit-content">@Model.GrillaProductoMovStk.FormatearDato(item.box_id, FormatDato.Ninguno)</td> *@
 								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.p_id) align-center cell-fit-content">@Model.GrillaProductoMovStk.FormatearDato(item.p_id, FormatDato.Ninguno)</td>
 								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.sm_desc) text-start cell-fit-content">@Model.GrillaProductoMovStk.FormatearDato(item.sm_desc, FormatDato.Ninguno)</td>
-								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.sm_es) text-right cell-fit-content">@GridHelper.FormatearDato(item.sm_es, GridHelper.FormatDato.Monto, item.PermiteDecimales)</td>
-								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.sm_stk) text-right cell-fit-content">@GridHelper.FormatearDato(item.sm_stk, GridHelper.FormatDato.Monto, item.PermiteDecimales)</td>
+								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.sm_es) text-right cell-fit-content fw-bold">@GridHelper.FormatearDato(item.sm_es, GridHelper.FormatDato.Monto, item.PermiteDecimales)</td>
+								<td class="@Model.GrillaProductoMovStk.ObtenerClase(item.sm_stk) text-right cell-fit-content fw-bold">@GridHelper.FormatearDato(item.sm_stk, GridHelper.FormatDato.Monto, item.PermiteDecimales)</td>
 							</tr>
+							fechaAnterior = item.FechaFormateada;
+							conceptoAnterior = item.sm_concepto;
+							boxAnterior = item.box_id;
 						}
 					}
 					else

@@ -5,7 +5,9 @@
 	.hidden {
 		display: none !important;
 	}
-
+	.lbl-filtro {
+		width: 60px;
+	}
 </style>
 <div class="card card-golden w-50 gc-filter gc-filter-base" style="padding-left: 0px;padding-right: 0px;">
 	<div class="card-header mb-2">
@@ -23,13 +25,13 @@
 					</div>
 					<div class=" col-sm-6">
 						<div class="input-group input-group-sm">
-							<span class="input-group-text" id="lbIdDesde">Desde:</span>
+							<span class="input-group-text lbl-filtro" id="lbIdDesde">Desde:</span>
 							<input type="date" class="form-control inputEditable" asp-for="FechaDesde" style="background-color:rgb(251,255,195);font-weight:900;" autofocus />
 						</div>
 					</div>
 					<div class=" col-sm-6">
 						<div class="input-group input-group-sm">
-							<span class="input-group-text" id="lbIdHasta">Hasta:</span>
+							<span class="input-group-text lbl-filtroC" id="lbIdHasta">Hasta:</span>
 							<input type="date" class="form-control inputEditable" asp-for="FechaHasta" style="background-color:rgb(251,255,195);font-weight:900;" autofocus />
 						</div>
 					</div>

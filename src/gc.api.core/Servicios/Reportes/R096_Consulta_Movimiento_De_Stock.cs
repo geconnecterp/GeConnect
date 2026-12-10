@@ -30,8 +30,8 @@ namespace gc.api.core.Servicios.Reportes
 											IOptions<EmpresaGeco> empresa, ICuentaServicio consultaSv, ILogger logger) : base(uow)
 		{
 			_empresaGeco = empresa.Value;
-			_titulos = ["N° OP", "Tipo", "Fecha", "Proveedor", "Anulada", "Usuario", "Importe"];
-			_campos = ["op_compte", "opt_desc", "op_fecha", "cta_denominacion", "op_anulada_desc", "usu_apellidoynombre", "op_importe"];
+			_titulos = ["Fecha", "Concepto", "Box", "Id", "Descripcion", "ES", "Stock"];
+			_campos = ["Fecha", "Concepto", "Box", "Id", "Descripcion", "ES", "Stock"];
 			_logger = logger;
 			_consSrv = consSrv;
 		}
@@ -327,13 +327,18 @@ namespace gc.api.core.Servicios.Reportes
 			//hago el modelo de dato aca ya que necesito los datos de la cuenta
 			var regs = registros.Select(x => new
 			{
-
+				Fecha = x.FechaFormateada,
+				Concepto = x.sm_concepto,
+				Box = x.box_id,
+				Id = x.p_id,
+				Descripcion = x.sm_desc,
+				ES = x.sm_es,
+				Stock = x.sm_stk
 			}).ToList();
-
 
 			#endregion
 
-			return GeneraTXT(regs, _campos);
+			return GeneraTXT(regs, _campos, "en-US", "dd/MM/yyyy");
 		}
 
 		public string GenerarXls(ReporteSolicitudDto solicitud)
@@ -341,7 +346,6 @@ namespace gc.api.core.Servicios.Reportes
 			#region Obteniendo registros desde la base de datos
 			string tit;
 			string subtit;
-			string tipoReporte;
 			string filtrosString;
 			List<MovStkProductoDto> registros = ObtenerDatos(solicitud, out tit, out subtit, out filtrosString);
 
@@ -353,12 +357,18 @@ namespace gc.api.core.Servicios.Reportes
 			//hago el modelo de dato aca ya que necesito los datos de la cuenta
 			var regs = registros.Select(x => new
 			{
-
+				Fecha = x.FechaFormateada,
+				Concepto = x.sm_concepto,
+				Box = x.box_id,
+				Id = x.p_id,
+				Descripcion = x.sm_desc,
+				ES = x.sm_es,
+				Stock = x.sm_stk
 			}).ToList();
 
 			#endregion
 
-			return GeneraFileXLS(regs, _titulos, _campos);
+			return GeneraFileXLS(regs, _titulos, _campos, formatoFecha: "dd/MM/yyyy");
 		}
 	}
 }

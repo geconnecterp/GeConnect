@@ -261,7 +261,7 @@ namespace gc.api.core.Servicios.Reportes
 
 				pdf.Add(tblHeader3);
 			}
-			
+
 			// Espacio
 			pdf.Add(new Paragraph(" ", normal));
 
@@ -538,16 +538,37 @@ namespace gc.api.core.Servicios.Reportes
 				throw new NegocioException($"No se encontraron registros.");
 			}
 
-			//hago el modelo de dato aca ya que necesito los datos de la cuenta
-			var regs = registros.Select(x => new
+			if (smTipo != "TR")
 			{
+				var regs = registros.Select(x => new
+				{
+					Item = x.item.ToString(),
+					Codigo = x.p_id,
+					Descripcion = x.p_id_desc,
+					Entregado = GridHelper.FormatearDato(x.cantidad, GridHelper.FormatDato.Monto, x.PermiteDecimales),
+					Costo = x.costo.ToString("N2")
+				}).ToList();
+				return GeneraTXT(regs, ["Item", "Codigo", "Descripcion", "Entregado", "Costo"], "en-US", "dd/MM/yyyy");
+			}
+			else
+			{
+				var regs = registros.Select(x => new
+				{
+					Item = x.item.ToString(),
+					Codigo = x.p_id,
+					Productos = x.p_id_desc,
+					RefProv = x.p_id_prov,
+					UnidPres = x.unidad_pres.ToString(),
+					Cantidad = GridHelper.FormatearDato(x.cantidad, GridHelper.FormatDato.Monto, x.PermiteDecimales)
+				}).ToList();
+				return GeneraTXT(regs, ["Item", "Codigo", "Productos", "RefProv", "UnidPres", "Cantidad"], "en-US", "dd/MM/yyyy");
+			}
 
-			}).ToList();
 
 
 			#endregion
 
-			return GeneraTXT(regs, _campos);
+
 		}
 
 		public string GenerarXls(ReporteSolicitudDto solicitud)
@@ -563,15 +584,35 @@ namespace gc.api.core.Servicios.Reportes
 				throw new NegocioException($"No se encontraron registros.");
 			}
 
-			//hago el modelo de dato aca ya que necesito los datos de la cuenta
-			var regs = registros.Select(x => new
+			if (smTipo != "TR")
 			{
-
-			}).ToList();
+				var regs = registros.Select(x => new
+				{
+					Item = x.item.ToString(),
+					Codigo = x.p_id,
+					Descripcion = x.p_id_desc,
+					Entregado = GridHelper.FormatearDato(x.cantidad, GridHelper.FormatDato.Monto, x.PermiteDecimales),
+					Costo = x.costo.ToString("N2")
+				}).ToList();
+				return GeneraFileXLS(regs, ["Item", "Código", "Descripción", "Entregado", "Costo"], ["Item", "Codigo", "Descripcion", "Entregado", "Costo"], formatoFecha: "dd/MM/yyyy");
+			}
+			else
+			{
+				var regs = registros.Select(x => new
+				{
+					Item = x.item.ToString(),
+					Codigo = x.p_id,
+					Productos = x.p_id_desc,
+					RefProv = x.p_id_prov,
+					UnidPres = x.unidad_pres.ToString(),
+					Cantidad = GridHelper.FormatearDato(x.cantidad, GridHelper.FormatDato.Monto, x.PermiteDecimales)
+				}).ToList();
+				return GeneraFileXLS(regs, ["Item", "Código", "Productos", "Ref. Prov.", "Unid. Pres.", "Cantidad"], ["Item", "Codigo", "Productos", "RefProv", "UnidPres", "Cantidad"], formatoFecha: "dd/MM/yyyy");
+			}
 
 			#endregion
 
-			return GeneraFileXLS(regs, _titulos, _campos);
+			
 		}
 
 		public class RemitoPageEvent : PdfPageEventHelper

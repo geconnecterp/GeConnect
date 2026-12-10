@@ -37,6 +37,7 @@
 		else {
 			$("#divFiltros").collapse("show");
 			$("#divDetalle").collapse("hide");
+			$("#btnImprimir").hide();
 		}
 	});
 
@@ -117,7 +118,6 @@ function BuscarMovStock(pag) {
 		$("#divDetalle").html(obj);
 		$("#divFiltros").collapse("hide");
 		$("#divDetalle").collapse("show");
-		$("#btnImprimir").show();
 		PostGen({}, buscarMetadataURL, function (obj) {
 			if (obj.error === true) {
 				AbrirMensaje("ATENCIÓN", obj.msg, function () {
@@ -131,6 +131,9 @@ function BuscarMovStock(pag) {
 				pagRegs = obj.metadata.pageSize;
 
 				$("#pagEstado").val(true).trigger("change");
+				if (totalRegs > 0) {
+					$("#btnImprimir").show();
+				}
 			}
 
 		});
@@ -241,7 +244,8 @@ function ValidarRangoFechas() {
 	const hastaStr = $("#FechaHasta").val();
 
 	if (!desdeStr || !hastaStr) {
-		AbrirMensaje("ATENCIÓN", "Debe especificar ambas fechas (Desde y Hasta).", null, false, ["Aceptar"], "error!", null);
+		SetearFechasPorDefecto();
+		AbrirMensaje("ATENCIÓN", "Debe especificar ambas fechas (Desde y Hasta).", function () { $("#msjModal").modal("hide"); return true; }, false, ["Aceptar"], "error!", null);
 		return false;
 	}
 
@@ -249,12 +253,14 @@ function ValidarRangoFechas() {
 	const hasta = new Date(hastaStr);
 
 	if (isNaN(desde.getTime()) || isNaN(hasta.getTime())) {
-		AbrirMensaje("ATENCIÓN", "Las fechas ingresadas no son válidas.", null, false, ["Aceptar"], "error!", null);
+		SetearFechasPorDefecto();
+		AbrirMensaje("ATENCIÓN", "Las fechas ingresadas no son válidas.", function () { $("#msjModal").modal("hide"); return true; }, false, ["Aceptar"], "error!", null);
 		return false;
 	}
 
 	if (hasta < desde) {
-		AbrirMensaje("ATENCIÓN", "La fecha Hasta no puede ser menor que la fecha Desde.", null, false, ["Aceptar"], "error!", null);
+		SetearFechasPorDefecto();
+		AbrirMensaje("ATENCIÓN", "La fecha Hasta no puede ser menor que la fecha Desde.", function () { $("#msjModal").modal("hide"); return true; }, false, ["Aceptar"], "error!", null);
 		return false;
 	}
 
@@ -262,23 +268,35 @@ function ValidarRangoFechas() {
 	const diffMs = hasta - desde;
 	const diffDias = diffMs / (1000 * 60 * 60 * 24);
 
-	// Si hay texto → rango permitido = 65 días
-	// Si NO hay texto → rango permitido = 35 días
 	const hayTexto = $("#Texto").val().trim().length > 0;
 	const maxDias = hayTexto ? 65 : 35;
 
 	if (diffDias > maxDias) {
+		SetearFechasPorDefecto();
 		const msg = hayTexto
 			? `El rango de fechas no puede superar los ${maxDias} días cuando se especifica un Id de Producto.`
 			: `El rango de fechas no puede superar los ${maxDias} días.`;
 
-		AbrirMensaje("ATENCIÓN", msg, null, false, ["Aceptar"], "error!", null);
+		AbrirMensaje("ATENCIÓN", msg, function () { $("#msjModal").modal("hide"); return true; }, false, ["Aceptar"], "error!", null);
 		return false;
 	}
 
 	return true;
 }
 
+function SetearFechasPorDefecto() {
+	const hoy = new Date();
+
+	const fechaHasta = hoy.toISOString().split('T')[0];
+
+	const fechaDesdeDate = new Date(hoy);
+	fechaDesdeDate.setDate(fechaDesdeDate.getDate() - 35); // o la cantidad de días que uses por defecto
+
+	const fechaDesde = fechaDesdeDate.toISOString().split('T')[0];
+
+	$("#FechaDesde").val(fechaDesde);
+	$("#FechaHasta").val(fechaHasta);
+}
 
 function ObtenerFiltroLista(idCheckbox, idListBox) {
 

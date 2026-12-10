@@ -365,12 +365,7 @@ namespace gc.api.core.Servicios.Reportes
 			return ConvertirWorkBook2B64(workbook);
 		}
 
-		private void AgregarGrupoXls(
-	IXLWorksheet worksheet,
-	ref int fila,
-	IEnumerable<ProductoStkDto> registros,
-	string? tituloAgrupador,
-	string? descripcionAgrupador)
+		private void AgregarGrupoXls(IXLWorksheet worksheet, ref int fila, IEnumerable<ProductoStkDto> registros, string? tituloAgrupador, string? descripcionAgrupador)
 		{
 			const int cantidadColumnas = 11;
 
@@ -406,17 +401,17 @@ namespace gc.api.core.Servicios.Reportes
 			{
 				var valores = new object?[]
 				{
-			producto.p_id,
-			producto.p_id_barrado,
-			producto.p_desc,
-			producto.p_id_prov,
-			producto.stk_ult_mov,
-			producto.rp_fecha,
-			producto.rp_dias,
-			producto.p_unidad_pres,
-			string.Empty,
-			producto.stk,
-			string.Empty
+					producto.p_id,
+					producto.p_id_barrado,
+					producto.p_desc,
+					producto.p_id_prov,
+					producto.stk_ult_mov,
+					producto.rp_fecha,
+					producto.rp_dias,
+					producto.p_unidad_pres,
+					string.Empty,
+					producto.stk,
+					string.Empty
 				};
 
 				for (var columna = 0; columna < valores.Length; columna++)

@@ -21,6 +21,7 @@
 		else {
 			$("#divFiltros").collapse("show");
 			$("#divDetalle").collapse("hide");
+			$("#btnImprimir").hide();
 		}
 	});
 
@@ -173,7 +174,7 @@ function BuscarProductos(pag = 1) {
 
 		$("#divFiltros").collapse("hide");
 		$("#divDetalle").collapse("show");
-		$("#btnImprimir").show();
+		
 		PostGen({}, buscarMetadataURL, function (obj) {
 			if (obj.error === true) {
 				AbrirMensaje("ATENCIÓN", obj.msg, function () {
@@ -187,6 +188,9 @@ function BuscarProductos(pag = 1) {
 				pagRegs = obj.metadata.pageSize;
 
 				$("#pagEstado").val(true).trigger("change");
+				if (totalRegs > 0) {
+					$("#btnImprimir").show();
+				}
 			}
 
 		});

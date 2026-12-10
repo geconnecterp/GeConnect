@@ -23,6 +23,7 @@ $(function () {
 		else {
 			$("#divFiltros").collapse("show");
 			$("#divDetalle").collapse("hide");
+			$("#btnImprimir").hide();
 		}
 	});
 
@@ -157,6 +158,9 @@ function CargarTablaTabAjustes(pag = 1) {
 				pagRegs = obj.metadata.pageSize;
 
 				$("#pagEstado").val(true).trigger("change");
+				if (totalRegs > 0) {
+					$("#btnImprimir").show();
+				}
 			}
 
 		});
@@ -255,10 +259,12 @@ const TabToTableMapAjustes = {
 };
 
 function EvaluarBotonImprimir(tabId) {
-	console.log("Evaluando botón imprimir para tab:", tabId);
+	if (tabId == "export") {
+		return;
+	}
+
 	const tablaSelector = TabToTableMapAjustes[tabId];
 	if (!tablaSelector) {
-		console.log("tablaSelector:", tablaSelector);
 		$("#btnImprimir").hide();
 		return;
 	}
@@ -267,8 +273,11 @@ function EvaluarBotonImprimir(tabId) {
 
 	// Si la tabla no existe o no tiene filas de datos
 	if ($tabla.length === 0 || $tabla.find("tbody tr").length === 0) {
-		console.log("$tabla.length:", $tabla.length);
-		console.log("$tabla.find(tbody tr).length:", $tabla.find("tbody tr").length);
+		$("#btnImprimir").hide();
+		return;
+	}
+
+	if ($tabla.find("tbody tr.fila-vacia").length > 0) {
 		$("#btnImprimir").hide();
 		return;
 	}
