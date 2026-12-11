@@ -1,5 +1,6 @@
 # Reglas obligatorias del proyecto GECO
 
+- Referencia técnica central: [Arquitectura de GECO](ARQUITECTURA.md). Consultarla al retomar el sistema y actualizarla si cambia la composición de la solución o la comunicación entre sus partes.
 - La única raíz autorizada para analizar, modificar, compilar y probar la solución GECO es `D:\Sis25\git\GeConnect\src`.
 - Todas las búsquedas, lecturas de código, ediciones y verificaciones deben resolverse dentro de esa ruta, salvo que el usuario indique expresamente otra ubicación.
 - No utilizar `D:\Sis26\GecoCx\src` ni otra copia de la solución como fuente para conclusiones o cambios de GECO.

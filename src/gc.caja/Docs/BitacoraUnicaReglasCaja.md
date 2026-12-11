@@ -1,12 +1,14 @@
 # GECO Caja — Bitácora única de reglas de negocio consolidadas
 
 **Identificador:** CAJA-BITACORA-UNICA  
-**Versión vigente:** 1.102 — 2026-12-03
+**Versión vigente:** 1.103 — 2026-12-09
 **Ámbito:** gc.caja y sus servicios compartidos de Caja.  
 **Archivo canónico:** gc.caja/Docs/BitacoraUnicaReglasCaja.md, dentro de D:/Sis25/git/GeConnect/src.  
 **Cuaderno de referencia:** Arquitectura de Configuración y Acceso al Sistema de Caja.  
 **Destino:** https://notebook.google.com/notebook/00678ebe-1adf-4b1e-b230-21488e92ae71
-**Publicación:** extracto UX-07 a UX-10 de la versión 1.76 publicado y verificado en NotebookLM el 2026-11-18 como «Caja — Requisitos transversales (v1.76)». La última copia íntegra allí verificada es 1.40.
+**Publicación vigente en NotebookLM (2026-12-10).** La fuente «General» reúne la bitácora 1.103, la auditoría funcional del 10 de diciembre y el texto de las 28 fuentes propias anteriores. Se verificó cada texto antes de retirar su fuente. Tras recargar el cuaderno se comprobaron 23 fuentes por identificador: «General», 21 documentos Word del analista y el PDF de especificaciones del QR. Las próximas actualizaciones propias se incorporan a «General».
+
+**Publicación anterior:** El 2026-12-09 se publicaron y se reabrieron cinco fuentes temáticas en el cuaderno de Caja. Cubren comprobantes manuales y cuenta corriente, tickets electrónicos A/B y Control de reportes, Mercado Pago y cobranzas, custodia e impresión directa, y escáner, sucursal, iniciador y dictado. Complementan la última copia íntegra verificada (1.40) y el extracto «Caja — Requisitos transversales (v1.76)» del 2026-11-18. Las fuentes incluyen la validación MAN-05 y los pendientes de cada módulo.
 
 ## 1. Autoridad, alcance y uso
 
@@ -410,6 +412,8 @@ La aclaración técnica y la confirmación posterior del responsable prevalecen 
 
 **MAN-04 — Duplicados, fechas y cierre.** El SP desplegado rechaza el mismo tipo y número completo, incluso si existe con otro `cm_repetido`. Forma el número con el PV y ocho dígitos. Usa la fecha de emisión para el período del Libro IVA y el vencimiento de cuenta corriente. Queda para revisión de Carlos la diferencia con el criterio del 2026-12-02, que pedía usar el mes de carga para el Libro IVA. Caja conserva la fecha del comprobante. La cuenta corriente registra debe para FT/TK/ND y haber para NC. En `cajas_ope` el SP asigna el importe positivo a `co_ctacte` y el negativo de una NC a `co_cobranza_dif`. El archivo `SPGECO_CAJA_Ope_Confirmar_Manual.propuesta.sql` se conserva como antecedente. [SP desplegado, consultado en desarrollo el 2026-12-03]
 
+**MAN-05 — Prueba de factura y NC manuales en desarrollo.** El 2026-12-03 se verificaron una Factura A y una Nota de Crédito A con el mismo PV y número, diez conceptos por comprobante y alícuotas de 21 % y 10,5 %. La repetición de la factura devolvió resultado -1 por duplicado. Se comprobó un solo débito por la factura y un solo crédito por la NC. El saldo volvió al valor previo a la factura y coincidió con el PDF R001. La imputación entre vencimientos queda fuera de esa verificación. En ese caso SPGECO_C_CtaCte devolvió la fila de saldo anterior con signo negativo en Haber y Saldo, aunque los movimientos conciliaban con un saldo inicial positivo. En el PDF también se observó superposición del logo y el texto del emisor. Ambas observaciones quedan pendientes de revisión. [T/P]
+
 ## 13. Anulación, cambio de valores, rendiciones y cierre
 
 **ANU-01 — Anulación de Cobranza.** Cliente registrado; búsqueda de recibos por fecha inicial hoy, editable. Elegir un único recibo, confirmar con texto claro, signos de interrogación correctos, número e importe. Ocultar Emite. Bloquear la vista mientras confirma y después del éxito para impedir repetir por doble clic. Éxito retorna al menú. La fuente asigna el ajuste a la caja del recibo original; no afecta stock. Referencias: SPGECO_CAJA_B_Cobranzas y SPGECO_Opc_Anula_Cobranza. [C; F: N14]
@@ -804,6 +808,7 @@ Persisten observaciones AUD-06: todos los tipos muestran Sin descripción; el mo
 
 | Versión | Fecha | Cambio y autoridad |
 | --- | --- | --- |
+| 1.103 | 2026-12-09 | MAN-05. Se incorporó la prueba funcional del 3 de diciembre y se verificó en NotebookLM la publicación de cinco fuentes temáticas con avances, pruebas y pendientes posteriores a la copia íntegra 1.40. |
 | 1.102 | 2026-12-03 | MAN-03 y MAN-04. Confirmación manual integrada según el contrato desplegado por Carlos. Documentada la diferencia de período IVA entre carga y emisión. |
 | 1.101 | 2026-12-02 | MAN-04. El responsable define rechazo de duplicados, mes del Libro IVA y fecha de vencimiento. La clasificación de MA en el cierre queda a decisión de Carlos. |
 | 1.100 | 2026-12-01 | MAN-01. El operador ve junto a la fecha de emisión el límite que impide seguir. |

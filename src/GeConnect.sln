@@ -32,6 +32,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8D1803F9-9472-47C5-8C68-A1BFB98225EA}"
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
+		ARQUITECTURA.md = ARQUITECTURA.md
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "gc.sitio", "gc.sitio\gc.sitio.csproj", "{859142DE-8069-4568-B9A8-D1E23F2BF5C5}"
