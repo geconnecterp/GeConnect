@@ -238,10 +238,18 @@ namespace gc.api.core.Servicios.Reportes
 			{
 				var ret = new List<FinancieroCarteraDto>();
 				var ctaf_id = solicitud.Parametros.GetValueOrDefault("ctaf_id", "")?.ToString() ?? null;
-				var cta_id = "%";
+				var tmp_cta_id = solicitud.Parametros.GetValueOrDefault("cta_id", "")?.ToString() ?? null;
+				var cta_id = "";
+				if (string.IsNullOrEmpty(tmp_cta_id))
+					cta_id = "%";
+				else
+					cta_id = tmp_cta_id;
 				var ctaf_desc = solicitud.Parametros.GetValueOrDefault("ctaf_desc", "")?.ToString() ?? null;
+				var chkVenc = GetBoolParam(solicitud.Parametros, "relVencidos");
 				titulo = $"Detalle de Valores en Cartera";
 				ret = _finSrv.GetFinancieroCarteraParaSeleccionDeValores(ctaf_id, cta_id);
+				if (ret != null && ret.Count > 0 && chkVenc)
+					ret = ret.Where(x => x.fc_fecha < DateTime.Today).ToList();
 				subtit = $"Cuenta: {ctaf_desc}";
 				return ret;
 			}
@@ -252,6 +260,14 @@ namespace gc.api.core.Servicios.Reportes
 				return [];
 			}
 
+		}
+
+		public static bool GetBoolParam(IDictionary<string, string> parametros, string clave, bool valorPorDefecto = false)
+		{
+			if (parametros == null || !parametros.TryGetValue(clave, out var valor) || string.IsNullOrWhiteSpace(valor))
+				return valorPorDefecto;
+
+			return bool.TryParse(valor, out var resultado) ? resultado : valorPorDefecto;
 		}
 
 		public string GenerarTxt(ReporteSolicitudDto solicitud)

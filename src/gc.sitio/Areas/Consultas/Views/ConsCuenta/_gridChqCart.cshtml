@@ -1,0 +1,66 @@
+﻿@using gc.infraestructura.Helpers
+@using static gc.infraestructura.Helpers.GridHelper
+@model GridCoreSmart<FinancieroCarteraDto>
+
+@{
+    var alt = true;
+    string clase = string.Empty;
+    string sortDirInv = Model.SortDir.Equals("ASC") ? "DESC" : "ASC";
+}
+<style>
+    .tooltip-native {
+        pointer-events: auto !important;
+    }
+</style>
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive text-nowrap  table-wrapper-500">
+            <table class="table table-sm mb-0 table-hover table-wrapper-fixed-head" id="tbGridChqCart">
+                <thead class="table-dark">
+                    <tr class="header">
+                        <th style="width:7%;" class="text-sm-center">Fecha Valor</th>
+                        <th style="width:7%;" class="text-sm-center">Carga</th>
+                        <th style="width:35%;" class="text-sm-start">Cliente</th>
+                        <th style="width:23%;" class="text-sm-start">Banco</th>
+                        <th style="width:10%;" class="text-sm-center">Nro. Cheque</th>
+                        <th style="width:12%;" class="text-sm-end">Importe</th>
+                        @* <th style="width:6%;" class="text-sm-center"><input name="select_all" value="1" type="checkbox"></th> *@
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.ListaDatos != null && Model.ListaDatos.Count > 0)
+                    {
+                        @foreach (var item in Model.ListaDatos)
+                        {
+                            if (alt) { clase = "alt"; alt = false; } else { clase = string.Empty; alt = true; }
+                            var nombre = "chk" + item.fc_dato2_valor;
+                            var cliente = $"{item.cta_denominacion} ({item.cta_id})";
+                            <tr class="@clase tooltip-native"
+                                data-ins-dato1="@item.ins_dato1_desc"
+                                data-ins-dato2="@item.ins_dato2_desc"
+                                data-ins-dato3="@item.ins_dato3_desc"
+                                data-fc-dato3="@item.fc_dato3_valor"
+                                data-fc-compte="@item.fc_compte"
+                                data-fc-item="@item.fc_item"
+                                data-dia-movi="@item.dia_movi"
+                                data-fc-fecha-valor="@item.fc_fecha_valor"
+                                data-cta-id="@item.ctaf_id"
+                                data-cta-denominacion="@item.cta_denominacion"
+                                onclick="selectReg(this,'tbGridChqCart')">
+                                <td class="text-center tiny-row" title="@item.concepto_valor">@Model.FormatearDato(item.fc_fecha_valor, FormatDato.Fecha)</td>
+                                <td class="text-center tiny-row" title="@item.concepto_valor">@Model.FormatearDato(item.fc_fecha, FormatDato.Fecha)</td>
+                                <td class="text-start tiny-row" title="@cliente">@Model.FormatearDato(cliente, FormatDato.Ninguno)</td>
+                                <td class="text-start tiny-row" title="@item.concepto_valor">@Model.FormatearDato(item.fc_dato1_valor, FormatDato.Ninguno)</td>
+                                <td class="align-center tiny-row" title="@item.concepto_valor">@Model.FormatearDato(item.fc_dato2_valor, FormatDato.Ninguno)</td>
+                                <td class="text-end tiny-row" title="@item.concepto_valor">@GridHelper.FormatearDato(item.fc_importe, FormatDato.Monto, true)</td>
+                                @* <td style="padding-top: 7px;padding-bottom: 2px;" title="@item.concepto_valor">
+                                    <input type="checkbox" name=@nombre />
+                                </td> *@
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

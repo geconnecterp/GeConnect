@@ -90,8 +90,8 @@ const ModImpresion = {
 	ModVenc: 2, //Consulta de Vencimientos
 	ModCmpte: 3, //Consulta de Comprobantes"
 	ModOrdPagos: 4, //Consulta de Ordenes de Pagos
-    ModRecProv: 5 //Consulta de Recepcion de Proveedores"
-
+    ModRecProv: 5, //Consulta de Recepcion de Proveedores"
+	ModChqCart: 6 //Cheques en cartera
 }
 
 //variables globales

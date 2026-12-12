@@ -76,7 +76,7 @@ $(function () {
     $("#btnTraerCmpts").on("click", consultaCmpteTotal);
     $("#btnTraerOP").on("click", consultaOP);
     $("#btnTraerRP").on("click", consultaRP);
-    
+    $("#btnTraerChq").on("click", consultaChqCartera);
     
 
     $("#controlConsultaCambio" + nnControlCta01).on("change", function (evento) {
@@ -161,9 +161,11 @@ $(function () {
                     if (consTipo === "P") {
                         $("#BtnLiTab04").show();
                         $("#BtnLiTab05").show();
+                        $("#BtnLiTab06").hide();
                     } else {
                         $("#BtnLiTab04").hide();
                         $("#BtnLiTab05").hide();
+                        $("#BtnLiTab06").show();
                     }
 
                     //no hacemos trigger como antes, ejecutamos el metodo aislado
@@ -396,6 +398,23 @@ function consultaCtaCte(pag) {
     });
 }
 
+function consultaChqCartera() {
+    tabAbm = 6;
+    var relVencidos = $("#relVencidos").is(":checked");
+    ctaf_id = "%";
+    cta_id = consCta;
+    ctaf_desc = consRrss;
+
+    //reporte #2
+    cargarReporteEnArre(84, { cta_id, ctaf_id, ctaf_desc, relVencidos }, "Detalle de Valores en Cartera", "", "")
+
+    var data = { ctaId: consCta, relVencidos };
+    AbrirWaiting("Espere un momento mientras se presenta los cheques en cartera...");
+    PostGenHtml(data, consultarChqCartUrl, function (obj) {
+        $("#divpanel06").html(obj);
+        CerrarWaiting();
+    });
+}
 
 function consultaVencimiento() {
     tabAbm = 2;

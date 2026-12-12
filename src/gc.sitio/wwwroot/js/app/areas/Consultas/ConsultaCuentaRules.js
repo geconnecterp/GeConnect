@@ -25,7 +25,17 @@
         var data = prepararContextoGestorCuenta(GeneradorParametros(fkey), [7]);
         invocacionGestorDoc(data);
     });
-
+    $("#btnImprimirChq").on("click", function () {
+        fkey = ModImpresion.ModChqCart;
+        var data = prepararContextoGestorCuenta(GeneradorParametros(fkey), [84]);
+        invocacionGestorDoc(data);
+        //ctaf_id = "%";
+        //cta_id = consCta;
+        //ctaf_desc = consRrss;
+        //var data = { ctaf_id, cta_id, ctaf_desc };
+        //cargarReporteEnArre(84, data, "Detalle de Valores en Cartera", "", "");
+        //invocacionGestorDoc({});
+    });
 });
 
 function prepararContextoGestorCuenta(data, reportesPreseleccionados) {
@@ -99,6 +109,15 @@ function GeneradorParametros(mod) {
 
             var data = {
                 modulo: mod, parametros: [consCta.toString(), fechaD.toString(), fechaH.toString(), fkey.toString()]
+            };
+            return data;
+        case ModImpresion.ModChqCart:
+            ctaf_id = "%";
+            cta_id = consCta;
+            ctaf_desc = consRrss;
+            var relVencidos = $("#relVencidos").is(":checked");
+            var data = {
+                modulo: mod, parametros: [ctaf_id, cta_id, ctaf_desc, relVencidos]
             };
             return data;
         default:
