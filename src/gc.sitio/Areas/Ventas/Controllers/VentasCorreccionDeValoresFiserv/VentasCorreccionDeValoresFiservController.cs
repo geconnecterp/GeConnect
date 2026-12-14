@@ -657,7 +657,8 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 						msg = "No se ha recepcionado un request válido."
 					});
 				}
-
+				request.adm_id = AdministracionId;
+				request.usu_id = UserName;
 				var resultado = _apiVentasServicio.ConfirmarCtlArqueo(request, TokenCookie).Result;
 				if (resultado != null && !resultado.Ok)
 				{

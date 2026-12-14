@@ -1717,43 +1717,62 @@ function ValidarFormatoFiserv(matriz) {
 
 	const errores = [];
 
-	const encabezadosArchivo = (matriz[0] || []).map(x =>
-		String(x || "").trim().toUpperCase()
-	);
+	const encabezadosEsperados = [
+		"NRO. TRANSACCIÓN",
+		"FECHA",
+		"TERMINAL",
+		"TIPO DE TRANSACCIÓN",
+		"ESTADO",
+		"ADQUIRENTE",
+		"BILLETERA",
+		"PRODUCTO",
+		"CÓD. RESPUESTA",
+		"AUTORIZACIÓN",
+		"MONEDA",
+		"MONTO TOTAL",
+		"TOTAL CON DTO LEY",
+		"CÓD. COMERCIO",
+		"TERMINAL AL SELLO",
+		"PROPINA",
+		"CASHBACK",
+		"DEVOLUCIÓN IMPUESTOS",
+		"MESES DIFERIDOS",
+		"CUOTAS",
+		"FACTURA",
+		"BRANCH",
+		"CÓDIGO IMPUESTO",
+		"TICKET",
+		"LOTE",
+		"DATOS ADICIONALES",
+		"TARJETA",
+		"FECHA VENCIMIENTO",
+		"MODO DE INGRESO"
+	];
 
-	if (encabezadosArchivo.length < 29) {
+	const encabezadosArchivo = (matriz[0] || [])
+		.map(NormalizarEncabezado);
+
+	if (encabezadosArchivo.length < encabezadosEsperados.length) {
 
 		errores.push(
-			`El archivo posee ${encabezadosArchivo.length} columnas y se requieren al menos 29 hasta la columna AC.`
+			`El archivo posee ${encabezadosArchivo.length} columnas y se requieren ${encabezadosEsperados.length} columnas hasta AC.`
 		);
 
 		return errores;
 	}
 
-	const validaciones = {
-		0: "NRO. TRANSACCIÓN",
-		1: "FECHA",
-		2: "TERMINAL",
-		11: "MONTO TOTAL",
-		23: "TICKET",
-		24: "LOTE",
-		26: "TARJETA",
-		28: "MODO DE INGRESO"
-	};
+	for (let i = 0; i < encabezadosEsperados.length; i++) {
 
-	for (const indice in validaciones) {
+		const esperado = NormalizarEncabezado(
+			encabezadosEsperados[i]
+		);
 
-		const esperado = validaciones[indice];
+		const recibido = encabezadosArchivo[i] || "";
 
-		const recibido = String(
-			encabezadosArchivo[indice] || ""
-		).trim().toUpperCase();
-
-		if (recibido !== esperado) {
+		if (esperado !== recibido) {
 
 			errores.push(
-				`El archivo no corresponde al formato Fiserv. La columna ${parseInt(indice) + 1
-				} debería ser "${esperado}" y se encontró "${recibido}".`
+				`El archivo no corresponde al formato Fiserv. La columna ${i + 1} debería ser "${encabezadosEsperados[i]}" y se encontró "${matriz[0][i] || ""}".`
 			);
 
 			break;
@@ -1761,6 +1780,15 @@ function ValidarFormatoFiserv(matriz) {
 	}
 
 	return errores;
+}
+
+function NormalizarEncabezado(valor) {
+	return String(valor || "")
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.replace(/\s+/g, " ")
+		.trim()
+		.toUpperCase();
 }
 
 function ScrollFilaVisible($fila, selectorContenedor) {
