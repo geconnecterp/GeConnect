@@ -85,7 +85,9 @@ function BuscarMovStock(pag) {
 	lProvTextos = temp.textos;
 
 	var pId = $("#Texto").val();
-	pId = (pId && pId.trim() !== "" ) ? pId.trim() : "%";
+	pId = (pId && pId.trim() !== "") ? pId.trim() : "%";
+	var Id = pId;
+	var Id2 = pId;
 
 	temp = [];
 
@@ -102,6 +104,8 @@ function BuscarMovStock(pag) {
 		desde,
 		hasta,
 		pId,
+		Id,
+		Id2,
 		lMovTipo,
 		lDep,
 		lBox,

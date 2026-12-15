@@ -734,7 +734,7 @@ namespace gc.api.core.Servicios
 			else
 				ps.Add(new SqlParameter("@cta_list", "%"));
 
-			if (filtros.pId != null && string.IsNullOrEmpty(filtros.pId))
+			if (filtros.pId != null && !string.IsNullOrEmpty(filtros.pId))
 			{
 				StringBuilder sb = new();
 				

@@ -206,7 +206,7 @@ namespace gc.api.core.Servicios.Reportes
 				// DESCRIPCIÓN
 				AgregarCeldaDato(
 					tabla,
-					item.sm_desc,
+					item.p_desc,
 					chico,
 					bg,
 					Element.ALIGN_LEFT);
