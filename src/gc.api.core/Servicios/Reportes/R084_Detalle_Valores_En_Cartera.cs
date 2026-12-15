@@ -29,6 +29,8 @@ namespace gc.api.core.Servicios.Reportes
 		private readonly List<string> _titulos;
 		private readonly List<string> _campos;
 		private readonly ILogger _logger;
+		private readonly string _ReporteCliente = "ReporteCliente";
+		private readonly string _ReporteCC = "ReporteCC";
 
 		public R084_Detalle_Valores_En_Cartera(IUnitOfWork uow, IFinancieroServicio finSrv,
 											IOptions<EmpresaGeco> empresa, ICuentaServicio consultaSv, ILogger logger) : base(uow)
@@ -53,7 +55,8 @@ namespace gc.api.core.Servicios.Reportes
 				#region Obteniendo registros desde la base de datos
 				string tit;
 				string subtit;
-				List<FinancieroCarteraDto> registros = ObtenerDatos(solicitud, out tit, out subtit);
+				string tipoDetalle;
+				List<FinancieroCarteraDto> registros = ObtenerDatos(solicitud, out tit, out subtit, out tipoDetalle);
 
 				solicitud.Titulo = tit;
 				solicitud.SubTitulo = subtit;
@@ -108,7 +111,10 @@ namespace gc.api.core.Servicios.Reportes
 				pdf.Open();
 
 				#region Armado de Reporte
-				CargarRepoDetalleValoresEnCartera(pdf, registros, chico, normal, normalBold, titulo, tituloBig);
+				if (tipoDetalle == _ReporteCC)
+					CargarRepoDetalleValoresEnCartera(pdf, registros, chico, normal, normalBold, titulo, tituloBig);
+				else
+					CargarRepoDetalleValoresEnCarteraCliente(pdf, registros, chico, normal, normalBold, titulo, tituloBig);
 				#endregion
 
 				pdf.Close();
@@ -129,6 +135,118 @@ namespace gc.api.core.Servicios.Reportes
 		}
 
 		#region Funciones de generacion de secciones de reportes
+		public static void CargarRepoDetalleValoresEnCarteraCliente(Document pdf, List<FinancieroCarteraDto> registros, Font chico, Font normal, Font normalBold, Font titulo, Font tituloBig)
+		{
+			if (registros == null || registros.Count == 0)
+				return;
+
+			decimal totalGeneral = registros.Sum(x => x.fc_importe);
+
+			PdfPTable tbl = new(6)
+			{
+				WidthPercentage = 100
+			};
+
+			tbl.SetWidths(new float[] { 10f, 23f, 12f, 10f, 12f, 15f });
+
+			// ENCABEZADOS
+			AgregarHeader(tbl, "Fecha", normalBold, Element.ALIGN_CENTER);
+			AgregarHeader(tbl, "Banco", normalBold, Element.ALIGN_LEFT);
+			AgregarHeader(tbl, "N° Cheque", normalBold, Element.ALIGN_CENTER);
+			AgregarHeader(tbl, "Plaza", normalBold, Element.ALIGN_CENTER);
+			AgregarHeader(tbl, "Grupo", normalBold, Element.ALIGN_CENTER);
+			AgregarHeader(tbl, "Importe", normalBold, Element.ALIGN_RIGHT);
+
+			foreach (var r in registros.OrderBy(x => x.fc_fecha_valor))
+			{
+				AgregarCelda(
+					tbl,
+					r.fc_fecha?.ToString("dd/MM/yyyy") ?? "",
+					chico,
+					Element.ALIGN_CENTER,
+					Rectangle.NO_BORDER);
+
+				AgregarCelda(
+					tbl,
+					r.fc_dato1_valor ?? "",
+					chico,
+					Element.ALIGN_LEFT,
+					Rectangle.NO_BORDER);
+
+				AgregarCelda(
+					tbl,
+					r.fc_dato2_valor ?? "",
+					chico,
+					Element.ALIGN_CENTER,
+					Rectangle.NO_BORDER);
+
+				AgregarCelda(
+					tbl,
+					r.fc_dato3_valor ?? "",
+					chico,
+					Element.ALIGN_CENTER,
+					Rectangle.NO_BORDER);
+
+				AgregarCelda(
+					tbl,
+					r.fc_fecha_valor?.ToString("dd/MM/yyyy") ?? "",
+					chico,
+					Element.ALIGN_CENTER,
+					Rectangle.NO_BORDER);
+
+				AgregarCelda(
+					tbl,
+					r.fc_importe.ToString("#,##0.00", new CultureInfo("es-AR")),
+					chico,
+					Element.ALIGN_RIGHT,
+					Rectangle.NO_BORDER);
+			}
+
+			// Línea separadora sobre el total
+			PdfPCell separador = new PdfPCell(new Phrase(""))
+			{
+				Border = Rectangle.BOTTOM_BORDER,
+				BorderWidthBottom = 2f,
+				Colspan = 6,
+				PaddingTop = 4f,
+				PaddingBottom = 2f
+			};
+
+			tbl.AddCell(separador);
+
+			// TOTAL
+			PdfPCell lblTotal = new PdfPCell(new Phrase("TOTAL", normalBold))
+			{
+				Colspan = 5,
+				HorizontalAlignment = Element.ALIGN_RIGHT,
+				VerticalAlignment = Element.ALIGN_MIDDLE,
+				BackgroundColor = new BaseColor(230, 230, 230),
+				BorderWidthTop = 1f,
+				BorderWidthBottom = 1f,
+				PaddingTop = 4f,
+				PaddingBottom = 4f
+			};
+
+			tbl.AddCell(lblTotal);
+
+			PdfPCell impTotal = new PdfPCell(
+				new Phrase(
+					totalGeneral.ToString("#,##0.00", new CultureInfo("es-AR")),
+					normalBold))
+			{
+				HorizontalAlignment = Element.ALIGN_RIGHT,
+				VerticalAlignment = Element.ALIGN_MIDDLE,
+				BackgroundColor = new BaseColor(230, 230, 230),
+				BorderWidthTop = 1f,
+				BorderWidthBottom = 1f,
+				PaddingTop = 4f,
+				PaddingBottom = 4f
+			};
+
+			tbl.AddCell(impTotal);
+
+			pdf.Add(tbl);
+		}
 		public static void CargarRepoDetalleValoresEnCartera(Document pdf, List<FinancieroCarteraDto> registros, Font chico, Font normal, Font normalBold, Font titulo, Font tituloBig)
 		{
 			var grupos = registros
@@ -143,16 +261,19 @@ namespace gc.api.core.Servicios.Reportes
 				decimal totalGrupo = grupo.Sum(x => x.fc_importe);
 				string totalGrupoTexto = totalGrupo.ToString("#,##0.00", new CultureInfo("es-AR"));
 
-				PdfPTable tbl = new PdfPTable(8);
-				tbl.WidthPercentage = 100;
-				tbl.SetWidths(new float[] { 10f, 12f, 12f, 20f, 12f, 10f, 24f, 12f });
+				PdfPTable tbl = new(8)
+				{
+					WidthPercentage = 100
+				};
+				//tbl.SetWidths(new float[] { 10f, 12f, 12f, 20f, 12f, 10f, 24f, 12f });
+				tbl.SetWidths(new float[] { 9f, 13f, 9f, 20f, 10f, 8f, 31f, 12f });
 
 				// ENCABEZADOS
 				AgregarHeader(tbl, "Vto", normalBold, Element.ALIGN_CENTER);
 				AgregarHeader(tbl, "Tot. Vto.", normalBold, Element.ALIGN_RIGHT);
-				AgregarHeader(tbl, "Fecha Sis.", normalBold, Element.ALIGN_CENTER);
+				AgregarHeader(tbl, "Fec. Sis.", normalBold, Element.ALIGN_CENTER);
 				AgregarHeader(tbl, "Banco", normalBold, Element.ALIGN_LEFT);
-				AgregarHeader(tbl, "N° Cheque", normalBold, Element.ALIGN_CENTER);
+				AgregarHeader(tbl, "N° Cheq.", normalBold, Element.ALIGN_CENTER);
 				AgregarHeader(tbl, "Plaza", normalBold, Element.ALIGN_CENTER);
 				AgregarHeader(tbl, "Cliente", normalBold, Element.ALIGN_LEFT);
 				AgregarHeader(tbl, "Importe", normalBold, Element.ALIGN_RIGHT);
@@ -164,31 +285,32 @@ namespace gc.api.core.Servicios.Reportes
 					int borde = primeraFila ? Rectangle.NO_BORDER : Rectangle.NO_BORDER;
 
 					// Vto
-					AgregarCelda(tbl, primeraFila ? vtoTexto : "", normal, Element.ALIGN_CENTER, borde);
+					AgregarCelda(tbl, primeraFila ? vtoTexto : "", chico, Element.ALIGN_CENTER, borde);
 
 					// Tot. Vto
 					AgregarCelda(tbl, primeraFila ? totalGrupoTexto : "", normalBold, Element.ALIGN_RIGHT, borde);
 
 					// Fecha Sis
-					AgregarCelda(tbl, r.fc_fecha?.ToString("dd/MM/yyyy") ?? "", normal, Element.ALIGN_CENTER, borde);
+					AgregarCelda(tbl, r.fc_fecha?.ToString("dd/MM/yyyy") ?? "", chico, Element.ALIGN_CENTER, borde);
 
 					// Banco
-					AgregarCelda(tbl, r.fc_dato1_valor ?? "", normal, Element.ALIGN_LEFT, borde);
+					AgregarCelda(tbl, r.fc_dato1_valor ?? "", chico, Element.ALIGN_LEFT, borde);
 
 					// N° Cheque
-					AgregarCelda(tbl, r.fc_dato2_valor ?? "", normal, Element.ALIGN_CENTER, borde);
+					AgregarCelda(tbl, r.fc_dato2_valor ?? "", chico, Element.ALIGN_CENTER, borde);
 
 					// Plaza
-					AgregarCelda(tbl, r.fc_dato3_valor ?? "", normal, Element.ALIGN_CENTER, borde);
+					AgregarCelda(tbl, r.fc_dato3_valor ?? "", chico, Element.ALIGN_CENTER, borde);
 
 					// Cliente
 					string cliente = $"({r.cta_id}) {r.cta_denominacion}";
-					AgregarCelda(tbl, cliente, normal, Element.ALIGN_LEFT, borde);
+					cliente = TruncarTexto(cliente, normal, 190f);
+					AgregarCelda(tbl, cliente, chico, Element.ALIGN_LEFT, borde);
 
 					// Importe
 					AgregarCelda(tbl,
 						r.fc_importe.ToString("#,##0.00", new CultureInfo("es-AR")),
-						normal, Element.ALIGN_RIGHT, borde);
+						chico, Element.ALIGN_RIGHT, borde);
 
 					primeraFila = false;
 				}
@@ -212,6 +334,28 @@ namespace gc.api.core.Servicios.Reportes
 		}
 
 		#endregion
+		private static string TruncarTexto(string texto, Font font, float anchoMaximo)
+		{
+			if (string.IsNullOrEmpty(texto))
+				return string.Empty;
+
+			BaseFont bf = font.GetCalculatedBaseFont(false);
+
+			if (bf.GetWidthPoint(texto, font.Size) <= anchoMaximo)
+				return texto;
+
+			string sufijo = "...";
+
+			for (int i = texto.Length - 1; i > 0; i--)
+			{
+				string candidato = texto.Substring(0, i) + sufijo;
+
+				if (bf.GetWidthPoint(candidato, font.Size) <= anchoMaximo)
+					return candidato;
+			}
+
+			return sufijo;
+		}
 
 		private static void AgregarHeader(PdfPTable tbl, string texto, Font font, int align)
 		{
@@ -232,7 +376,7 @@ namespace gc.api.core.Servicios.Reportes
 			tbl.AddCell(cel);
 		}
 
-		private List<FinancieroCarteraDto> ObtenerDatos(ReporteSolicitudDto solicitud, out string titulo, out string subtit)
+		private List<FinancieroCarteraDto> ObtenerDatos(ReporteSolicitudDto solicitud, out string titulo, out string subtit, out string tipoDetalle)
 		{
 			try
 			{
@@ -251,12 +395,17 @@ namespace gc.api.core.Servicios.Reportes
 				if (ret != null && ret.Count > 0 && chkVenc)
 					ret = ret.Where(x => x.fc_fecha < DateTime.Today).ToList();
 				subtit = $"Cuenta: {ctaf_desc}";
+				if (cta_id == "%")
+					tipoDetalle = _ReporteCC;
+				else
+					tipoDetalle = _ReporteCliente;
 				return ret;
 			}
 			catch (Exception)
 			{
 				titulo = "";
 				subtit = "";
+				tipoDetalle = string.Empty;
 				return [];
 			}
 
@@ -275,7 +424,8 @@ namespace gc.api.core.Servicios.Reportes
 			#region Obteniendo registros desde la base de datos
 			string tit;
 			string subtit;
-			List<FinancieroCarteraDto> registros = ObtenerDatos(solicitud, out tit, out subtit);
+			string tipoDetalle;
+			List<FinancieroCarteraDto> registros = ObtenerDatos(solicitud, out tit, out subtit, out tipoDetalle);
 
 			if (registros == null || registros.Count == 0)
 			{
@@ -299,7 +449,8 @@ namespace gc.api.core.Servicios.Reportes
 			#region Obteniendo registros desde la base de datos
 			string tit;
 			string subtit;
-			List<FinancieroCarteraDto> registros = ObtenerDatos(solicitud, out tit, out subtit);
+			string tipoDetalle;
+			List<FinancieroCarteraDto> registros = ObtenerDatos(solicitud, out tit, out subtit, out tipoDetalle);
 
 			if (registros == null || registros.Count == 0)
 			{
