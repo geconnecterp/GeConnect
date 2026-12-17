@@ -7,6 +7,7 @@ namespace gc.infraestructura.Dtos.Mstk
 		public int total_registros { get; set; }
 		public int total_paginas { get; set; }
 		public string p_id { get; set; } = string.Empty;
+		public string p_desc { get; set; } = string.Empty;
 		public string sm_fecha { get; set; } = string.Empty;
 		public string sm_concepto { get; set; } = string.Empty;
 		public string tco_id { get; set; } = string.Empty;

@@ -1,6 +1,8 @@
 ﻿@model string
 @{
     string titulo = string.Empty;
+    var administracion = User.Claims.FirstOrDefault(c => c.Type.Contains("AdmId"))?.Value ?? string.Empty;
+    var sucursal = administracion.Split('#').Skip(1).FirstOrDefault() ?? string.Empty;
     if(string.IsNullOrEmpty(Model)){
         titulo = "Título no especificado. En la Action Index especificar ViewData[\"Titulo\"] = \"TITULO DE LA VISTA\" ";
     }
@@ -17,13 +19,31 @@
         margin-right: 8px;
     }
 
-   
+    .filter-golden-sucursal {
+        margin-left: auto;
+        font-weight: 500;
+    }
+
+    @@media (max-width: 575.98px) {
+        .filter-golden-header-inline {
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .filter-golden-sucursal {
+            margin-left: 36px;
+        }
+    }
 </style>
 
 <div class="filter-golden">    
     <div class="filter-golden-header filter-golden-header-inline">
         <img src="~/img/Circulo CA.svg" alt="CA" class="logoCAsvg" /> 
         <h4>@titulo</h4>
+        @if (!string.IsNullOrWhiteSpace(sucursal))
+        {
+            <span class="filter-golden-sucursal">Sucursal: @sucursal</span>
+        }
     </div>
 </div>
 @* <div class="titulo-modulo-tarjeta">

@@ -44,4 +44,9 @@ namespace gc.infraestructura.Dtos.Ventas
 	{ 
 		public string estado { get; set; } = string.Empty;
 	}
+
+	public class VtasPVCtlRendDetalleMpDto : VtasPVCtlRendDetalleDto
+	{
+		public string estado { get; set; } = string.Empty;
+	}
 }

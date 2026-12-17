@@ -132,7 +132,7 @@
 					<tr class="header">
 						<th class="text-center" style="width: 15%;">ID</th>
 						<th class="text-center" style="width: 50%;">Grupo Rubro</th>
-						<th class="text-center" style="width: 15%;">Valoriación</th>
+						<th class="text-center" style="width: 15%;">Valorización</th>
 						<th class="text-center" style="width: 15%;">%/Total</th>
 					</tr>
 				</thead>
@@ -148,7 +148,7 @@
 								<td class="@Model.GrillaProductoStk.ObtenerClase(item.rubg_id) align-center cell-fit-content">@Model.GrillaProductoStk.FormatearDato(item.rubg_id, FormatDato.Ninguno)</td>
 								<td class="@Model.GrillaProductoStk.ObtenerClase(item.rubg_desc) cell-fit-content">@Model.GrillaProductoStk.FormatearDato(item.rubg_desc, FormatDato.Ninguno)</td>
 								<td class="@Model.GrillaProductoStk.ObtenerClase(item.stk_val) cell-fit-content">@Model.GrillaProductoStk.FormatearDato(item.stk_val, FormatDato.Monto)</td>
-								<td class="@Model.GrillaProductoStk.ObtenerClase(item.porc_total) text-right cell-fit-content">@(item.porc_total.HasValue? item.porc_total.Value.ToString("N3") : "")</td>
+								<td class="@Model.GrillaProductoStk.ObtenerClase(item.porc_total) text-right cell-fit-content fw-bold">@(item.porc_total.HasValue? item.porc_total.Value.ToString("N2") : "")</td>
 
 							</tr>
 						}

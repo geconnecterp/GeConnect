@@ -100,7 +100,6 @@ function ControlalistaSucursalesSelected() {
 }
 
 function InicializarBusqueda() {
-	console.log("InicializarBusqueda()");
 	sucDesc_selected = $("#listaSucursales").find("option:selected").text();
 	sucId_selected = $("#listaSucursales").find("option:selected").val();
 
@@ -110,7 +109,6 @@ function InicializarBusqueda() {
 	fechaProceso_selected = textoDia.split(" (")[0];
 
 	var data = { admDesc: sucDesc_selected, admId: sucId_selected, nroProceso: diaId_selected, fechaProceso: fechaProceso_selected };
-	console.log("data", data);
 	AbrirWaiting("Inicializando vista...");
 	PostGenHtml(data, inicializarVistaUrl, function (html) {
 		$("#divDetalle").html(html);
@@ -125,43 +123,122 @@ function CargarEventosEnPantallaPrincipal() {
 	$(document).on("click", "#btnCargarArchivo", abrirModalImportar);
 	$(document).on("click", "#btnAgregarCupon", agregarCupon);
 	$(document).on("click", "#btnConfirmarArqueo", ConfirmarArqueos);
-	//
+	$("#btnSalir").on("click", function () {
+		window.location.href = homeCtlFiservUrl;
+	});
 	$("#btnAgregarCupon").prop("disabled", true);
 	$("#btnConfirmarArqueo").prop("disabled", true);
 }
 
 function agregarCupon() {
-	if (filaCuponesNoEncontrados && filaCuponesNoEncontrados != undefined) {
-		AbrirMensaje("ATENCIÓN", `¿Esta seguro que desea agregar el Cupón?`, function (e) {
-			$("#msjModal").modal("hide");
-			switch (e) {
-				case "SI":
-					const id = filaCuponesNoEncontrados.data("id");
-					const n_term = filaCuponesNoEncontrados.data("n-term");
-					const n_tran = filaCuponesNoEncontrados.data("n-tran");
-					var data = { id, n_term, n_tran, nro_proceso: caja_nro_proceso_selected, nro_cierre: caja_nro_cierre_selected, nro_rend: caja_nro_rend_selected };
-					PostGen(data, agregarCuponUrl, function (obj) {
-						CerrarWaiting();
-						if (obj.error === true || obj.warn === true) {
-							MostrarError(obj.msg);
-						}
-						else {
+	if (filaCuponesNoEncontrados && filaCuponesNoEncontrados.length) {
+
+		AbrirMensaje("ATENCIÓN",
+			"¿Esta seguro que desea agregar el Cupón?",
+			function (e) {
+
+				$("#msjModal").modal("hide");
+
+				if (e !== "SI")
+					return true;
+
+				const id = filaCuponesNoEncontrados.data("id");
+				const n_term = filaCuponesNoEncontrados.data("n-term");
+				const n_tran = filaCuponesNoEncontrados.data("n-tran");
+
+				let nro_proceso;
+				let nro_cierre;
+				let nro_rend;
+
+				const parte = filaCuponesNoEncontrados.data("parte");
+
+				if (!parte || parte === "No detectado") {
+					// comportamiento actual
+					nro_proceso = caja_nro_proceso_selected;
+					nro_cierre = caja_nro_cierre_selected;
+					nro_rend = caja_nro_rend_selected;
+				}
+				else {
+					const match = parte.match(/^(.+?)\s*\((\d+)\)$/);
+
+					if (!match) {
+						MostrarError(`Formato inválido de Parte: ${parte}`);
+						return;
+					}
+
+					nro_proceso = match[1].trim();
+					nro_cierre = parseInt(match[2], 10);
+
+					nro_rend = ObtenerMaxNroRend(
+						nro_proceso,
+						nro_cierre
+					);
+				}
+
+				var data = {
+					id,
+					n_term,
+					n_tran,
+					nro_proceso,
+					nro_cierre,
+					nro_rend
+				};
+
+				PostGen(data, agregarCuponUrl, function (obj) {
+					CerrarWaiting();
+
+					if (obj.error === true || obj.warn === true) {
+						MostrarError(obj.msg);
+					}
+					else {
+						AbrirMensaje("ATENCIÓN", "Se ha agregado el cupón con éxito.", function () {
+							$("#msjModal").modal("hide");
 							ActualizarDatosPostEdit();
-						}
-					});
-					break;
-				case "NO":
-					break;
-				default: //NO
-					break;
-			}
-			return true;
-		}, true, ["SI", "NO"], "question!", null);
+							return;
+						}, false, ["Aceptar"], "succ!", null);
+					}
+				});
+
+				return true;
+			},
+			true,
+			["SI", "NO"],
+			"question!",
+			null);
 	}
 	else {
 		MostrarError("Debe seleccionar un registro em Cupones Archivo FISERV no encontrados en GECO");
 	}
 }
+
+function ObtenerMaxNroRend(nroProceso, nroCierre) {
+
+	let maxNroRend = 0;
+
+	$("#tbCierresGeco tbody tr").each(function () {
+
+		const $fila = $(this);
+
+		const procesoFila = String($fila.data("nro-proceso"));
+		const cierreFila = String($fila.data("nro-cierre"));
+		if (
+			procesoFila === String(nroProceso) &&
+			cierreFila === String(nroCierre)
+		) {
+			const nroRend = parseInt(
+				$fila.data("nro-rend") || 0,
+				10
+			);
+
+			if (nroRend > maxNroRend) {
+				maxNroRend = nroRend;
+			}
+		}
+	});
+
+	return maxNroRend;
+}
+
 
 function ConfirmarArqueos() {
 
@@ -228,7 +305,6 @@ async function HanlderConfirmarArqueo() {
 				},
 				confirmarCtlArqueoUrl
 			);
-			console.log("response", response);
 			if (response.ok) {
 
 				exitosos++;
@@ -439,7 +515,6 @@ function handleFileSelection(file, uploadId) {
 
 	$(document).trigger('fileSelected', [file, uploadId]);
 
-	console.log(`✅ Archivo seleccionado (${uploadId}):`, file.name, formatFileSize(file.size));
 }
 
 function validateFile(file) {
@@ -465,6 +540,18 @@ function validateFile(file) {
 	return true;
 }
 
+function showUploadError(message) {
+	// ✅ MEJORAR: Usar sistema de notificaciones más robusto
+	if (typeof AbrirMensaje === 'function') {
+		AbrirMensaje("ERROR", message, () => $("#msjModal").modal("hide"), false, ["Aceptar"], "error!", null);
+	} else if (typeof showNotification === 'function') {
+		showNotification('error', message);
+	} else {
+		console.error('Upload Error:', message);
+		alert(message);
+	}
+}
+
 
 function formatFileSize(bytes) {
 	if (bytes === 0) return '0 Bytes';
@@ -482,14 +569,23 @@ function EnviarJsonFiserv(registrosFiserv) {
 		fecha: $("#FechaProceso").val()
 	};
 
-	console.log("data", data);
 	AbrirWaiting("Cargando datos...");
-	PostGen(data, importarArchivoUrl, function (html) {
-		const $modal = $("#modalImportarArchivo");
-		$modal.modal('hide');
-		ActualizarGrillas();
-		ActualizarEstadosDeBotones();
+	PostGen(data, importarArchivoUrl, function (obj) {
 		CerrarWaiting();
+		if (obj.error === true || obj.warn === true) {
+			AbrirMensaje("ATENCIÓN", obj.msg, function () {
+				$("#msjModal").modal("hide");
+				existe_edicion = false;
+				return true;
+			}, false, ["Aceptar"], "error!", null);
+		}
+		else {
+			const $modal = $("#modalImportarArchivo");
+			$modal.modal('hide');
+			ActualizarGrillas();
+			ActualizarEstadosDeBotones();
+			CerrarWaiting();
+		}
 	});
 }
 
@@ -626,6 +722,7 @@ function CargarGrillaCuponesEnGeco() {
 			CerrarWaiting();
 			$("#divCuponesEnGeco").html(html);
 			InicializaEventosGrillaCuponesEnGeco();
+			RestaurarSeleccionCupon();
 		});
 	}
 }
@@ -677,15 +774,19 @@ function ProcesarSeleccionFila($fila) {
 }
 
 function CargarEventosEnTabCierresGeco() {
-	SeleccionarPrimeraFilaCierres();
+
+	if (!RestaurarSeleccionCierre()) {
+		SeleccionarPrimeraFilaCierres();
+	}
 
 	$(document).off("click", "#tbCierresGeco tbody tr");
+
 	$(document).on("click", "#tbCierresGeco tbody tr", function (e) {
 
-		if ($(e.target).is("button, a, .btn, i")) return;
+		if ($(e.target).is("button, a, .btn, i"))
+			return;
 
-		const $nuevaFila = $(this);
-		ProcesarSeleccionFilaCierres($nuevaFila);
+		ProcesarSeleccionFilaCierres($(this));
 	});
 }
 
@@ -797,7 +898,6 @@ function GuardarDetalleDeValor(ins_id) {
 			return;
 	}
 	const $modal = $("#modalEdicionDeValores");
-	//const ins_id = $modal.data("ins-id");
 	let ins_id_2 = "";
 	let ins_des = "";
 	if (data.listaMediosDePago != undefined) {
@@ -811,9 +911,6 @@ function GuardarDetalleDeValor(ins_id) {
 		ins_id_2 = $("#ins_id").val();
 		ins_des = $("#ins_desc").val();
 	}
-	console.log("ins_id", ins_id_2);
-	console.log("ins_des", ins_des);
-	//const ins_detalle = $modal.data("ins-detalle");
 	const rend_item = $modal.data("rend-item");
 
 	debeSeleccionarItemEditado = true;
@@ -841,9 +938,14 @@ function GuardarDetalleDeValor(ins_id) {
 			}, false, ["Aceptar"], "error!", null);
 		}
 		else {
-			ActualizarDatosPostEdit();
-			existe_edicion = true;
-			$("#modalEdicionDeValores").modal("hide");
+			AbrirMensaje("ATENCIÓN", "Se ha editado el cupón con éxito.", function () {
+				$("#msjModal").modal("hide");
+				ActualizarDatosPostEdit();
+				existe_edicion = true;
+				$("#modalEdicionDeValores").modal("hide");
+				return;
+			}, false, ["Aceptar"], "succ!", null);
+			
 		}
 	});
 }
@@ -1063,9 +1165,6 @@ function normalizarFechaSqlServer(fechaTexto) {
 }
 
 $(document).on('fileSelected', function (event, file, uploadId) {
-
-	console.log('✅ Archivo seleccionado:', file.name);
-
 	ProcesarArchivoFiserv(file);
 });
 
@@ -1123,9 +1222,7 @@ function ProcesarArchivoFiserv(archivo) {
 				errores.push("El archivo no contiene registros.");
 			}
 
-			if (!matriz[0] || matriz[0].length < 29) {
-				errores.push("El archivo no posee todas las columnas requeridas hasta AC.");
-			}
+			errores.push(...ValidarFormatoFiserv(matriz));
 
 			if (errores.length > 0) {
 				mostrarErroresImportacion(errores);
@@ -1140,16 +1237,12 @@ function ProcesarArchivoFiserv(archivo) {
 				true
 			);
 
-			console.log("JSON generado", registrosFiserv);
-
 			actualizarProgreso(
 				100,
 				"Importación completa",
 				false,
 				true
 			);
-
-			console.log("Cantidad registros:", registrosFiserv.length);
 
 			// Próximo paso:
 			// EnviarJsonFiserv(registros);
@@ -1168,8 +1261,6 @@ function ProcesarArchivoFiserv(archivo) {
 			);
 		}
 		catch (error) {
-
-			console.error(error);
 
 			mostrarErroresImportacion([
 				"Ocurrió un error al procesar el archivo."
@@ -1551,5 +1642,174 @@ function MostrarError(msg) {
 		["Aceptar"],
 		"error!",
 		null
+	);
+}
+
+function RestaurarSeleccionCierre() {
+
+	const $fila = $("#tbCierresGeco tbody tr.fila-dato").filter(function () {
+
+		return String($(this).data("nro-proceso")) === String(caja_nro_proceso_selected)
+			&& String($(this).data("nro-cierre")) === String(caja_nro_cierre_selected)
+			&& String($(this).data("nro-rend")) === String(caja_nro_rend_selected);
+
+	}).first();
+
+	if ($fila.length) {
+
+		$("#tbCierresGeco tbody tr").removeClass("selected-row");
+
+		$fila.addClass("selected-row");
+
+		fila_cierre_seleccionada_actual = $fila;
+
+		ScrollFilaVisible(
+			$fila,
+			"#containerCierresGeco"
+		);
+
+		// refrescar variables globales
+		caja_nro_proceso_selected = $fila.data("nro-proceso");
+		caja_nro_cierre_selected = $fila.data("nro-cierre");
+		caja_nro_rend_selected = $fila.data("nro-rend");
+
+		// cargar cupones del cierre restaurado
+		CargarGrillaCuponesEnGeco();
+
+		return true;
+	}
+
+	return false;
+}
+
+function RestaurarSeleccionCupon() {
+
+	const $fila = $("#tbCuponesEnGeco tbody tr").filter(function () {
+
+		return String($(this).data("nro-proceso")) === String(cupon_caja_nro_proceso_selected)
+			&& String($(this).data("nro-cierre")) === String(cupon_caja_nro_cierre_selected)
+			&& String($(this).data("nro-rend")) === String(cupon_caja_nro_rend_selected)
+			&& String($(this).data("rend-item")) === String(cupon_rend_item_selected)
+			&& String($(this).data("ins-id")) === String(cupon_ins_id_selected);
+
+	}).first();
+
+	if ($fila.length) {
+
+		$("#tbCuponesEnGeco tbody tr").removeClass("selected-row");
+
+		$fila.addClass("selected-row");
+
+		fila_cupon_seleccionada_actual = $fila;
+
+		ScrollFilaVisible(
+			$fila,
+			"#containerCuponesEnGeco"
+		);
+
+		return true;
+	}
+
+	return false;
+}
+
+function ValidarFormatoFiserv(matriz) {
+
+	const errores = [];
+
+	const encabezadosEsperados = [
+		"NRO. TRANSACCIÓN",
+		"FECHA",
+		"TERMINAL",
+		"TIPO DE TRANSACCIÓN",
+		"ESTADO",
+		"ADQUIRENTE",
+		"BILLETERA",
+		"PRODUCTO",
+		"CÓD. RESPUESTA",
+		"AUTORIZACIÓN",
+		"MONEDA",
+		"MONTO TOTAL",
+		"TOTAL CON DTO LEY",
+		"CÓD. COMERCIO",
+		"TERMINAL AL SELLO",
+		"PROPINA",
+		"CASHBACK",
+		"DEVOLUCIÓN IMPUESTOS",
+		"MESES DIFERIDOS",
+		"CUOTAS",
+		"FACTURA",
+		"BRANCH",
+		"CÓDIGO IMPUESTO",
+		"TICKET",
+		"LOTE",
+		"DATOS ADICIONALES",
+		"TARJETA",
+		"FECHA VENCIMIENTO",
+		"MODO DE INGRESO"
+	];
+
+	const encabezadosArchivo = (matriz[0] || [])
+		.map(NormalizarEncabezado);
+
+	if (encabezadosArchivo.length < encabezadosEsperados.length) {
+
+		errores.push(
+			`El archivo posee ${encabezadosArchivo.length} columnas y se requieren ${encabezadosEsperados.length} columnas hasta AC.`
+		);
+
+		return errores;
+	}
+
+	for (let i = 0; i < encabezadosEsperados.length; i++) {
+
+		const esperado = NormalizarEncabezado(
+			encabezadosEsperados[i]
+		);
+
+		const recibido = encabezadosArchivo[i] || "";
+
+		if (esperado !== recibido) {
+
+			errores.push(
+				`El archivo no corresponde al formato Fiserv. La columna ${i + 1} debería ser "${encabezadosEsperados[i]}" y se encontró "${matriz[0][i] || ""}".`
+			);
+
+			break;
+		}
+	}
+
+	return errores;
+}
+
+function NormalizarEncabezado(valor) {
+	return String(valor || "")
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.replace(/\s+/g, " ")
+		.trim()
+		.toUpperCase();
+}
+
+function ScrollFilaVisible($fila, selectorContenedor) {
+
+	if (!$fila || !$fila.length)
+		return;
+
+	const $contenedor = $(selectorContenedor);
+
+	const contenedorTop = $contenedor.offset().top;
+	const filaTop = $fila.offset().top;
+
+	const scrollActual = $contenedor.scrollTop();
+
+	const nuevoScroll =
+		scrollActual +
+		(filaTop - contenedorTop) -
+		($contenedor.height() / 2);
+
+	$contenedor.animate(
+		{ scrollTop: nuevoScroll },
+		150
 	);
 }

@@ -101,6 +101,7 @@ namespace gc.api.core.Constantes
 			public const string SP_VTAS_PV_CTL_ENTREGAS_CONFIRMAR = "SPGECO_Vtas_PV_CTL_Entregas_Confirmar";
 			public const string SP_VTAS_PV_CTL_ENTREGAS_ANULAR = "SPGECO_Vtas_PV_CTL_Entregas_Anular";
 			public const string SP_VTAS_PV_CTL_FISERV_FILE = "SPGECO_Vtas_PV_CTL_Fiserv_File";
+			public const string SP_VTAS_PV_CTL_MP_FILE = "SPGECO_Vtas_PV_CTL_MP_File";
 			public const string SP_VTAS_REPO_PROCESOS = "SPGECO_Vtas_Repo_Procesos";
 			public const string SP_VTAS_REPO_PROCESOS_CIERRES = "SPGECO_Vtas_Repo_Cierres";
 			public const string SP_VTAS_REPO_RESUMEN = "SPGECO_Vtas_Repo_Resumen";

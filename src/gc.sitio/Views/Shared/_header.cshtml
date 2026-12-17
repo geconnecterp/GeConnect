@@ -5,13 +5,13 @@
 }
 <nav class="navbar navbar-expand-lg navbar-light bg-light geco-app-navbar">
     <div class="container-fluid">
-        @if (User.Identity?.IsAuthenticated == true)
+@*         @if (User.Identity?.IsAuthenticated == true)
         {
             <div class="geco-navbar-branch" aria-label="Sucursal activa">
                 <span>Sucursal</span>
                 <strong>@sucursal</strong>
             </div>
-        }
+        } *@
         <a class="navbar-brand navbar-home-link"
            asp-controller="home"
            asp-action="index"

@@ -55,5 +55,6 @@ namespace gc.api.core.Contratos.Servicios
 		List<RepoVtaZDto> ObtenerRepoVtaZ(RepoVtaRequest request);
 		List<RepoVtaAnaliticoOperacionesDto> ObtenerRepoVtaAnaliticoOperaciones(RepoVtaRequest request);
 		List<ImportFiservFileResultDto> ImportarFiservFile(ImportFiservFileResultRequest request);
+		List<ImportMPFileResultDto> ImportarMpFile(ImportMPFileResultRequest request);
 	}
 }

@@ -13,6 +13,8 @@ using iTextSharp.text;
 using iTextSharp.text.pdf;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Globalization;
+using static gc.infraestructura.Helpers.GridHelper;
 
 namespace gc.api.core.Servicios.Reportes
 {
@@ -31,8 +33,8 @@ namespace gc.api.core.Servicios.Reportes
 			_consultaServicio = consulta;
 
 			_empresaGeco = empresa.Value;
-			_titulos = ["N° OP", "Tipo", "Fecha", "Proveedor", "Anulada", "Usuario", "Importe"];
-			_campos = ["op_compte", "opt_desc", "op_fecha", "cta_denominacion", "op_anulada_desc", "usu_apellidoynombre", "op_importe"];
+			_titulos = ["Codigo", "Producto", "Stock", "Precio Costo", "Valorizacion", "% Total"];
+			_campos = ["Codigo", "Producto", "Stock", "PrecioCosto", "Valoración", "PorcTotal"];
 			_logger = logger;
 		}
 
@@ -248,17 +250,63 @@ namespace gc.api.core.Servicios.Reportes
 			{
 				throw new NegocioException($"No se encontraron registros.");
 			}
+			var nfi = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
+			nfi.NumberDecimalSeparator = ".";
+			nfi.NumberGroupSeparator = ",";
 
-			//hago el modelo de dato aca ya que necesito los datos de la cuenta
-			var regs = registros.Select(x => new
+			switch (agrp)
 			{
-
-			}).ToList();
-
-
+				case 0:
+					var regs = registros.Select(x => new
+					{
+						Codigo = x.p_id,
+						Producto = x.p_desc,
+						Stock = !x.PermiteDecimales ? x.stk.ToString("N0", nfi) : x.stk.ToString("N2", nfi),
+						PrecioCosto = GridHelper.FormatearPrecio(x.p_pcosto, TipoPrecio.Costo),
+						Valoración = x.stk_val,
+						PorcTotal = x.porc_rub.HasValue ? x.porc_rub.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraTXT(regs, _campos, "en-US", "dd/MM/yyyy");
+				case 1:
+					var regs1 = registros.Select(x => new
+					{
+						Id = x.sec_id,
+						GrupoSec = x.sec_desc,
+						Valorizacion = !x.stk_val.HasValue ? "0" : x.stk_val.Value.ToString("N2", nfi),
+						PorcTotal = x.porc_total.HasValue ? x.porc_total.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraTXT(regs1, ["Id", "GrupoSec", "Valorizacion", "PorcTotal"] , "en-US", "dd/MM/yyyy");
+				case 2:
+					var regs2 = registros.Select(x => new
+					{
+						Id = x.rubg_id,
+						GrupoRubro = x.rubg_desc,
+						Valorizacion = !x.stk_val.HasValue ? "0" : x.stk_val.Value.ToString("N2", nfi),
+						PorcTotal = x.porc_total.HasValue ? x.porc_total.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraTXT(regs2, ["Id", "GrupoRubro", "Valorizacion", "PorcTotal"], "en-US", "dd/MM/yyyy");
+				case 3:
+					var regs3 = registros.Select(x => new
+					{
+						Id = x.rub_id,
+						Rubro = x.rub_desc,
+						Valorizacion = !x.stk_val.HasValue ? "0" : x.stk_val.Value.ToString("N2", nfi),
+						PorcTotal = x.porc_total.HasValue ? x.porc_total.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraTXT(regs3, ["Id", "Rubro", "Valorizacion", "PorcTotal"], "en-US", "dd/MM/yyyy");
+				case 4:
+					var regs4 = registros.Select(x => new
+					{
+						Id = x.cta_id,
+						Prov = x.cta_denominacion,
+						Valorizacion = !x.stk_val.HasValue ? "0" : x.stk_val.Value.ToString("N2", nfi),
+						PorcTotal = x.porc_total.HasValue ? x.porc_total.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraTXT(regs4, ["Id", "Prov", "Valorizacion", "PorcTotal"], "en-US", "dd/MM/yyyy");
+				default:
+					throw new NegocioException($"Agrupación no soportada: {agrp}");
+			}
 			#endregion
-
-			return GeneraTXT(regs, _campos);
 		}
 
 		public string GenerarXls(ReporteSolicitudDto solicitud)
@@ -272,16 +320,80 @@ namespace gc.api.core.Servicios.Reportes
 			{
 				throw new NegocioException($"No se encontraron registros.");
 			}
+			var nfi = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
+			nfi.NumberDecimalSeparator = ".";
+			nfi.NumberGroupSeparator = ",";
+
+			switch (agrp)
+			{
+				case 0:
+					var regs = registros.Select(x => new
+					{
+						Codigo = x.p_id,
+						Producto = x.p_desc,
+						Stock = !x.PermiteDecimales ? x.stk.ToString("N0", nfi) : x.stk.ToString("N2", nfi),
+						PrecioCosto = GridHelper.FormatearPrecio(x.p_pcosto, TipoPrecio.Costo),
+						Valoración = x.stk_val,
+						PorcTotal = x.porc_rub.HasValue ? x.porc_rub.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraFileXLS(regs, _titulos, _campos, formatoFecha: "dd/MM/yyyy");
+					//return GeneraTXT(regs, _campos, "en-US", "dd/MM/yyyy");
+				case 1:
+					var regs1 = registros.Select(x => new
+					{
+						Id = x.sec_id,
+						GrupoSec = x.sec_desc,
+						Valorizacion = !x.stk_val.HasValue ? "0" : x.stk_val.Value.ToString("N2", nfi),
+						PorcTotal = x.porc_total.HasValue ? x.porc_total.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraFileXLS(regs1, ["Id", "Sector", "Valorizacion", "PorcTotal"], ["Id", "GrupoSec", "Valorizacion", "PorcTotal"], formatoFecha: "dd/MM/yyyy");
+				case 2:
+					var regs2 = registros.Select(x => new
+					{
+						Id = x.rubg_id,
+						GrupoRubro = x.rubg_desc,
+						Valorizacion = !x.stk_val.HasValue ? "0" : x.stk_val.Value.ToString("N2", nfi),
+						PorcTotal = x.porc_total.HasValue ? x.porc_total.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraFileXLS(regs2, ["Id", "GrupoRubro", "Valorizacion", "PorcTotal"], ["Id", "GrupoRubro", "Valorizacion", "PorcTotal"], formatoFecha: "dd/MM/yyyy");
+				case 3:
+					var regs3 = registros.Select(x => new
+					{
+						Id = x.rub_id,
+						Rubro = x.rub_desc,
+						Valorizacion = !x.stk_val.HasValue ? "0" : x.stk_val.Value.ToString("N2", nfi),
+						PorcTotal = x.porc_total.HasValue ? x.porc_total.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraFileXLS(regs3, ["Id", "Rubro", "Valorizacion", "PorcTotal"], ["Id", "Rubro", "Valorizacion", "PorcTotal"], formatoFecha: "dd/MM/yyyy");
+				case 4:
+					var regs4 = registros.Select(x => new
+					{
+						Id = x.cta_id,
+						Prov = x.cta_denominacion,
+						Valorizacion = !x.stk_val.HasValue ? "0" : x.stk_val.Value.ToString("N2", nfi),
+						PorcTotal = x.porc_total.HasValue ? x.porc_total.Value.ToString("N2") : ""
+					}).ToList();
+					return GeneraFileXLS(regs4, ["Id", "Prov", "Valorizacion", "PorcTotal"], ["Id", "Prov", "Valorizacion", "PorcTotal"], formatoFecha: "dd/MM/yyyy");
+				default:
+					throw new NegocioException($"Agrupación no soportada: {agrp}");
+			}
 
 			//hago el modelo de dato aca ya que necesito los datos de la cuenta
-			var regs = registros.Select(x => new
-			{
-
-			}).ToList();
+			//var regs = registros.Select(x => new
+			//{
+			//	Codigo = x.p_id,
+			//	Producto = x.p_desc,
+			//	Stock = !x.PermiteDecimales ? x.stk.ToString("N0", nfi) : x.stk.ToString("N2", nfi),
+			//	PrecioCosto = GridHelper.FormatearPrecio(x.p_pcosto, TipoPrecio.Costo),
+			//	Valoración = x.stk_val,
+			//	PorcTotal = x.porc_rub.HasValue ? x.porc_rub.Value.ToString("N2") : ""
+			//}).ToList();
 
 			#endregion
 
-			return GeneraFileXLS(regs, _titulos, _campos);
+			//return GeneraFileXLS(regs, _titulos, _campos, formatoFecha: "dd/MM/yyyy");
 		}
+
+
 	}
 }

@@ -1,4 +1,4 @@
-﻿@model CuponesNoEncontradosModel
+﻿@model gc.sitio.Areas.Ventas.Models.VentasCorreccionDeValoresFiserv.CuponesNoEncontradosModel
 @{
 	var alt = true;
 	string clase = string.Empty;
@@ -26,10 +26,11 @@
 				{
 					if (alt) { clase = "alt"; alt = false; } else { clase = string.Empty; alt = true; }
 					<tr class="@clase"
-						onclick="selectReg(this, 'tbCuponesEnGeco')"
+						onclick="selectReg(this, 'tbCuponesNoEncontrados')"
 						data-id="@item.id"
 						data-n-term="@item.n_term"
-						data-n-tran="@item.n_tran">
+						data-n-tran="@item.n_tran"
+						data-parte="@item.parte">
 						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.id, FormatDato.Ninguno)</td>
 						<td class="text-center cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.fecha, FormatDato.Fecha)</td>
 						<td class="text-start cell-fit-content">@Model.GrillaCuponesNoEncontrados.FormatearDato(item.producto, FormatDato.Ninguno)</td>

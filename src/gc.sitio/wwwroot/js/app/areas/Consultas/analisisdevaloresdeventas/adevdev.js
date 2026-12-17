@@ -375,6 +375,10 @@ function InicializarEventosAnalisisDeValoresDeVentaDetalleCB() {
 }
 
 function EvaluarBotonImprimir(tabId) {
+	if (tabId == "export") {
+		return;
+	}
+
 	const tablaSelector = TabToTableMap[tabId];
 	if (!tablaSelector) {
 		$("#btnImprimir").hide();
@@ -542,6 +546,10 @@ function HandlerImprimirMensual() {
 		}
 		cargarReporteEnArre(75, data, "Análisis de Valores de Venta Mensual", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -581,6 +589,10 @@ function HandlerImprimirDetalleDiario(tabId) {
 		}
 		cargarReporteEnArre(76, data, "Análisis de Valores de Venta Diario", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -614,6 +626,10 @@ function HandlerImprimirDetallePV() {
 		}
 		cargarReporteEnArre(77, data, "Análisis de Valores de Venta por PV", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 
@@ -647,6 +663,10 @@ function HandlerImprimirDetalleCashback() {
 		}
 		cargarReporteEnArre(78, data, "Análisis de Valores de Venta por PV", "", "");
 		invocacionGestorDoc({});
+		setTimeout(() => {
+			$("#rdtxt").prop('disabled', true);
+			$("#rdxls").prop('disabled', true);
+		}, 1000);
 	}, 500);
 }
 

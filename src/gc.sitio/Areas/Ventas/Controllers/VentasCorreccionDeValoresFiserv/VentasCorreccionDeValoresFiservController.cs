@@ -337,6 +337,7 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 						n_term = item.n_term,
 						n_tran = item.n_tran,
 						parte = item.parte,
+						//parte = "00-06742(07)",
 						producto = item.producto,
 						rb_dato1_valor = item.rb_dato1_valor, 
 						rb_dato2_valor = item.rb_dato2_valor,
@@ -437,37 +438,37 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 				if (string.IsNullOrEmpty(id))
 				{
 					msg = "Faltan datos obligatorios: id";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (!int.TryParse(id, out int parsed_int))
 				{
 					msg = "El valor del siguiente parámetro es incorrecto: id";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (string.IsNullOrEmpty(n_term))
 				{
 					msg = "Faltan datos obligatorios: n_term";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (string.IsNullOrEmpty(n_tran))
 				{
 					msg = "Faltan datos obligatorios: n_term";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (string.IsNullOrEmpty(nro_proceso))
 				{
 					msg = "Faltan datos obligatorios: nro_proceso";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (nro_cierre <= 0)
 				{
 					msg = "Faltan datos obligatorios: nro_cierre";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (nro_rend <= 0)
 				{
 					msg = "Faltan datos obligatorios: nro_rend";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 
 				var lista = ListaTransaccionesFile;
@@ -479,7 +480,10 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					.FirstOrDefault();
 
 				if (item == null)
-					throw new Exception("No se encontró el item para cargar.");
+				{
+					msg = "No se encontró el item para cargar.";
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
+				}
 
 				var itemMapped = new VtasPVCtlRendDetalleFiservDto();
 				if (item != null)
@@ -558,17 +562,17 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 				if (string.IsNullOrEmpty(caja_nro_proceso))
 				{
 					msg = "Faltan datos obligatorios: nro_proceso";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (caja_nro_cierre <= 0)
 				{
 					msg = "Faltan datos obligatorios: nro_cierre";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 				if (caja_nro_rend <= 0)
 				{
 					msg = "Faltan datos obligatorios: caja_nro_rend";
-					throw new NegocioException(msg);
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
 				}
 
 				var lista = ListaTransaccionesCupones;
@@ -580,7 +584,10 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 					.FirstOrDefault(x => rend_item == 0 || x.rend_item == rend_item);
 
 				if (item == null)
-					throw new Exception("No se encontró el item para actualizar.");
+				{
+					msg = "No se encontró el item para actualizar.";
+					return Json(new { Ok = false, error = true, msg, concepto = string.Empty });
+				}
 
 				var itemMapped = new VtasPVCtlRendDetalleFiservDto();
 				if (item != null)
@@ -650,23 +657,24 @@ namespace gc.sitio.Areas.Ventas.Controllers.VentasCorreccionDeValoresFiserv
 						msg = "No se ha recepcionado un request válido."
 					});
 				}
-
-				//var resultado = _apiVentasServicio.ConfirmarCtlArqueo(request, TokenCookie).Result;
-				//if (resultado != null && !resultado.Ok)
-				//{
-				//	return Json(new
-				//	{
-				//		Ok = false,
-				//		error = true,
-				//		caja_nro_proceso = request.caja_nro_proceso,
-				//		caja_nro_cierre = request.caja_nro_cierre,
-				//		caja_nro_rend = request.caja_nro_rend,
-				//		msg = $"Error al procesar Proceso {request.caja_nro_proceso} - Cierre {request.caja_nro_cierre} - Rend {request.caja_nro_rend}",
-				//		timestamp = DateTime.Now.ToString("HH:mm:ss")
-				//	});
-				//}
+				request.adm_id = AdministracionId;
+				request.usu_id = UserName;
+				var resultado = _apiVentasServicio.ConfirmarCtlArqueo(request, TokenCookie).Result;
+				if (resultado != null && !resultado.Ok)
+				{
+					return Json(new
+					{
+						Ok = false,
+						error = true,
+						caja_nro_proceso = request.caja_nro_proceso,
+						caja_nro_cierre = request.caja_nro_cierre,
+						caja_nro_rend = request.caja_nro_rend,
+						msg = $"Error al procesar Proceso {request.caja_nro_proceso} - Cierre {request.caja_nro_cierre} - Rend {request.caja_nro_rend} - {resultado.Mensaje}",
+						timestamp = DateTime.Now.ToString("HH:mm:ss")
+					});
+				}
 				// SIMULACIÓN TEMPORAL
-				Task.Delay(500).Wait();
+				//Task.Delay(500).Wait();
 
 				return Json(new
 				{

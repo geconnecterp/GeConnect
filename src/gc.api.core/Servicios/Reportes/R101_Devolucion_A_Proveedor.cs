@@ -27,10 +27,11 @@ namespace gc.api.core.Servicios.Reportes
 									IOptions<EmpresaGeco> empresa, ICuentaServicio consultaSv, ILogger logger) : base(uow)
 		{
 			_empresaGeco = empresa.Value;
-			_titulos = ["N° OP", "Tipo", "Fecha", "Proveedor", "Anulada", "Usuario", "Importe"];
-			_campos = ["op_compte", "opt_desc", "op_fecha", "cta_denominacion", "op_anulada_desc", "usu_apellidoynombre", "op_importe"];
+			_titulos = ["Item", "Producto", "Cantidad", "Precio", "Subtotal"];
+			_campos = ["Item", "Producto", "Cantidad", "Precio", "Subtotal"];
 			_logger = logger;
 			_apiProdSrv = apiProdSrv;
+
 		}
 
 		public string Generar(ReporteSolicitudDto solicitud)
@@ -397,15 +398,20 @@ namespace gc.api.core.Servicios.Reportes
 			}
 
 			//hago el modelo de dato aca ya que necesito los datos de la cuenta
+			var item = 1;
 			var regs = registros.Select(x => new
 			{
-
+				Item = (item++).ToString(),
+				Producto = $"{x.p_id} {x.p_desc}",
+				Cantidad = GridHelper.FormatearDato(x.dvd_cantidad, GridHelper.FormatDato.Monto, x.PermiteDecimales),
+				Precio = x.dvd_pcosto.ToString("N2"),
+				Subtotal = (x.dvd_cantidad * x.dvd_pcosto).ToString("N2")
 			}).ToList();
 
 
 			#endregion
 
-			return GeneraTXT(regs, _campos);
+			return GeneraTXT(regs, _campos, "en-US", "dd/MM/yyyy");
 		}
 
 		public string GenerarXls(ReporteSolicitudDto solicitud)
@@ -422,14 +428,19 @@ namespace gc.api.core.Servicios.Reportes
 			}
 
 			//hago el modelo de dato aca ya que necesito los datos de la cuenta
+			var item = 1;
 			var regs = registros.Select(x => new
 			{
-
+				Item = (item++).ToString(),
+				Producto = $"{x.p_id} {x.p_desc}",
+				Cantidad = GridHelper.FormatearDato(x.dvd_cantidad, GridHelper.FormatDato.Monto, x.PermiteDecimales),
+				Precio = x.dvd_pcosto.ToString("N2"),
+				Subtotal = (x.dvd_cantidad * x.dvd_pcosto).ToString("N2")
 			}).ToList();
 
 			#endregion
 
-			return GeneraFileXLS(regs, _titulos, _campos);
+			return GeneraFileXLS(regs, _titulos, _campos, formatoFecha: "dd/MM/yyyy");
 		}
 	}
 }

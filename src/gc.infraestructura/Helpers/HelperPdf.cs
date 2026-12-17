@@ -4196,7 +4196,7 @@ namespace gc.infraestructura.Helpers
 				{
 					WidthPercentage = 100
 				};
-				tabla.SetWidths([6f, 10f, 30f, 5f, 7f, 7f, 7f, 7f, 6f, 7f, 8f]);
+				tabla.SetWidths([6f, 10f, 30f, 7f, 6f, 6f, 7f, 7f, 6f, 7f, 8f]);
 
 				// 👇 Si hay agrupador, agregamos fila de título como parte de la tabla
 				if (agrupadorKeySelector != null)
@@ -4234,8 +4234,8 @@ namespace gc.infraestructura.Helpers
 					tabla.AddCell(new PdfPCell(new Phrase(producto.p_id_barrado, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
 					tabla.AddCell(new PdfPCell(new Phrase(producto.p_desc, fuenteEtiqueta)));
 					tabla.AddCell(new PdfPCell(new Phrase(producto.p_id_prov, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
-					tabla.AddCell(new PdfPCell(new Phrase(producto.stk_ult_mov?.ToString("dd/MM/yyyy") ?? "", fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
-					tabla.AddCell(new PdfPCell(new Phrase(producto.rp_fecha?.ToString("dd/MM/yyyy") ?? "", fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
+					tabla.AddCell(new PdfPCell(new Phrase(producto.stk_ult_mov?.ToString("dd/MM/yy") ?? "", fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
+					tabla.AddCell(new PdfPCell(new Phrase(producto.rp_fecha?.ToString("dd/MM/yy") ?? "", fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
 					tabla.AddCell(new PdfPCell(new Phrase(producto.rp_dias.ToString(), fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
 					tabla.AddCell(new PdfPCell(new Phrase(producto.p_unidad_pres.ToString(), fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
 					tabla.AddCell(new PdfPCell(new Phrase(string.Empty, fuenteEtiqueta)));
@@ -4257,6 +4257,9 @@ namespace gc.infraestructura.Helpers
 				return;
 
 			decimal totalValorizado = 0;
+			var nfi = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
+			nfi.NumberDecimalSeparator = ".";
+			nfi.NumberGroupSeparator = ",";
 
 			switch (agrupador)
 			{
@@ -4284,9 +4287,9 @@ namespace gc.infraestructura.Helpers
 						var valStr = string.Empty;
 						var val = producto.stk_val ?? 0;
 						if (val < 0)
-							valStr = $"({Math.Abs(val).ToString("0.000")})";
+							valStr = $"({Math.Abs(val).ToString("N2", nfi)})";
 						else
-							valStr = val.ToString("0.000");
+							valStr = val.ToString("N2", nfi);
 						tabla.AddCell(new PdfPCell(new Phrase(producto.p_id, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
 						tabla.AddCell(new PdfPCell(new Phrase(producto.p_desc, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_LEFT });
 						if (producto.PermiteDecimales)
@@ -4296,7 +4299,7 @@ namespace gc.infraestructura.Helpers
 
 						tabla.AddCell(new PdfPCell(new Phrase(GridHelper.FormatearPrecio(producto.p_pcosto, TipoPrecio.Costo), fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
 						tabla.AddCell(new PdfPCell(new Phrase(valStr, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
-						tabla.AddCell(new PdfPCell(new Phrase(producto.porc_rub?.ToString("N6"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
+						tabla.AddCell(new PdfPCell(new Phrase(producto.porc_rub?.ToString("N2"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
 					}
 					totalValorizado = lista.Sum(x => x.stk_val ?? 0);
 					// Fila de total
@@ -4309,7 +4312,7 @@ namespace gc.infraestructura.Helpers
 					tabla.AddCell(celdaTotalTitulo);
 
 					// Celda con el total
-					PdfPCell celdaTotalValor = new PdfPCell(new Phrase(totalValorizado.ToString("0.000"), fuenteEtiqueta))
+					PdfPCell celdaTotalValor = new PdfPCell(new Phrase(totalValorizado.ToString("N2", nfi), fuenteEtiqueta))
 					{
 						HorizontalAlignment = Element.ALIGN_RIGHT,
 						BackgroundColor = BaseColor.LightGray
@@ -4348,13 +4351,13 @@ namespace gc.infraestructura.Helpers
 						var valStr = string.Empty;
 						var val = producto.stk_val ?? 0;
 						if (val < 0)
-							valStr = $"({Math.Abs(val).ToString("0.000")})";
+							valStr = $"({Math.Abs(val).ToString("N2", nfi)})";
 						else
-							valStr = val.ToString("0.000");
+							valStr = val.ToString("N2", nfi);
 						tablaS.AddCell(new PdfPCell(new Phrase(producto.sec_id, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
 						tablaS.AddCell(new PdfPCell(new Phrase(producto.sec_desc, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_LEFT });
 						tablaS.AddCell(new PdfPCell(new Phrase(valStr, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
-						tablaS.AddCell(new PdfPCell(new Phrase(producto.porc_total?.ToString("0.000"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
+						tablaS.AddCell(new PdfPCell(new Phrase(producto.porc_total?.ToString("0.00"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
 					}
 					totalValorizado = lista.Sum(x => x.stk_val ?? 0);
 					PdfPCell celdaTotalTituloS = new PdfPCell(new Phrase("Total Valorizado", fuenteEtiqueta))
@@ -4366,7 +4369,7 @@ namespace gc.infraestructura.Helpers
 					tablaS.AddCell(celdaTotalTituloS);
 
 					// celda con el total
-					PdfPCell celdaTotalValorS = new PdfPCell(new Phrase(totalValorizado.ToString("0.000"), fuenteEtiqueta))
+					PdfPCell celdaTotalValorS = new PdfPCell(new Phrase(totalValorizado.ToString("N2", nfi), fuenteEtiqueta))
 					{
 						HorizontalAlignment = Element.ALIGN_RIGHT,
 						BackgroundColor = BaseColor.LightGray
@@ -4405,13 +4408,13 @@ namespace gc.infraestructura.Helpers
 						var valStr = string.Empty;
 						var val = producto.stk_val ?? 0;
 						if (val < 0)
-							valStr = $"({Math.Abs(val).ToString("0.000")})";
+							valStr = $"({Math.Abs(val).ToString("N2", nfi)})";
 						else
-							valStr = val.ToString("0.000");
+							valStr = val.ToString("N2", nfi);
 						tablaRG.AddCell(new PdfPCell(new Phrase(producto.rubg_id, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
 						tablaRG.AddCell(new PdfPCell(new Phrase(producto.rubg_desc, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_LEFT });
 						tablaRG.AddCell(new PdfPCell(new Phrase(valStr, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
-						tablaRG.AddCell(new PdfPCell(new Phrase(producto.porc_total?.ToString("0.000"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
+						tablaRG.AddCell(new PdfPCell(new Phrase(producto.porc_total?.ToString("0.00"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
 					}
 					totalValorizado = lista.Sum(x => x.stk_val ?? 0);
 					// Fila de total
@@ -4424,7 +4427,7 @@ namespace gc.infraestructura.Helpers
 					tablaRG.AddCell(celdaTotalTituloRG);
 
 					// Celda con el total
-					PdfPCell celdaTotalValorRG = new PdfPCell(new Phrase(totalValorizado.ToString("0.000"), fuenteEtiqueta))
+					PdfPCell celdaTotalValorRG = new PdfPCell(new Phrase(totalValorizado.ToString("N2", nfi), fuenteEtiqueta))
 					{
 						HorizontalAlignment = Element.ALIGN_RIGHT,
 						BackgroundColor = BaseColor.LightGray
@@ -4463,13 +4466,13 @@ namespace gc.infraestructura.Helpers
 						var valStr = string.Empty;
 						var val = producto.stk_val ?? 0;
 						if (val < 0)
-							valStr = $"({Math.Abs(val).ToString("0.000")})";
+							valStr = $"({Math.Abs(val).ToString("N2", nfi)})";
 						else
-							valStr = val.ToString("0.000");
+							valStr = val.ToString("N2", nfi);
 						tablaR.AddCell(new PdfPCell(new Phrase(producto.rub_id, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
 						tablaR.AddCell(new PdfPCell(new Phrase(producto.rub_desc, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_LEFT });
 						tablaR.AddCell(new PdfPCell(new Phrase(valStr, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
-						tablaR.AddCell(new PdfPCell(new Phrase(producto.porc_total?.ToString("0.000"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
+						tablaR.AddCell(new PdfPCell(new Phrase(producto.porc_total?.ToString("0.00"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
 					}
 					totalValorizado = lista.Sum(x => x.stk_val ?? 0);
 					// Fila de total
@@ -4482,7 +4485,7 @@ namespace gc.infraestructura.Helpers
 					tablaR.AddCell(celdaTotalTituloR);
 
 					// Celda con el total
-					PdfPCell celdaTotalValorR = new PdfPCell(new Phrase(totalValorizado.ToString("0.000"), fuenteEtiqueta))
+					PdfPCell celdaTotalValorR = new PdfPCell(new Phrase(totalValorizado.ToString("N2", nfi), fuenteEtiqueta))
 					{
 						HorizontalAlignment = Element.ALIGN_RIGHT,
 						BackgroundColor = BaseColor.LightGray
@@ -4521,13 +4524,13 @@ namespace gc.infraestructura.Helpers
 						var valStr = string.Empty;
 						var val = producto.stk_val ?? 0;
 						if (val < 0)
-							valStr = $"({Math.Abs(val).ToString("0.000")})";
+							valStr = $"({Math.Abs(val).ToString("N2", nfi)})";
 						else
-							valStr = val.ToString("0.000");
-						tablaP.AddCell(new PdfPCell(new Phrase(producto.rub_id, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
-						tablaP.AddCell(new PdfPCell(new Phrase(producto.rub_desc, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_LEFT });
+							valStr = val.ToString("N2", nfi);
+						tablaP.AddCell(new PdfPCell(new Phrase(producto.cta_id, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_CENTER });
+						tablaP.AddCell(new PdfPCell(new Phrase(producto.cta_denominacion, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_LEFT });
 						tablaP.AddCell(new PdfPCell(new Phrase(valStr, fuenteEtiqueta)) { HorizontalAlignment = Element.ALIGN_RIGHT });
-						tablaP.AddCell(new PdfPCell(new Phrase(producto.porc_total?.ToString("0.000"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
+						tablaP.AddCell(new PdfPCell(new Phrase(producto.porc_total?.ToString("0.00"), fuenteValor)) { HorizontalAlignment = Element.ALIGN_RIGHT });
 					}
 					totalValorizado = lista.Sum(x => x.stk_val ?? 0);
 					// Fila de total
@@ -4540,7 +4543,7 @@ namespace gc.infraestructura.Helpers
 					tablaP.AddCell(celdaTotalTituloP);
 
 					// Celda con el total
-					PdfPCell celdaTotalValorP = new PdfPCell(new Phrase(totalValorizado.ToString("0.000"), fuenteEtiqueta))
+					PdfPCell celdaTotalValorP = new PdfPCell(new Phrase(totalValorizado.ToString("N2", nfi), fuenteEtiqueta))
 					{
 						HorizontalAlignment = Element.ALIGN_RIGHT,
 						BackgroundColor = BaseColor.LightGray

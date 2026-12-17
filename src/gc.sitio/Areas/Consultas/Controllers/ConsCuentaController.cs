@@ -2,6 +2,7 @@
 using gc.infraestructura.Core.EntidadesComunes;
 using gc.infraestructura.Core.EntidadesComunes.Options;
 using gc.infraestructura.Core.Exceptions;
+using gc.infraestructura.Dtos;
 using gc.infraestructura.Dtos.Almacen;
 using gc.infraestructura.Dtos.Consultas;
 using gc.infraestructura.Dtos.DocManager;
@@ -9,6 +10,7 @@ using gc.infraestructura.Dtos.Gen;
 using gc.infraestructura.EntidadesComunes.Options;
 using gc.infraestructura.Enumeraciones;
 using gc.infraestructura.Helpers;
+using gc.sitio.Areas.ControlComun.Models.SeleccionDeValores.Model;
 using gc.sitio.core.Servicios.Contratos;
 using gc.sitio.core.Servicios.Contratos.DocManager;
 using Microsoft.AspNetCore.Mvc;
@@ -36,11 +38,12 @@ namespace gc.sitio.Areas.Consultas.Controllers
 		private readonly IDocManagerServicio _docMSv;
 		private readonly IWebHostEnvironment _env;
 		private readonly EmpresaGeco _empresaGeco;
-
+		private readonly IFinancieroServicio _financieroServicio;
 
 		public ConsCuentaController(IOptions<AppSettings> options, IHttpContextAccessor contexto,
 			ILogger<ConsCuentaController> logger, IConsultasServicio consulta,
 			IOptions<DocsManager> docsManager, ICuentaServicio cuentaServicio,
+			IFinancieroServicio financieroServicio,
 			IDocManagerServicio docManager, IWebHostEnvironment env, IOptions<EmpresaGeco> empresa) : base(options, contexto, logger)
 		{
 			_consSv = consulta;
@@ -52,6 +55,7 @@ namespace gc.sitio.Areas.Consultas.Controllers
 			_docMSv = docManager;
 			_env = env;
 			_empresaGeco = empresa.Value;
+			_financieroServicio = financieroServicio;
 		}
 
 		[HttpGet]
@@ -687,6 +691,43 @@ namespace gc.sitio.Areas.Consultas.Controllers
 			}
 		}
 
+		[HttpPost]
+		public IActionResult ConsultarChqCart(string ctaId, bool relVencidos)
+		{
+			RespuestaGenerica<EntidadBase> response = new();
+			try
+			{
+				var model = new GridCoreSmart<FinancieroCarteraDto>();
+				var finCarLista = _financieroServicio.GetFinancieroCarteraParaSeleccionDeValores("%", TokenCookie, ctaId);
+				if (finCarLista == null)
+					finCarLista = [];
+
+				if (finCarLista.Count > 0 && relVencidos)
+					finCarLista = [.. finCarLista.Where(x => x.fc_fecha < DateTime.Today)];
+
+				model = ObtenerGridCoreSmart<FinancieroCarteraDto>(finCarLista);
+				return View("_gridChqCart", model);
+			}
+			catch (NegocioException ex)
+			{
+				response.Mensaje = ex.Message;
+				response.Ok = false;
+				response.EsWarn = true;
+				response.EsError = false;
+				return PartialView("_gridMensaje", response);
+			}
+			catch (Exception ex)
+			{
+
+				string msg = "Error en la obtención de la configuración para el Gestor Documental.";
+				_logger?.LogError(ex, msg);
+				response.Mensaje = msg;
+				response.Ok = false;
+				response.EsWarn = false;
+				response.EsError = true;
+				return PartialView("_gridMensaje", response);
+			}
+		}
 		#region Metodos Privados
 		private string GenerarArchivoB64<T>(List<T> lista, AppReportes consulta, char? tipo, string titulo)
 		{
