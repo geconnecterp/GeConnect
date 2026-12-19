@@ -272,6 +272,7 @@ function activarControles(act) {
                 $("#p_bulto_x_piso_dun").prop("disabled", act);
                 $("#p_piso_x_pallet_dun").prop("disabled", act);
                 $("#p_obs").prop("disabled", act);
+                $(".input_estacionalidad").prop("disabled", act);
 
                 //hacemos el foco
                 if (accion === AbmAction.ALTA) {
@@ -623,6 +624,20 @@ function confirmarDatosTab01() {
     var p_bulto_x_piso_dun = parseInt($("#p_bulto_x_piso_dun").val()) || 0;
     var p_piso_x_pallet_dun = parseInt($("#p_piso_x_pallet_dun").val()) || 0;
 
+    var ene = $("#ene").inputmask('unmaskedvalue');
+    var feb = $("#feb").inputmask('unmaskedvalue');
+    var mar = $("#mar").inputmask('unmaskedvalue');
+    var abr = $("#abr").inputmask('unmaskedvalue');
+    var may = $("#may").inputmask('unmaskedvalue');
+    var jun = $("#jun").inputmask('unmaskedvalue');
+    var jul = $("#jul").inputmask('unmaskedvalue');
+    var ago = $("#ago").inputmask('unmaskedvalue');
+    var sep = $("#sep").inputmask('unmaskedvalue');
+    var oct = $("#oct").inputmask('unmaskedvalue');
+    var nov = $("#nov").inputmask('unmaskedvalue');
+    var dic = $("#dic").inputmask('unmaskedvalue');
+
+
     return {
         adm_may_excluye,
         adm_min_excluye,
@@ -671,7 +686,19 @@ function confirmarDatosTab01() {
         rub_lista,
         up_desc,
         up_id,
-        up_lista
+        up_lista,
+        ene,
+        feb,
+        mar,
+        abr,
+        may,
+        jun,
+        jul,
+        ago,
+        sep,
+        oct,
+        nov,
+        dic
     };
 }
 

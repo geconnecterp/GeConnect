@@ -241,5 +241,19 @@ namespace gc.infraestructura.Dtos.Almacen
         public int p_piso_x_pallet_dun { get; set; }
 
         public char accion { get; set; }
-    }
+
+		public decimal ene { get; set; }
+		public decimal feb { get; set; }
+		public decimal mar { get; set; }
+		public decimal abr { get; set; }
+		public decimal may { get; set; }
+		public decimal jun { get; set; }
+		public decimal jul { get; set; }
+		public decimal ago { get; set; }
+		public decimal sep { get; set; }
+		public decimal oct { get; set; }
+		public decimal nov { get; set; }
+		public decimal dic { get; set; }
+
+	}
 }

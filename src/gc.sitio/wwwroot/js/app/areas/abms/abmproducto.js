@@ -3,7 +3,6 @@
     $(".barr").mask("00000", {
         reverse: true,
     });
-
     cargarEventosAbmProductos();
 
     $("#btnDetalle").prop("disabled", true);
@@ -531,6 +530,8 @@ function buscarProductos(pag, callback) {
 function buscarProductoServer(data) {
     PostGenHtml(data, buscarProdUrl, function (obj) {
         $("#divpanel01").html(obj);
+        // Aplicar máscara a los 12 campos de estacionalidad
+        getMaskForTwoDecimals("#divpanel01 .input_estacionalidad");
         //se procede a buscar la grilla de barrado
         buscarBarrado(data);
         //se procede a buscar la grilla de Sucursales
@@ -829,3 +830,19 @@ function buscarLimite(data) {
     });
 }
 
+function getMaskForTwoDecimals(selector) {
+    $(selector).inputmask({
+        alias: 'numeric',
+        groupSeparator: ',',
+        radixPoint: '.',
+        digits: 2,
+        digitsOptional: false,
+        allowMinus: false,
+        min: 0,
+        max: 100,
+        prefix: '',
+        suffix: '',
+        rightAlign: true,
+        unmaskAsNumber: true
+    });
+}

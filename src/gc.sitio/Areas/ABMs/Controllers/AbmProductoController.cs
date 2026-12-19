@@ -458,7 +458,38 @@ namespace gc.sitio.Areas.ABMs.Controllers
                     return Json(new { error = true, msg = "Operación no reconocida." });
                 }
 
-                prod = HelperGen.PasarAMayusculas(prod);
+				// Validar estacionalidad para altas y modificaciones
+				if (prod.accion == 'A' || prod.accion == 'M')
+				{
+					decimal sumaEstacionalidad =
+						Convert.ToDecimal(prod.ene) +
+						Convert.ToDecimal(prod.feb) +
+						Convert.ToDecimal(prod.mar) +
+						Convert.ToDecimal(prod.abr) +
+						Convert.ToDecimal(prod.may) +
+						Convert.ToDecimal(prod.jun) +
+						Convert.ToDecimal(prod.jul) +
+						Convert.ToDecimal(prod.ago) +
+						Convert.ToDecimal(prod.sep) +
+						Convert.ToDecimal(prod.oct) +
+						Convert.ToDecimal(prod.nov) +
+						Convert.ToDecimal(prod.dic);
+
+					if (
+						sumaEstacionalidad != 99.99m &&
+						sumaEstacionalidad != 100m)
+					{
+						return Json(new
+						{
+							error = false,
+							warn = true,
+							msg = $"La suma de los porcentajes de estacionalidad debe ser 99,99% o 100%. " +
+								  $"El valor actual es {sumaEstacionalidad:N2}%."
+						});
+					}
+				}
+
+				prod = HelperGen.PasarAMayusculas(prod);
 
                 AbmGenDto abm = new()
                 {

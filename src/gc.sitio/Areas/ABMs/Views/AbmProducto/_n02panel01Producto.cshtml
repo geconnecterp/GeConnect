@@ -6,7 +6,28 @@
     var list = new List<ComboGenDto> { new ComboGenDto { Id = "S", Descripcion = "ACTIVO" }, new ComboGenDto { Id = "N", Descripcion = "NO ACTIVO" }, new ComboGenDto { Id = "D", Descripcion = "DISCONTINUO" } };
     var listAct = new SelectList(list, "Id", "Descripcion");
 }
+<style>
+    .lbl-estacionalidad {
+        width: 30px !important;
+        padding-left: 2px !important;
+    }
 
+    .input_estacionalidad {
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+    }
+
+    .lbl-header-estacionalidad {
+        color: white !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+    }
+
+    .lbl-golden-header-estacionalidad {
+        border-bottom: 2px solid #8b6914 !important;
+    }
+</style>
 <div class="row">
     <div class="col-md-7">
 
@@ -256,6 +277,48 @@
                 <div class="input-group input-group-sm">
                     <span class="input-group-text" style="width:50px;">Obs:</span>
                     <input type="text" asp-for="p_obs" class="form-control inputEditable" disabled />
+                </div>
+            </div>
+        </div>
+        <!--Linea 12-->
+        <div class="row mt-1">
+            <div class="grid-golden">
+                <div class="grid-golden-header lbl-golden-header-estacionalidad">
+                    <div class="row align-items-md-center">
+                        <div class="col-md-10 col-sm-6 d-flex align-items-center">
+                            <strong>Estacionalidad del Producto</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-golden-body">
+                    <div class="col-sm-12">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text lbl-estacionalidad">Ene:</span>
+                            <input type="text" asp-for="ene" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Enero" />
+                            <span class="input-group-text lbl-estacionalidad">Feb:</span>
+                            <input type="text" asp-for="feb" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Febrero" />
+                            <span class="input-group-text lbl-estacionalidad">Mar:</span>
+                            <input type="text" asp-for="mar" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Marzo" />
+                            <span class="input-group-text lbl-estacionalidad">Abr:</span>
+                            <input type="text" asp-for="abr" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Abril" />
+                            <span class="input-group-text lbl-estacionalidad">May:</span>
+                            <input type="text" asp-for="may" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Mayo" />
+                            <span class="input-group-text lbl-estacionalidad">Jun:</span>
+                            <input type="text" asp-for="jun" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Junio" />
+                            <span class="input-group-text lbl-estacionalidad">Jul:</span>
+                            <input type="text" asp-for="jul" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Julio" />
+                            <span class="input-group-text lbl-estacionalidad">Ago:</span>
+                            <input type="text" asp-for="ago" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Agosto" />
+                            <span class="input-group-text lbl-estacionalidad">Sep:</span>
+                            <input type="text" asp-for="sep" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Septiembre" />
+                            <span class="input-group-text lbl-estacionalidad">Oct:</span>
+                            <input type="text" asp-for="oct" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Octubre" />
+                            <span class="input-group-text lbl-estacionalidad">Nov:</span>
+                            <input type="text" asp-for="nov" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Noviembre" />
+                            <span class="input-group-text lbl-estacionalidad">Dic:</span>
+                            <input type="text" asp-for="dic" class="form-control inputEditable input_estacionalidad" disabled title="Estacionalidad mes de Diciembre" />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
