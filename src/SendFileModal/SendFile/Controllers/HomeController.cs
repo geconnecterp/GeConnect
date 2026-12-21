@@ -14,8 +14,8 @@ namespace SendFile.Controllers
     {
         private readonly ILogger<HomeController> _logger;
 
-        // Configuración SMTP hardcoded para laboratorio - SOLO GMAIL
-        private static readonly Dictionary<string, EmailProviderConfig> EmailProviders = new()
+        // La configuración local de desarrollo sólo afecta a esta instancia.
+        private readonly Dictionary<string, EmailProviderConfig> EmailProviders = new()
         {
             ["gmail"] = new EmailProviderConfig
             {
@@ -34,9 +34,15 @@ namespace SendFile.Controllers
         private const string TwilioAuthToken = "TU_AUTH_TOKEN";
         private const string TwilioWhatsAppNumber = "whatsapp:+14155238886"; // Número sandbox de Twilio
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, IWebHostEnvironment environment, IConfiguration configuration)
         {
             _logger = logger;
+            if (environment.IsDevelopment())
+            {
+                var gmail = EmailProviders["gmail"];
+                gmail.Email = configuration["Gmail:Email"] ?? gmail.Email;
+                gmail.Password = configuration["Gmail:Password"] ?? gmail.Password;
+            }
         }
 
         public IActionResult Index()

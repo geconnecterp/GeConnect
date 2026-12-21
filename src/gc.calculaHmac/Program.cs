@@ -3,6 +3,9 @@
 
 using System.Security.Cryptography;
 using System.Text;
+#if DEBUG
+using Microsoft.Extensions.Configuration;
+#endif
 
 string template = "id:@id;request-id:@req;ts:@ts;";
 
@@ -14,6 +17,16 @@ string key = "257ae2b219bdf1533a8df0f02c936a7561fdde5a7852f201f7a89a2d8d18c180";
 
 template = template.Replace("@id", id).Replace("@req", req).Replace("@ts", ts);
  
+#if DEBUG
+// La consola no crea un host web: cargar la clave local sólo en el laboratorio.
+var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+if (string.IsNullOrEmpty(environment) || string.Equals(environment, "Development", StringComparison.OrdinalIgnoreCase))
+{
+    using var localConfig = new ConfigurationManager();
+    localConfig.AddUserSecrets<Program>(optional: true);
+    key = localConfig["Laboratorio:HmacKey"] ?? key;
+}
+#endif
 string hmac1 = ObtenerHMACtoHex(template, key).ToLower();
 string hmac2 = ObtenerHMACtoHex(template, key,false).ToLower();
 //string hmac3 = ObtenerHMACtoHexV2(template, key);
