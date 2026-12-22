@@ -146,7 +146,10 @@ $(function () {
 	$("#btnImprimirTemp").on("click", function () {
 		ImprimirOPD_Generada("00-00003444", "");
 	});
-
+	$(document).off("conceptosFacturadosActualizados.opd");
+	$(document).on("conceptosFacturadosActualizados.opd", function () {
+		ControlarEstadoListaCondAfip();
+	});
 });
 
 const IvaSituacion = {
@@ -511,6 +514,7 @@ function AbmAgregarItem() {
 		CargarMascaras();
 		accion = AbmAction.ALTA;
 		desactivarGrillaObligaciones();
+		ControlarEstadoListaCondAfip();
 		return true
 	});
 }
@@ -527,6 +531,7 @@ function AbmEditarItem() {
 	CargarMascaras();
 	accion = AbmAction.MODIFICACION;
 	desactivarGrillaObligaciones();
+	ControlarEstadoListaCondAfip();
 }
 
 function AbmEliminarItem() {
@@ -557,6 +562,9 @@ function AbmAceptarItem() {
 }
 
 function AbmCancelarItem() {
+	// Salir del modo Alta/Modificación ANTES de recargar las grillas
+	accion = AbmAction.CANCEL;
+
 	LimpiarCamposDeEdicion();
 	CargarGrillasAdicionales(true);
 	$(".activable").prop("disabled", true);
@@ -610,6 +618,13 @@ function AgregarItemObligaciones() {
 								CerrarWaiting();
 								return true;
 							}, false, ["Aceptar"], "error!", null);
+						}
+						else if (obj.warn === true) {
+							AbrirMensaje("ATENCIÓN", obj.msg, function () {
+								$("#msjModal").modal("hide");
+								CerrarWaiting();
+								return true;
+							}, false, ["Aceptar"], "warn!", null);
 						}
 						else {
 							//Limpiar variables de sesión
@@ -1248,4 +1263,15 @@ function MostrarError(msg) {
 		"error!",
 		null
 	);
+}
+
+function ControlarEstadoListaCondAfip() {
+	const cantidadRegistros = $("#tbGridConceptoFacturado tbody tr").length;
+
+	const habilitar = (
+		accion === AbmAction.ALTA ||
+		accion === AbmAction.MODIFICACION
+	) && cantidadRegistros === 0;
+
+	$("#listaCondAfip").prop("disabled", !habilitar);
 }

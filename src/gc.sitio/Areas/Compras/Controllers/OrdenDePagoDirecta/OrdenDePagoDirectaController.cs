@@ -761,6 +761,28 @@ namespace gc.sitio.Areas.Compras.Controllers
 			}
 		}
 
+		private Tuple<bool, string> EsValidoElTipoDeCuentaDirecta(AgregarOPDRequest request)
+		{
+			try
+			{
+				if (TipoGastoLista == null || TipoGastoLista.Count <= 0)
+					return Tuple.Create(false, "No se han encontrado Cuentas Directas.");
+
+				var cta_directa = TipoGastoLista.Where(x => x.ctag_id == request.ctag_id).FirstOrDefault();
+				if (cta_directa == null)
+					return Tuple.Create(false, $"No se ha encontrado la Cuentas Directa especificada {request.ctag_desc} ({request.ctag_id}).");
+
+				if (cta_directa.ccb_id==null || string.IsNullOrEmpty(cta_directa.ccb_id))
+					return Tuple.Create(false, $"La Cuentas Directa especificada {request.ctag_desc} no posee cuenta contable asociada.");
+
+				return Tuple.Create(true, string.Empty);
+			}
+			catch (Exception ex)
+			{
+				return Tuple.Create(false, ex.Message);
+			}
+		}
+
 		[HttpPost]
 		public JsonResult AgregarItemEnOpdPaso1(AgregarOPDRequest request)
 		{
@@ -780,27 +802,31 @@ namespace gc.sitio.Areas.Compras.Controllers
 				if (listaAux != null && listaAux.Count > 0)
 					return Json(new { error = true, warn = true, msg = $"Ya existe un comprobante con los datos ingresados." });
 
+				var ctaDirectaValidada = EsValidoElTipoDeCuentaDirecta(request);
+				if (!ctaDirectaValidada.Item1)
+					return Json(new { error = false, warn = !ctaDirectaValidada.Item1, msg = ctaDirectaValidada.Item2 });
+
 				var orden = 0;
 				if (ListaOrdenDePagoDirecta == null || ListaOrdenDePagoDirecta.Count <= 0)
 					orden = 1;
 				else
 					orden = ListaOrdenDePagoDirecta.Max(x => x.opd.orden) + 1;
 				var nuevoComprobante = new ComprobanteDto
-					{
-						afip_id = request.afip_id,
-						ctag_id = request.ctag_id,
-						cm_cuit = request.cm_cuit,
-						cm_fecha = request.cm_fecha,
-						cm_compte = request.cm_compte,
-						cm_nombre = request.cm_nombre,
-						tco_id = request.tco_id,
-						tco_desc = request.tco_desc,
-						ctag_motivo = request.ctag_motivo,
-						ctag_desc = request.ctag_desc,
-						cm_domicilio = request.cm_domicilio,
-						cm_total = ListaConceptoFacturado.Select(x => x.total).Sum() + ListaOtrosTributos.Select(x => x.importe).Sum(),
-						signo = ObtenerSigno(request.tco_id),
-						orden = orden
+				{
+					afip_id = request.afip_id,
+					ctag_id = request.ctag_id,
+					cm_cuit = request.cm_cuit,
+					cm_fecha = request.cm_fecha,
+					cm_compte = request.cm_compte,
+					cm_nombre = request.cm_nombre,
+					tco_id = request.tco_id,
+					tco_desc = request.tco_desc,
+					ctag_motivo = request.ctag_motivo,
+					ctag_desc = request.ctag_desc,
+					cm_domicilio = request.cm_domicilio,
+					cm_total = ListaConceptoFacturado.Select(x => x.total).Sum() + ListaOtrosTributos.Select(x => x.importe).Sum(),
+					signo = ObtenerSigno(request.tco_id),
+					orden = orden
 				};
 				ListaConceptoFacturado.ForEach(x => { x.afip_id = request.afip_id; x.cm_cuit = request.cm_cuit; x.tco_id = request.tco_id; x.cm_compte = request.cm_compte; });
 				//************
@@ -1386,8 +1412,8 @@ namespace gc.sitio.Areas.Compras.Controllers
 					cm_gravado = ListaTotales.Where(x => x.id.Equals("NetoGravado")).Sum(y => y.Importe),
 					cm_iva = ListaTotales.Where(x => x.id.Contains("IVA")).Sum(y => y.Importe),
 					cm_otros_ng = ListaTotales.Where(x => x.id.Equals("OtrosTributos")).Sum(y => y.Importe),
-					cm_ii = ListaTotales.Where(x => x.id.Equals("II")).Sum(y => y.Importe), 
-					cm_percepciones = ListaTotales.Where(x => x.id.Equals("PERCEP")).Sum(y => y.Importe) 
+					cm_ii = ListaTotales.Where(x => x.id.Equals("II")).Sum(y => y.Importe),
+					cm_percepciones = ListaTotales.Where(x => x.id.Equals("PERCEP")).Sum(y => y.Importe)
 					#endregion
 				};
 				listaEncabezado.Add(encabezado);

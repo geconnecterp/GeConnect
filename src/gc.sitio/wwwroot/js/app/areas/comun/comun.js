@@ -376,6 +376,10 @@ function quitarConceptoFacturado(e) {
 	PostGenHtml(data, quitarItemEnConceptoFacturadoURL, function (obj) {
 		$("#divConceptosFacturados").html(obj);
 		FormatearValores(tbGridConceptoFacturado, [4, 5, 6]);
+
+		// Notificar que la grilla fue actualizada
+		$(document).trigger("conceptosFacturadosActualizados");
+
 		CargarGrillaTotales();
 	});
 }
@@ -394,6 +398,10 @@ function CargarGrillaConceptosFacturados(reinicia = false) {
 	PostGenHtml(data, cargarConceptosFacturadosUrl, function (obj) {
 		$("#divConceptosFacturados").html(obj);
 		FormatearValores(tbGridConceptoFacturado, [4, 5, 6]);
+
+		// Notificar que la grilla fue actualizada
+		$(document).trigger("conceptosFacturadosActualizados");
+
 		return true
 	});
 }
@@ -416,6 +424,10 @@ function CargarGrillaConceptosFacturadosDesdeSeleccion(afip_id, cm_cuit, tco_id,
 		FormatearValores(tbGridConceptoFacturado, [4, 5, 6]);
 		desactivarGrilla(tbGridConceptoFacturado);
 		$("#btnAgregarConceptoFacturado").prop("disabled", true);
+
+		// Notificar que la grilla fue actualizada
+		$(document).trigger("conceptosFacturadosActualizados");
+
 		return true
 	});
 }

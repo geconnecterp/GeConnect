@@ -14,6 +14,24 @@
 		border-left: none !important;
 		border-right: none !important;
 	}
+
+	#tbGridConceptoFacturado .btn-eliminar {
+		padding: 0px 1px !important;
+		font-size: 8px !important;
+		line-height: 0 !important;
+		border-radius: 2px;
+	}
+
+		#tbGridConceptoFacturado .btn-eliminar i {
+			font-size: 8px;
+		}
+
+	.td-btn-custom-compact {
+		padding-left: 5px !important;
+		padding-right: 5px !important;
+		padding-top: 2px !important;
+		padding-bottom: 2px !important;
+	}
 </style>
 <div class="row">
 	<div class="col-md-6" style="display: flex; align-items: center; text-align: justify; margin-top: 5px; margin-bottom: -15px;">
@@ -25,13 +43,13 @@
 		</button>
 	</div>
 </div>
-<div class="table-responsive text-nowrap table-wrapper-200" style="height: 120px;">
+<div class="table-responsive text-nowrap table-wrapper-200" style="height: 80px;padding-right: 0px;">
 	<table class="table table-sm mb-0 table-hover table-wrapper-fixed-head table-golden" id="tbGridConceptoFacturado">
 		<thead>
 			<tr class="header">
 				<th style="width:0%;display:none;" class="col-header-small align-center tiny-row">Id</th>
 				<th style="width:5%;" class="col-header-small align-center tiny-row">Concepto</th>
-				<th style="width:5%;" class="col-header-small align-center tiny-row">Tipo IVA</th>
+				<th style="width:5%;" class="col-header-small align-center tiny-row" title="Tipo IVA">T. IVA</th>
 				<th style="width:5%;" class="col-header-small align-center tiny-row">Ali IVA</th>
 				<th style="width:5%;" class="col-header-small align-center tiny-row">Subtotal</th>
 				<th style="width:5%;" class="col-header-small align-center tiny-row">IVA</th>
@@ -54,7 +72,13 @@
 						<td class="text-sm-end">@item.getStringFormat(item.subtotal)</td>
 						<td class="text-sm-end">@item.iva.ToString("0.00")</td>
 						<td class="text-sm-end">@item.total.ToString("0.00")</td>
-						<td><a class="btn btn-xs btn-danger" data-interaction="@item.id" onclick="quitarConceptoFacturado(this);"> <i class="bx bxs-trash"></i></a></td> @*20*@
+						<td class="text-center align-middle td-btn-custom-compact">
+							<a class="btn btn-xs btn-danger btn-eliminar"
+							   data-interaction="@item.id"
+							   onclick="quitarConceptoFacturado(this);">
+								<i class="bx bxs-trash"></i>
+							</a>
+						</td>
 					</tr>
 				}
 			}
