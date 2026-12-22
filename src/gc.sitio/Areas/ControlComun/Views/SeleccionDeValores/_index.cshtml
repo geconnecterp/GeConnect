@@ -39,7 +39,48 @@
 		height: 635px !important;
 		max-height: 635px !important;
 	}
+	/* ============================================
+	   DISTRIBUCIÓN DINÁMICA - SELECCIÓN DE VALORES
+	   ============================================ */
 
+	/* Tipos diferentes de Cheques */
+	#seleccionDeValoresModal:not(.modal-cartera)
+	#divSeccionCuentasFinancieras {
+		height: 290px !important;
+		max-height: 290px !important;
+		flex-shrink: 0;
+	}
+
+	/* Tabla de cuentas financieras */
+	#seleccionDeValoresModal:not(.modal-cartera)
+	#containerFinanciero {
+		height: 290px !important;
+		max-height: 290px !important;
+		overflow-y: auto;
+	}
+
+	/* Sección editable */
+	#seleccionDeValoresModal:not(.modal-cartera)
+	#divSeccionEditable {
+		flex: 1 1 auto;
+		min-height: 0;
+		margin-top: 8px !important;
+		align-content: start;
+		overflow-y: auto;
+	}
+
+	/* Mantener la configuración original de Cheques */
+	#seleccionDeValoresModal.modal-cartera
+	#divSeccionCuentasFinancieras {
+		height: 125px !important;
+		max-height: 125px !important;
+	}
+
+	#seleccionDeValoresModal.modal-cartera
+	#containerFinanciero {
+		height: 200px !important;
+		max-height: 200px !important;
+	}
 </style>
 <div class="modal fade modal-golden" id="seleccionDeValoresModal" style="display: block;padding-left: 0px;" tabindex="-1" aria-labelledby="seleccionDeValoresModalLabel" aria-hidden="true" data-bs-backdrop="static">
 	<div class="modal-dialog modal-lg" style="height: 500px;max-height: 500px;">
@@ -49,8 +90,9 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body" >
-				<div class="row" style="max-height: 125px;height: 125px;">
-					<div class="col-4" style="padding-right: 0px;">
+				<div class="row" id="divSeccionCuentasFinancieras"
+					 style="height: 125px; max-height: 125px;">
+					<div class="col-3" style="padding-right: 0px;">
 						<div class="col-11 table-responsive table-wrapper-200-full" id="containerTipoCuentaFin" style="padding-right: 0px;">
 							<table class="table table-bordered table-hover table-golden" id="tbTipoCuentaFin">
 								<thead>
@@ -75,8 +117,10 @@
 							</table>
 						</div>
 					</div>
-					<div class="col-8" id="divFinancieros" style="padding: 0px;">
-						<div class="col-11 table-responsive table-wrapper-200-full" id="containerFinanciero" style="padding-right: 0px;height: 200px;max-height: 200px;">
+					<div class="col-9" id="divFinancieros" style="padding: 0px;">
+						<div class="col-11 table-responsive table-wrapper-200-full"
+							 id="containerFinanciero"
+							 style="padding-right: 0px;">
 							<table class="table table-bordered table-hover table-golden" id="tbFinanciero">
 								<thead>
 									<tr class="header">

@@ -332,6 +332,8 @@ function seleccionarTipoFin(x) {
 	seleccionarGrilla(x, 'tbTipoCuentaFin');
 	var tcf_id = x.cells[1].innerText.trim();
 	tcf_id_selected = tcf_id;
+	// Ajustar el tamaño del modal según el tipo seleccionado
+	AjustarModalSegunContenido(tcf_id);
 	var data = { tcf_id, importeSugerido };
 	PostGenHtml(data, cargarCtaFinParaSeleccionDeValoresUrl, function (obj) {
 		$("#divFinancieros").html(obj);
@@ -383,16 +385,24 @@ function seleccionarTipoFin(x) {
 	});
 }
 
-function AjustarModalSegunContenido() {
+function AjustarModalSegunContenido(tcf_id) {
 
 	const modal = $("#seleccionDeValoresModal");
 
-	if ($("#tbValoresEnCartera").length) {
-		modal.addClass("modal-cartera");
-	} else {
-		modal.removeClass("modal-cartera");
-	}
+	modal.toggleClass("modal-cartera", tcf_id === "CH");
+
 }
+
+//function AjustarModalSegunContenido() {
+
+//	const modal = $("#seleccionDeValoresModal");
+
+//	if ($("#tbValoresEnCartera").length) {
+//		modal.addClass("modal-cartera");
+//	} else {
+//		modal.removeClass("modal-cartera");
+//	}
+//}
 
 function onChangeFecha(x) {
 }
@@ -442,9 +452,13 @@ function seleccionarFinanciero(x) {
 		var data = { ctaf_id, verSoloValoresVencidos };
 		PostGenHtml(data, cargarGrillaFinancieroCarteraEnSeleccionDeValoresUrl, function (obj) {
 			CerrarWaiting();
+			// Evitar que una respuesta anterior modifique el tipo actual
+			if (tcf_id_selected !== "CH") {
+				return;
+			}
 			$("#divSeccionEditable").html(obj);
 
-			AjustarModalSegunContenido();
+			AjustarModalSegunContenido(tcf_id_selected);
 
 			$("#chkVerSoloValoresVencidos").off("change").on("change", function () {
 				seleccionarFinanciero(x);

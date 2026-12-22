@@ -1,39 +1,96 @@
 ﻿@model EdicionTipoTransferenciaBancariaModel
-@{
-}
-@* <div class="row" style="margin-top:80px;"> *@
-<div class="row mt-1">
-	<div class="col-md-4">
-	</div>
-	<div class="col-md-4">
-		@Html.HiddenFor(x => x.ctaf_id)
-		@Html.HiddenFor(x => x.ctaf_denominacion)
-		@Html.HiddenFor(x => x.ban_razon_social)
-		<div class="row mt-1">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100">Nro. Transf.:</span>
-				<input type="text" id="txtNroTransferencia" asp-for="NroTransferencia" class="form-control activable inputEditable" disabled />
-			</div>
-		</div>
-		<div class="row mt-1">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100">Fecha: </span>
-				@Html.TextBoxFor(x => x.Fecha, "{0:yyyy-MM-dd}", new { type = "date", @class = "form-control activable inputEditable", @onchange = "onChangeFecha(this);", disabled = "disabled" })
-			</div>
-		</div>
-		<div class="row mt-1">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100">Concepto:</span>
-				<input type="text" asp-for="Concepto" class="form-control activable inputEditable" disabled />
-			</div>
-		</div>
-		<div class="row mt-1">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100">Importe:</span>
-				<input type="text" asp-for="ImporteS" class="form-control activable inputEditable" disabled />
-			</div>
-		</div>
-	</div>
-	<div class="col-md-4">
-	</div>
+
+<style>
+    /* Estilos exclusivos de Transferencias Bancarias */
+    #divTransferenciasBancarias .input-group {
+        width: 100%;
+        flex-wrap: nowrap;
+    }
+
+    #divTransferenciasBancarias .form-control {
+        min-width: 0;
+    }
+</style>
+
+<div class="col-3">
+</div>
+<div class="col-9">
+    <div class="row mt-1 w-100 mx-0" id="divTransferenciasBancarias">
+
+        @Html.HiddenFor(x => x.ctaf_id)
+        @Html.HiddenFor(x => x.ctaf_denominacion)
+        @Html.HiddenFor(x => x.ban_razon_social)
+
+        <!-- PRIMERA FILA: Nro. Transferencia / Fecha -->
+
+        <div class="col-md-6">
+
+            <div class="input-group input-group-sm">
+                <span class="input-group-text fixed-lbl-for-abm-100">
+                    Nro. Transf.:
+                </span>
+
+                <input type="text"
+                       id="txtNroTransferencia"
+                       asp-for="NroTransferencia"
+                       class="form-control activable inputEditable"
+                       disabled />
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="input-group input-group-sm">
+                <span class="input-group-text fixed-lbl-for-abm-100">
+                    Fecha:
+                </span>
+
+                @Html.TextBoxFor(
+                x => x.Fecha,
+                                "{0:yyyy-MM-dd}",
+                                new
+                                {
+                                    type = "date",
+                                    @class = "form-control activable inputEditable",
+                                    @onchange = "onChangeFecha(this);",
+                                    disabled = "disabled"
+                                })
+            </div>
+
+        </div>
+
+        <!-- SEGUNDA FILA: Concepto / Importe -->
+
+        <div class="col-md-6 mt-2">
+
+            <div class="input-group input-group-sm">
+                <span class="input-group-text fixed-lbl-for-abm-100">
+                    Concepto:
+                </span>
+
+                <input type="text"
+                       asp-for="Concepto"
+                       class="form-control activable inputEditable"
+                       disabled />
+            </div>
+
+        </div>
+
+        <div class="col-md-6 mt-2">
+
+            <div class="input-group input-group-sm">
+                <span class="input-group-text fixed-lbl-for-abm-100">
+                    Importe:
+                </span>
+
+                <input type="text"
+                       asp-for="ImporteS"
+                       class="form-control activable inputEditable"
+                       disabled />
+            </div>
+
+        </div>
+
+    </div>
 </div>

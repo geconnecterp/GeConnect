@@ -1,43 +1,225 @@
 ﻿@model EdicionTipoEmisionChequesModel
-@{
-}
-@* <div class="row" style="margin-top:50px;"> *@
-<div class="row mt-1">
-	<div class="col-md-4">
-	</div>
-	<div class="col-md-4">
-		@Html.HiddenFor(x => x.ctaf_id)
-		@Html.HiddenFor(x => x.ctaf_denominacion)
-		@Html.HiddenFor(x => x.ban_razon_social)
-		<div class="row mt-1">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100">Nro. Cheque:</span>
-				<input type="text" id="txtNroCheque" asp-for="NroCheque" class="form-control activable inputEditable" disabled />
-				<div class="form-check form-check-inline form-switch mb-2">
-					<input class="form-check-input activable" type="checkbox" asp-for="Automatico" value="" id="chkAutomatico" disabled>
-					<label class="form-check-label" for="chkAutomatico"> Automático.</label>
-				</div>
-			</div>
-		</div>
-		<div class="row mt-1">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100">Fecha: </span>
-				@Html.TextBoxFor(x => x.Fecha, "{0:yyyy-MM-dd}", new { type = "date", @class = "form-control activable inputEditable", @onchange = "onChangeFechaCompte(this);", disabled = "disabled" })
-			</div>
-		</div>
-		<div class="row mt-1">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100">A Nombre de:</span>
-				<input type="text" asp-for="ANombreDe" class="form-control activable inputEditable" disabled />
-			</div>
-		</div>
-		<div class="row mt-1">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100">Importe:</span>
-				<input type="text" asp-for="ImporteS" class="form-control activable inputEditable" disabled />
-			</div>
-		</div>
-	</div>
-	<div class="col-md-4">
-	</div>
+
+<style>
+    /* Estilos exclusivos de Emisión de Cheques */
+
+    #divEmisionCheques .input-group {
+        width: 100%;
+        flex-wrap: nowrap;
+    }
+
+    #divEmisionCheques .form-control {
+        min-width: 0;
+    }
+
+    #divEmisionCheques .contenedor-automatico {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        #divEmisionCheques .contenedor-automatico .form-check {
+            margin: 0;
+            padding-left: 2.5rem;
+        }
+</style>
+
+<div class="col-3"></div>
+<div class="col-9">
+    <div class="row mt-1 w-100 mx-0" id="divEmisionCheques">
+
+        @Html.HiddenFor(x => x.ctaf_id)
+        @Html.HiddenFor(x => x.ctaf_denominacion)
+        @Html.HiddenFor(x => x.ban_razon_social)
+
+        <!-- PRIMERA FILA: Nro. Cheque / Automático / Fecha -->
+        <!-- Nro. Cheque -->
+        <div class="col-md-5">
+
+            <div class="input-group input-group-sm">
+                <span class="input-group-text fixed-lbl-for-abm-100">
+                    Nro. Cheque:
+                </span>
+
+                <input type="text"
+                       id="txtNroCheque"
+                       asp-for="NroCheque"
+                       class="form-control activable inputEditable"
+                       disabled />
+            </div>
+
+        </div>
+
+        <!-- Automático -->
+        <div class="col-md-2 contenedor-automatico">
+
+            <div class="form-check form-switch">
+                <input class="form-check-input activable"
+                       type="checkbox"
+                       asp-for="Automatico"
+                       value=""
+                       id="chkAutomatico"
+                       disabled />
+
+                <label class="form-check-label" for="chkAutomatico">
+                    Automático.
+                </label>
+            </div>
+
+        </div>
+
+        <!-- Fecha -->
+        <div class="col-md-5">
+
+            <div class="input-group input-group-sm">
+                <span class="input-group-text fixed-lbl-for-abm-100">
+                    Fecha:
+                </span>
+
+                @Html.TextBoxFor(
+                x => x.Fecha,
+                                "{0:yyyy-MM-dd}",
+                                new
+                                {
+                                    type = "date",
+                                    @class = "form-control activable inputEditable",
+                                    @onchange = "onChangeFechaCompte(this);",
+                                    disabled = "disabled"
+                                })
+            </div>
+
+        </div>
+
+        <!-- SEGUNDA FILA: A Nombre de / Importe -->
+        <!-- A Nombre de -->
+        <div class="col-md-6 mt-2">
+
+            <div class="input-group input-group-sm">
+                <span class="input-group-text fixed-lbl-for-abm-100">
+                    A Nombre de:
+                </span>
+
+                <input type="text"
+                       asp-for="ANombreDe"
+                       class="form-control activable inputEditable"
+                       disabled />
+            </div>
+
+        </div>
+
+        <!-- Importe -->
+        <div class="col-md-6 mt-2">
+
+            <div class="input-group input-group-sm">
+                <span class="input-group-text fixed-lbl-for-abm-100">
+                    Importe:
+                </span>
+
+                <input type="text"
+                       asp-for="ImporteS"
+                       class="form-control activable inputEditable"
+                       disabled />
+            </div>
+
+        </div>
+
+    </div>
+</div>
+<div class="row mt-1 w-100 mx-0" id="divEmisionCheques">
+
+    @Html.HiddenFor(x => x.ctaf_id)
+    @Html.HiddenFor(x => x.ctaf_denominacion)
+    @Html.HiddenFor(x => x.ban_razon_social)
+
+    <!-- PRIMERA FILA: Nro. Cheque / Automático / Fecha -->
+    <!-- Nro. Cheque -->
+    <div class="col-md-5">
+
+        <div class="input-group input-group-sm">
+            <span class="input-group-text fixed-lbl-for-abm-100">
+                Nro. Cheque:
+            </span>
+
+            <input type="text"
+                   id="txtNroCheque"
+                   asp-for="NroCheque"
+                   class="form-control activable inputEditable"
+                   disabled />
+        </div>
+
+    </div>
+
+    <!-- Automático -->
+    <div class="col-md-2 contenedor-automatico">
+
+        <div class="form-check form-switch">
+            <input class="form-check-input activable"
+                   type="checkbox"
+                   asp-for="Automatico"
+                   value=""
+                   id="chkAutomatico"
+                   disabled />
+
+            <label class="form-check-label" for="chkAutomatico">
+                Automático.
+            </label>
+        </div>
+
+    </div>
+
+    <!-- Fecha -->
+    <div class="col-md-5">
+
+        <div class="input-group input-group-sm">
+            <span class="input-group-text fixed-lbl-for-abm-100">
+                Fecha:
+            </span>
+
+            @Html.TextBoxFor(
+            x => x.Fecha,
+                        "{0:yyyy-MM-dd}",
+                        new
+                        {
+                            type = "date",
+                            @class = "form-control activable inputEditable",
+                            @onchange = "onChangeFechaCompte(this);",
+                            disabled = "disabled"
+                        })
+        </div>
+
+    </div>
+
+    <!-- SEGUNDA FILA: A Nombre de / Importe -->
+    <!-- A Nombre de -->
+    <div class="col-md-6 mt-2">
+
+        <div class="input-group input-group-sm">
+            <span class="input-group-text fixed-lbl-for-abm-100">
+                A Nombre de:
+            </span>
+
+            <input type="text"
+                   asp-for="ANombreDe"
+                   class="form-control activable inputEditable"
+                   disabled />
+        </div>
+
+    </div>
+
+    <!-- Importe -->
+    <div class="col-md-6 mt-2">
+
+        <div class="input-group input-group-sm">
+            <span class="input-group-text fixed-lbl-for-abm-100">
+                Importe:
+            </span>
+
+            <input type="text"
+                   asp-for="ImporteS"
+                   class="form-control activable inputEditable"
+                   disabled />
+        </div>
+
+    </div>
+
 </div>
