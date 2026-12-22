@@ -359,16 +359,22 @@ namespace gc.sitio.Areas.Compras.Controllers
 		}
 
 		[HttpPost]
-		public IActionResult CargarGrillaTotales()
+		public IActionResult CargarGrillaTotales(string tco_id, string cm_compte, bool inicializa)
 		{
 			var model = new GridCoreSmart<OrdenDeCompraConceptoDto>();
 			try
 			{
 				var auth = EstaAutenticado;
 				if (!auth.Item1 || auth.Item2 < DateTime.Now)
-				{
 					return RedirectToAction("Login", "Token", new { area = "seguridad" });
+
+				if (inicializa)
+				{
+					InicializarGrillaTotales();
+					model = ObtenerGridCoreSmart<OrdenDeCompraConceptoDto>(ListaTotales ?? []);
+					return PartialView("_tabCompte_Totales", model);
 				}
+
 				if (ListaTotales != null && ListaTotales.Count > 0)
 					model = ObtenerGridCoreSmart<OrdenDeCompraConceptoDto>(ListaTotales);
 				else
@@ -772,7 +778,7 @@ namespace gc.sitio.Areas.Compras.Controllers
 				if (cta_directa == null)
 					return Tuple.Create(false, $"No se ha encontrado la Cuentas Directa especificada {request.ctag_desc} ({request.ctag_id}).");
 
-				if (cta_directa.ccb_id==null || string.IsNullOrEmpty(cta_directa.ccb_id))
+				if (cta_directa.ccb_id == null || string.IsNullOrEmpty(cta_directa.ccb_id))
 					return Tuple.Create(false, $"La Cuentas Directa especificada {request.ctag_desc} no posee cuenta contable asociada.");
 
 				return Tuple.Create(true, string.Empty);
@@ -829,19 +835,27 @@ namespace gc.sitio.Areas.Compras.Controllers
 					orden = orden
 				};
 				ListaConceptoFacturado.ForEach(x => { x.afip_id = request.afip_id; x.cm_cuit = request.cm_cuit; x.tco_id = request.tco_id; x.cm_compte = request.cm_compte; });
+				
 				//************
 				//Si existen item con 0 en monto, los quitos (ya que han sido precargados cuando se seleccionó el tipo de comprobante)
 				var listaAuxOtrosTrib = ListaOtrosTributos.Where(x => x.importe != 0).ToList();
 				ListaOtrosTributos = listaAuxOtrosTrib;
+				
 				//************
 				ListaOtrosTributos.ForEach(x => { x.afip_id = request.afip_id; x.cm_cuit = request.cm_cuit; x.tco_id = request.tco_id; x.cm_compte = request.cm_compte; });
+				
+				//Persisto en sesión la lista de totales, ya que se utiliza en el paso 2 para mostrar los totales de la OPD, y para la edicion de un item en el paso 1
+				var listaTempTotales = ListaTotales;
+				listaTempTotales.ForEach(x => { x.tco_id = request.tco_id; x.cm_compte = request.cm_compte; });
+				ListaTotales = listaTempTotales;
+
 				var nuevaOPD = new OrdenDePagoDirectaDto
 				{
 					opd = nuevoComprobante,
 					listaConceptoFacturado = ListaConceptoFacturado ?? [],
 					listaOtrosTributos = ListaOtrosTributos ?? [],
+					listaTotales = ListaTotales ?? []
 				};
-
 				var listaTemp = ListaOrdenDePagoDirecta;
 				listaTemp.Add(nuevaOPD);
 				ListaOrdenDePagoDirecta = listaTemp;
@@ -1078,6 +1092,9 @@ namespace gc.sitio.Areas.Compras.Controllers
 						cm_domicilio = string.Empty,
 					},
 				};
+				ListaConceptoFacturado = [];
+				ListaOtrosTributos = [];
+				ListaTotales = [];
 				return PartialView("_datosComprobante", model);
 			}
 			catch (Exception ex)
@@ -1520,7 +1537,7 @@ namespace gc.sitio.Areas.Compras.Controllers
 				{
 					var opd = new OPDirectaObligacionesDto
 					{
-						concepto = $"{item.tco_desc} ({item.tco_id}) {item.cm_compte}",
+						concepto = $"{item.tco_desc} ({item.tco_id})",
 						fecha_vencimiento = item.cm_fecha,
 						gasto = item.ctag_desc,
 						motivo = item.ctag_motivo,
@@ -1824,6 +1841,18 @@ namespace gc.sitio.Areas.Compras.Controllers
 				new() { Concepto = "Total", id = "total", Orden = 999, Importe = 0 }
 			};
 			ListaTotales = [.. listaTemp.OrderBy(x => x.Orden)];
+		}
+
+		private List<OrdenDeCompraConceptoDto> ObtenerGrillaTotalesDesdeCero()
+		{
+			return new List<OrdenDeCompraConceptoDto>
+			{
+				new() { Concepto = "Neto No Gravado", id = "NetoNoGravado", Orden = 0, Importe = 0 },
+				new() { Concepto = "Neto Exento", id = "NetoExento", Orden = 1, Importe = 0 },
+				new() { Concepto = "Neto Gravado", id = "NetoGravado", Orden = 2, Importe = 0 },
+				new() { Concepto = "Otros Tributos", id = "OtrosTributos", Orden = 998, Importe = 0 },
+				new() { Concepto = "Total", id = "total", Orden = 999, Importe = 0 }
+			};
 		}
 		#endregion
 	}

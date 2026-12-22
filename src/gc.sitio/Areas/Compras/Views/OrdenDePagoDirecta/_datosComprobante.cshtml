@@ -25,7 +25,7 @@
 	<div class="input-group input-group-sm">
 		<span class="input-group-text fixed-lbl-for-abm-100">Tipo Compte.: </span>
 		<div id="divTipoCompte">
-			@Html.DropDownListFor(m => m.itemOPD.tco_id, listaTipoCompte, "Seleccionar...", new { @id = "listaTCompte", @class = "form-control activable", style = "font-size: 11px;max-width: 115px;" })
+			@Html.DropDownListFor(m => m.itemOPD.tco_id, listaTipoCompte, "Seleccionar...", new { @id = "listaTCompte", @class = "form-control activable", style = "font-size: 11px;max-width: 170px;width: 170px;" })
 		</div>
 		<span class="input-group-text fixed-lbl-for-abm-100">N° Compte:</span>
 		<input type="text" asp-for="itemOPD.cm_compte_pto_vta" style="max-width:50px;border-color: rgb(70,196,104);text-align: left;font-weight: 700;" class="form-control activable" />

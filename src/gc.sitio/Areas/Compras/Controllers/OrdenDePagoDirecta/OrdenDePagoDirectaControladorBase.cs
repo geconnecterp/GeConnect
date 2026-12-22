@@ -94,6 +94,25 @@ namespace gc.sitio.Areas.Compras.Controllers
 
 		}
 
+		public List<OrdenDeCompraConceptoDto> ListaTotalesGeneral
+		{
+			get
+			{
+				var txt = _context.HttpContext?.Session.GetString("ListaTotalesGeneral");
+				if (string.IsNullOrEmpty(txt) || string.IsNullOrWhiteSpace(txt))
+				{
+					return new List<OrdenDeCompraConceptoDto>();
+				}
+				return JsonConvert.DeserializeObject<List<OrdenDeCompraConceptoDto>>(txt) ?? [];
+			}
+			set
+			{
+				var valor = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("ListaTotalesGeneral", valor);
+			}
+
+		}
+
 		public List<ValoresDesdeOrdenDePagoDirecta> ListaValores
 		{
 			get

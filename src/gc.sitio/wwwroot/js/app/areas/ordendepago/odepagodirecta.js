@@ -570,7 +570,11 @@ function AbmCancelarItem() {
 	$(".activable").prop("disabled", true);
 	activarGrillaObligaciones();
 	EstadoBotonesABM(AbmAction.CANCEL, false);
-	$("#btnSiguiente1").prop("disabled", false);
+	setTimeout(() => {
+		$("#btnAgregarConceptoFacturado").prop("disabled", true);
+		$("#btnAgregarOtroTributo").prop("disabled", true);
+		$("#btnSiguiente1").prop("disabled", false);
+	}, 300);
 }
 
 function EstadoBotonesABM(Abm, esSeleccionDeObligacion) {
@@ -880,7 +884,7 @@ function AceptarDesdeSeleccionarTipoDeOP() {
 			setTimeout(() => {
 				$("#btnAgregarConceptoFacturado").prop("disabled", true);
 				$("#btnAgregarOtroTributo").prop("disabled", true);
-			}, 500);
+			}, 300);
 			$("#Paso").val("Paso1");
 			actualizarBotonera(1);
 			return true;
@@ -1042,7 +1046,7 @@ function CargarGrillaTotalesDesdeSeleccion(afip_id, cm_cuit, tco_id, cm_compte) 
 	var data = { afip_id, cm_cuit, tco_id, cm_compte };
 	PostGenHtml(data, cargarGrillaTotalesDesdeSeleccionUrl, function (obj) {
 		$("#divTotales").html(obj);
-		FormatearValores(tbGridTotales, [1]);
+		//FormatearValores(tbGridTotales, [1]);
 		CerrarWaiting();
 		return true
 	});

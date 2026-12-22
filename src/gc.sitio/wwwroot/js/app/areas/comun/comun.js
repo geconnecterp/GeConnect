@@ -279,12 +279,14 @@ function AbrirModalAgregarOtroTributo() {
 				alias: 'numeric',
 				groupSeparator: '.',
 				radixPoint: ',',
-				digits: 2,
+				digits: 1,
 				digitsOptional: false,
 				allowMinus: false,
 				prefix: '',
 				suffix: '',
 				rightAlign: true,
+				min: 0,
+				max: 50,
 				unmaskAsNumber: true // Devuelve un número al obtener el valor
 			});
 			$("#OtroTributo_alicuota").on('focusout', function (e) {
@@ -390,7 +392,7 @@ function CargarGrillasAdicionales(reinicia = false) {
 	//Grilla de Otros Tributos
 	CargarGrillaOtrosTributos();
 	//Grilla Totales
-	CargarGrillaTotales();
+	CargarGrillaTotales(reinicia);
 }
 
 function CargarGrillaConceptosFacturados(reinicia = false) {
@@ -432,11 +434,11 @@ function CargarGrillaConceptosFacturadosDesdeSeleccion(afip_id, cm_cuit, tco_id,
 	});
 }
 
-function CargarGrillaTotales() {
-	var data = {};
+function CargarGrillaTotales(inicializa) {
+	var data = { inicializa };
 	PostGenHtml(data, cargarGrillaTotalesUrl, function (obj) {
 		$("#divTotales").html(obj);
-		FormatearValores(tbGridTotales, [1]);
+		//FormatearValores(tbGridTotales, [1]);
 		return true
 	});
 }
