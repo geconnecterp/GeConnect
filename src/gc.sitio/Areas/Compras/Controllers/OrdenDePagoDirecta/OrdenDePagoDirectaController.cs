@@ -590,7 +590,7 @@ namespace gc.sitio.Areas.Compras.Controllers
 					return Json(new { error = true, warn = true, msg = $"El concepto es obligatorio." });
 				if (ListaOtrosTributos.Exists(x => x.ins_id.Equals(insId)))
 					return Json(new { error = true, warn = true, msg = $"El concepto '{insId}' ya se encuentra en la lista." });
-				var newItem = new OtroTributoEnOPDDto() { ins_id = insId, base_imp = baseImp, alicuota = alicuota, importe = importe, imp = TiposTributoLista.Where(x => x.ins_id.Equals(insId)).First().ins_desc };
+				var newItem = new OtroTributoEnOPDDto() { ins_id = insId, base_imp = baseImp, alicuota = alicuota, importe = importe, imp = TiposTributoLista.Where(x => x.ins_id.Equals(insId)).First().ins_id };
 				var listaTemp = new List<OtroTributoEnOPDDto>();
 				listaTemp = ListaOtrosTributos;
 				listaTemp.Add(newItem);
