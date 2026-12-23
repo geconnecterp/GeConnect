@@ -85,13 +85,13 @@
 	}
 </style>
 @Html.Hidden("Paso")
-<div class="row mt-2">
-	<div class="col-md-6">
+@*<div class="row mt-2">
+ 	<div class="col-md-6">
 		<div class="input-group input-group-sm mt-1" id="divProveedorSeleccionado">
 			<h5>OPD - Gastos Corrientes </h5>
 		</div>
 	</div>
-	<div class="col-md-6">
+ 	<div class="col-md-6">
 		<div class="input-group input-group-sm mt-1">
 			<span class="input-group-text fixed-lbl-for-abm-100" title="Obligaciones a Cancelar">Obl. a Cancelar: </span>
 			<input type="text" id="txtObligACancelar" class="form-control align-right" style="background-color: darkred; color: white;" value="0" disabled />
@@ -100,8 +100,8 @@
 			<span class="input-group-text fixed-lbl-for-abm-100">Diferencia: </span>
 			<input type="text" id="txtDiferencias" class="form-control align-right" style="background-color: forestgreen; color: white;" value="0" disabled />
 		</div>
-	</div>
-</div>
+	</div> 
+</div>*@
 <div class="row mt-2">
 	<div class="col-6" style="height: 500px;padding-right: 5px;">
 		<div class="grid-golden">
@@ -121,16 +121,16 @@
 						<table class="table table-bordered table-hover table-golden" id="tbListaObligaciones_Paso2">
 							<thead>
 								<tr>
-									<th style="width:25%;" class="col-header-small align-center tiny-row">Comprobante</th>
-									<th style="width:7%;" class="col-header-small align-center tiny-row" title="Vencimiento">Venc.</th>
-									<th style="width:38%;" class="col-header-small align-center tiny-row">Gasto</th>
-									<th style="width:20%;" class="col-header-small align-center tiny-row">Motivo</th>
-									<th style="width:10%;" class="col-header-small align-center tiny-row">Imputado</th>
-									<th style="width:0%;display:none;" class="col-header-small align-center tiny-row">afip_id</th>
-									<th style="width:0%;display:none;" class="col-header-small align-center tiny-row">cm_compte</th>
-									<th style="width:0%;display:none;" class="col-header-small align-center tiny-row">tco_id</th>
-									<th style="width:0%;display:none;" class="col-header-small align-center tiny-row">cm_cuit</th>
-									<th style="width:0%;display:none;" class="col-header-small align-center tiny-row">signo</th>
+									<th style="width:25%;" class="align-center tiny-row">Comprobante</th>
+									<th style="width:7%;" class="align-center tiny-row" title="Vencimiento">Venc.</th>
+									<th style="width:38%;" class="align-center tiny-row">Gasto</th>
+									<th style="width:20%;" class="align-center tiny-row">Motivo</th>
+									<th style="width:10%;" class="align-center tiny-row">Imputado</th>
+									<th style="width:0%;display:none;" class="align-center tiny-row">afip_id</th>
+									<th style="width:0%;display:none;" class="align-center tiny-row">cm_compte</th>
+									<th style="width:0%;display:none;" class="align-center tiny-row">tco_id</th>
+									<th style="width:0%;display:none;" class="align-center tiny-row">cm_cuit</th>
+									<th style="width:0%;display:none;" class="align-center tiny-row">signo</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -159,6 +159,16 @@
 				</div>
 			</div>
 		</div>
+		<div class="row">
+			<div class="input-group input-group-sm mt-1">
+				<span class="input-group-text fixed-lbl-for-abm-100" title="Obligaciones a Cancelar">Obl. a Cancelar: </span>
+				<input type="text" id="txtObligACancelar" class="form-control align-right" style="background-color: darkred; color: white;" value="0" disabled />
+				<span class="input-group-text fixed-lbl-for-abm-150" title="Créditos y Valores Imputados">Cred. y Val. Imputados: </span>
+				<input type="text" id="txtCredYValImputados" class="form-control align-right" style="background-color: dodgerblue; color: white;" value="0" disabled />
+				<span class="input-group-text fixed-lbl-for-abm-100">Diferencia: </span>
+				<input type="text" id="txtDiferencias" class="form-control align-right" style="background-color: forestgreen; color: white;" value="0" disabled />
+			</div>
+		</div>
 	</div>
 	<div class="col-6" style="height: 500px;padding-left: 5px;">
 		<div class="grid-golden">
@@ -184,9 +194,9 @@
 							<table class="table table-bordered table-hover table-golden" id="tbListaValores_Paso2">
 								<thead>
 									<tr>
-										<th style="width:35%;" class="col-header-small align-center tiny-row">Cuenta Financiera</th>
-										<th style="width:50%;" class="col-header-small align-center tiny-row">Valor</th>
-										<th style="width:15%;" class="col-header-small align-center tiny-row">Importe</th>
+										<th style="width:35%;" class="align-center tiny-row">Cuenta Financiera</th>
+										<th style="width:50%;" class="align-center tiny-row">Valor</th>
+										<th style="width:15%;" class="align-center tiny-row">Importe</th>
 										<th style="width:0%; display:none;">orden</th>
 										<th style="width:0%; display:none;">dia_movi</th>
 										<th style="width:0%; display:none;">fc_compte</th>
