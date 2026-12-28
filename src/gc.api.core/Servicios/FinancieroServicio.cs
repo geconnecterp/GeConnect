@@ -108,13 +108,14 @@ namespace gc.api.core.Servicios
 		/// <param name="tcf_id">Tipo de cuenta financiera.</param>
 		/// <param name="adm_id">Identificador de administración.</param>
 		/// <returns>Lista de cuentas financieras para selección.</returns>
-		public List<FinancieroDesdeSeleccionDeTipoDto> GetFinancieroDesdeTipoParaSeleccionDeValores(string tcf_id, string adm_id)
+		public List<FinancieroDesdeSeleccionDeTipoDto> GetFinancieroDesdeTipoParaSeleccionDeValores(string tcf_id, string adm_id, string ctaf_estado)
 		{
 			var sp = Constantes.ConstantesGC.StoredProcedures.SP_OP_SV_CTAF;
 			var ps = new List<SqlParameter>()
 			{
 				new("@tcf_id",tcf_id),
-				new("@adm_id",adm_id)
+				new("@adm_id",adm_id),
+				new("@ctaf_estado", ctaf_estado),
 			};
 			var listaTemp = _repository.EjecutarLstSpExt<FinancieroDesdeSeleccionDeTipoDto>(sp, ps, true);
 			return listaTemp;

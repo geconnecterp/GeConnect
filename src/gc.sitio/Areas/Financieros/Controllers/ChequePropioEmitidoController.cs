@@ -271,7 +271,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 		{
 			model.Date1 = DateTime.Today.AddMonths(-1);
 			model.Date2 = DateTime.Today;
-			var ctfLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores("BA", AdministracionId, TokenCookie);
+			var ctfLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores("BA", AdministracionId, "%", TokenCookie);
 			model.ListaCuentaBanco = ComboCTF(ctfLista);
 			var usuLista = _userServicio.ObtenerUsuarioParaLista(new BuscarUsuarioRequest()
 			{

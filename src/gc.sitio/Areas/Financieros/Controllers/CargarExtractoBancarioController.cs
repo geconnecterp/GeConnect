@@ -985,7 +985,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 
 		private void CargarDatosIniciales(FiltroExtractoModel model)
 		{
-			var ctfLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores("BA", AdministracionId, TokenCookie);
+			var ctfLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores("BA", AdministracionId, "%", TokenCookie);
 			ListaCuentaBancos = ctfLista;
 			model.CuentaBanco = HelperMvc<ComboGenDto>.ListaGenerica(ctfLista.Select(x => new ComboGenDto { Id = x.ctaf_id, Descripcion = $"{x.ctaf_denominacion} ({x.ctaf_id})" }));
 			var cuentaBancoList = new List<ComboGenDto>();

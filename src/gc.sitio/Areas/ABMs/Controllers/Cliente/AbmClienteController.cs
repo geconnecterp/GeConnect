@@ -1272,7 +1272,7 @@ namespace gc.sitio.Areas.ABMs.Controllers
 		{
 			if (tcf_id != "")
 			{
-				var ctfLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores("BA", "0000", TokenCookie);
+				var ctfLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores("BA", "0000", "%", TokenCookie);
 				return HelperMvc<ComboGenDto>.ListaGenerica(ctfLista.Select(x => new ComboGenDto { Id = x.ctaf_id, Descripcion = $"{x.ctaf_denominacion} ({x.ctaf_id})" }));
 			}
 			else

@@ -16,7 +16,7 @@ namespace gc.sitio.core.Servicios.Contratos
 		List<FinancieroDto> GetFinancierosRelaPorTipoCfLista(string tcf_id, string token);
 		List<FinancieroEstadoDto> GetFinancierosEstados(string token);
 		List<PlanContableDto> GetPlanContableCuentaLista(string token);
-		List<FinancieroDesdeSeleccionDeTipoDto> GetFinancieroDesdeTipoParaSeleccionDeValores(string tcf_id, string adm_id, string token);
+		List<FinancieroDesdeSeleccionDeTipoDto> GetFinancieroDesdeTipoParaSeleccionDeValores(string tcf_id, string adm_id, string ctaf_estado, string token);
 		List<FinancieroCarteraDto> GetFinancieroCarteraParaSeleccionDeValores(string ctaf_id, string token, string cta_id = "%");
 		RespuestaGenerica<RespuestaDto> FinancieroConfirmarTransferencia(ConfirmarTransferenciaRequest request, string token);
 		List<FinancieroCuentaAlCobroRelaDto> GetCuentaAlCobroRela(string ctaf_id, string token);

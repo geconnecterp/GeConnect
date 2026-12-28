@@ -1712,7 +1712,7 @@ namespace gc.infraestructura.Helpers
 				.Sum(y => y.Op_importe);
 
 			PdfPCell celdaTotal = new PdfPCell(
-				new Phrase($"Total Conceptos Cancelados: {totalConceptosCancelados}", HelperPdf.FontNormalPredeterminado(true)))
+				new Phrase($"Total Conceptos Cancelados: {totalConceptosCancelados.ToString("N2")}", HelperPdf.FontNormalPredeterminado(true)))
 			{
 				Border = Rectangle.NO_BORDER,
 				HorizontalAlignment = Element.ALIGN_RIGHT,
@@ -1723,57 +1723,6 @@ namespace gc.infraestructura.Helpers
 			tablaTotal.AddCell(celdaTotal);
 			pdf.Add(tablaTotal);
 		}
-
-		//public static void CargarTablaConceptosCancelados(Document pdf, List<ConsOrdPagoDetExtendDto> regs, Font fuenteEtiqueta, Font fuenteValor)
-		//{
-		//	List<string> _campos = ["Descripcion", "Importe",];
-		//	List<string> _titulosTabla = ["Concepto", "Comprobante", "CuentaGastoRelacionada", "Fecha", "Importe",];
-		//	float[] _anchosTitulosTabla = [30f, 15f, 15, 20, 20f];
-		//	PdfPTable tablaTitulo = GeneraTabla(1, [100f], 100, 10, 0);
-
-		//	// FILA 1
-		//	PdfPCell celdaTitulo = new PdfPCell(new Phrase("Conceptos Cancelados", HelperPdf.FontNormalPredeterminado(true)))
-		//	{
-		//		Border = Rectangle.NO_BORDER,
-		//		HorizontalAlignment = Element.ALIGN_LEFT,
-		//		VerticalAlignment = Element.ALIGN_MIDDLE,
-		//		PaddingTop = 0f,
-		//		PaddingBottom = -2f
-		//	};
-		//	tablaTitulo.AddCell(celdaTitulo);
-		//	pdf.Add(tablaTitulo);
-
-		//	Chunk linebreak = new Chunk(new LineSeparator(1f, 17f, BaseColor.Black, Element.ALIGN_LEFT, 3));
-		//	pdf.Add(linebreak);
-
-		//	// FILA 2
-		//	HelperPdf.GeneraCabeceraLista(pdf, _titulosTabla, _anchosTitulosTabla, HelperPdf.FontNormalPredeterminado(true));
-
-		//	// FILA 3
-		//	//hago el modelo de dato aca ya que necesito los datos de la cuenta
-		//	var regsAux = regs.Where(x => x.Grupo.Equals("1")).Select(x => new
-		//	{
-		//		x.Concepto,
-		//		Comprobante = x.Cm_compte,
-		//		CuentaGastoRelacionada = x.Ctag_motivo,
-		//		Fecha = x.Cc_fecha_carga.ToString("dd/MM/yyyy"),
-		//		Importe = x.Cc_importe
-		//	}).ToList();
-		//	HelperPdf.GenerarListadoDesdeLista(pdf, regsAux, _titulosTabla, _anchosTitulosTabla, fuenteEtiqueta);
-
-		//	// FILA 4
-		//	PdfPTable tablaTotal = GeneraTabla(1, [100f], 100, 0, 10);
-		//	PdfPCell celdaTotal = new PdfPCell(new Phrase($"Total Conceptos Cancelados: {regs.Where(x => x.Grupo.Equals("1")).Sum(y => y.Op_importe)}", HelperPdf.FontNormalPredeterminado(true)))
-		//	{
-		//		Border = Rectangle.NO_BORDER,
-		//		HorizontalAlignment = Element.ALIGN_RIGHT,
-		//		VerticalAlignment = Element.ALIGN_MIDDLE,
-		//		PaddingTop = 0f
-		//	};
-
-		//	tablaTotal.AddCell(celdaTotal);
-		//	pdf.Add(tablaTotal);
-		//}
 
 		public static void CargarTablaFormaDePago(Document pdf, List<ConsOrdPagoDetExtendDto> regs, Font fuenteEtiqueta, Font fuenteValor)
 		{
@@ -1807,7 +1756,7 @@ namespace gc.infraestructura.Helpers
 			var regsAux = regs.Where(x => x.Grupo.Equals("2") || x.Grupo.Equals("3")).Select(x => new
 			{
 				x.Concepto,
-				Importe = x.Cc_importe
+				Importe = x.Cc_importe.ToString("N2")
 			}).ToList();
 			HelperPdf.GenerarListadoDesdeLista(pdf, regsAux, _campos, _anchosTitulosTabla, fuenteEtiqueta);
 		}
@@ -1853,7 +1802,7 @@ namespace gc.infraestructura.Helpers
 		public static void CargarTablaTotalValoresCancelatorios(Document pdf, List<ConsOrdPagoDetExtendDto> regs, Font fuenteEtiqueta, Font fuenteValor)
 		{
 			PdfPTable tablaTotal = GeneraTabla(1, [100f], 100, 0, 10);
-			PdfPCell celdaTotal = new PdfPCell(new Phrase($"Total Valores Cancelatorios: {regs.Where(x => x.Grupo.Equals("2") || x.Grupo.Equals("3") || x.Grupo.Equals("4")).Sum(y => y.Cc_importe)}", HelperPdf.FontNormalPredeterminado(true)))
+			PdfPCell celdaTotal = new PdfPCell(new Phrase($"Total Valores Cancelatorios: {regs.Where(x => x.Grupo.Equals("2") || x.Grupo.Equals("3") || x.Grupo.Equals("4")).Sum(y => y.Cc_importe).ToString("N2")}", HelperPdf.FontNormalPredeterminado(true)))
 			{
 				Border = Rectangle.NO_BORDER,
 				HorizontalAlignment = Element.ALIGN_RIGHT,

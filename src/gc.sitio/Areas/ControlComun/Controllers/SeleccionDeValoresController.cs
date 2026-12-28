@@ -146,7 +146,7 @@ namespace gc.sitio.Areas.ControlComun.Controllers
 			RespuestaGenerica<EntidadBase> response = new();
 			try
 			{
-				var finLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tcf_id, AdministracionId, TokenCookie);
+				var finLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tcf_id, AdministracionId, "%", TokenCookie);
 				var model = ObtenerGridCoreSmart<FinancieroDesdeSeleccionDeTipoDto>(finLista);
 				return View("~/areas/ControlComun/views/SeleccionDeValores/_grillaFinancieros.cshtml", model);
 			}

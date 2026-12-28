@@ -233,7 +233,7 @@ namespace gc.sitio.core.Servicios.Implementacion
 			}
 		}
 
-		public List<FinancieroDesdeSeleccionDeTipoDto> GetFinancieroDesdeTipoParaSeleccionDeValores(string tcf_id, string adm_id, string token)
+		public List<FinancieroDesdeSeleccionDeTipoDto> GetFinancieroDesdeTipoParaSeleccionDeValores(string tcf_id, string adm_id, string ctaf_estado, string token)
 		{
 			try
 			{
@@ -242,7 +242,7 @@ namespace gc.sitio.core.Servicios.Implementacion
 				HttpClient client = helper.InicializaCliente(token);
 				HttpResponseMessage response;
 
-				var link = $"{_appSettings.RutaBase}{RutaTiposAPI}{ObtenerFinancieroDesdeTipoParaSeleccionDeValores}?tcf_id={tcf_id}&adm_id={adm_id}";
+				var link = $"{_appSettings.RutaBase}{RutaTiposAPI}{ObtenerFinancieroDesdeTipoParaSeleccionDeValores}?tcf_id={tcf_id}&adm_id={adm_id}&ctaf_estado={ctaf_estado}";
 				response = client.GetAsync(link).GetAwaiter().GetResult();
 
 				if (response.StatusCode == HttpStatusCode.OK)

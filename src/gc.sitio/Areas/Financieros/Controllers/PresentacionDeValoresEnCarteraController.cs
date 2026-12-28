@@ -102,7 +102,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 				if (!auth.Item1 || auth.Item2 < DateTime.Now)
 					return RedirectToAction("Login", "Token", new { area = "seguridad" });
 
-				var lista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tcf_id, AdministracionId, TokenCookie);
+				var lista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tcf_id, AdministracionId, param_tipo_medio_pago, TokenCookie);
 				ListaFinancieroDesdeSeleccionDeTipo = lista;
 				model.GrillaCtaFin = ObtenerGridCoreSmart<FinancieroDesdeSeleccionDeTipoDto>(lista);
 				return PartialView("_seleccionCtaFin", model);

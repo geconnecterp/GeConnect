@@ -73,7 +73,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 
 				CargarDatosIniciales(true);
 
-				var listaCuentaValores = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCF, AdministracionId, TokenCookie);
+				var listaCuentaValores = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCF, AdministracionId, "%", TokenCookie);
 				ListaFinancieroDesdeSeleccionDeTipo = listaCuentaValores;
 				model.ListaCuentaValoresEnCartera = ComboCuentaValoresEnCartera(listaCuentaValores);
 
@@ -144,7 +144,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 				if (!auth.Item1 || auth.Item2 < DateTime.Now)
 					return RedirectToAction("Login", "Token", new { area = "seguridad" });
 
-				var listaCuentaValores = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCF, AdministracionId, TokenCookie);
+				var listaCuentaValores = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCF, AdministracionId, "%", TokenCookie);
 				model.ListaCuentaValoresEnCartera = ComboCuentaValoresEnCartera(listaCuentaValores);
 
 				return PartialView("_paso1", model);

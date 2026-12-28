@@ -68,7 +68,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 
 				#endregion
 
-				var listaCuentasBancos = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCTAF, AdministracionId, TokenCookie);
+				var listaCuentasBancos = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCTAF, AdministracionId, "%", TokenCookie);
 				ListaCuentaBancos = listaCuentasBancos;
 				model.ListaCuentasBancarias = ComboCuentaBancos(ListaCuentaBancos);
 				model.FechaDesde = DateTime.Now.AddDays(-7);
@@ -126,7 +126,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 				if (!auth.Item1 || auth.Item2 < DateTime.Now)
 					return RedirectToAction("Login", "Token", new { area = "seguridad" });
 
-				var listaCuentasBancos = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCTAF, AdministracionId, TokenCookie);
+				var listaCuentasBancos = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCTAF, AdministracionId, "%", TokenCookie);
 				ListaCuentaBancos = listaCuentasBancos;
 				model.ListaCuentasBancarias = ComboCuentaBancos(ListaCuentaBancos);
 				model.FechaDesde = DateTime.Now.AddDays(-7);
@@ -246,7 +246,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 				if (!auth.Item1 || auth.Item2 < DateTime.Now)
 					return RedirectToAction("Login", "Token", new { area = "seguridad" });
 
-				var listaCuentasBancos = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCTAF, AdministracionId, TokenCookie);
+				var listaCuentasBancos = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tipoCTAF, AdministracionId, "%", TokenCookie);
 				ListaCuentaBancos = listaCuentasBancos;
 				model.ListaCuentasBancarias = ComboCuentaBancos(ListaCuentaBancos);
 

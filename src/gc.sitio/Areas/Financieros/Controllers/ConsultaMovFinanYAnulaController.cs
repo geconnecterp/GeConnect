@@ -317,7 +317,7 @@ namespace gc.sitio.Areas.Financieros.Controllers
 		{
 			model.Date1 = DateTime.Today.AddMonths(-1);
 			model.Date2 = DateTime.Today;
-			var ctfLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores("BA", AdministracionId, TokenCookie);
+			var ctfLista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores("BA", AdministracionId, "%", TokenCookie);
 			model.ListaCFO = ComboCTF(ctfLista);
 			model.ListaCFD = ComboCTF(ctfLista);
 			var tipoTransfeLista = _tipoTransferenciaServicio.GetTipoTransferenciaLista(TokenCookie);
