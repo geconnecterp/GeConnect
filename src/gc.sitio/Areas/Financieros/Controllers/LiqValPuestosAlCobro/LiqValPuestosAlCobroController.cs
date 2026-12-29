@@ -81,6 +81,8 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 				var lista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tcf_id, AdministracionId, param_tipo_medio_pago, TokenCookie);
 				ListaFinancieroDesdeSeleccionDeTipo = lista;
 				model.GrillaLiquidaciones = ObtenerGridCoreSmart<LiquidacionesDto>([]);
+				var origenes = _financieroServicio.ObtenerOrigenFileLiquidacion(TokenCookie);
+				model.ListaOrigenFileLiquidacion = ComboOrigenFileLiquidacion(origenes);
 				return PartialView("_cargar_liquidaciones", model);
 			}
 			catch (Exception ex)
@@ -126,6 +128,12 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 		protected SelectList ComboTipoMediosDePago(List<TipoCuentaFinDto> listaTemp)
 		{
 			var lista = listaTemp.Select(x => new ComboGenDto { Id = x.tcf_id, Descripcion = x.tcf_desc });
+			return HelperMvc<ComboGenDto>.ListaGenerica(lista);
+		}
+
+		protected SelectList ComboOrigenFileLiquidacion(List<OrigenFileLiquidacionDto> listaTemp)
+		{
+			var lista = listaTemp.Select(x => new ComboGenDto { Id = x.origen, Descripcion = x.origen_desc});
 			return HelperMvc<ComboGenDto>.ListaGenerica(lista);
 		}
 		#endregion

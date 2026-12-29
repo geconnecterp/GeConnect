@@ -442,6 +442,7 @@ namespace gc.api.core.Constantes
 			public const string SP_F_LE_LISTA = "SPGECO_F_LE_Lista";
 			public const string SP_F_LE_FILE_BCO = "SPGECO_F_LE_File_Bco";
 			public const string SP_F_CUENTAS_LISTA = "SPGECO_F_Cuentas_Lista";
+			public const string SP_F_VC_FILE_ORIGEN = "SPGECO_F_VC_File_Origen";
 			#endregion
 
 			#region SP Depositos

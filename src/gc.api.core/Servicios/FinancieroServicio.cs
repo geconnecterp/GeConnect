@@ -1066,5 +1066,13 @@ namespace gc.api.core.Servicios
 			var listaTemp = _repository.EjecutarLstSpExt<FinancieroCuentaListaDto>(sp, ps, true);
 			return listaTemp;
 		}
+
+		public List<OrigenFileLiquidacionDto> ObtenerOrigenFileLiquidacion()
+		{
+			var sp = Constantes.ConstantesGC.StoredProcedures.SP_F_VC_FILE_ORIGEN;
+			var ps = new List<SqlParameter>();
+			var listaTemp = _repository.EjecutarLstSpExt<OrigenFileLiquidacionDto>(sp, ps, true);
+			return listaTemp;
+		}
 	}
 }

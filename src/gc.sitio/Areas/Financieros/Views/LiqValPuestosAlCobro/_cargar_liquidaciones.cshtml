@@ -8,7 +8,7 @@
         <!-- GRUPO IZQUIERDO -->
         <div class="d-flex align-items-center gap-2">
 
-            <div class="form-check form-switch mb-0">
+            <div class="form-check form-switch mb-0" style="width: 330px;">
                 <input class="form-check-input"
                        type="checkbox"
                        name="EstadoActivo"
@@ -24,13 +24,16 @@
             <button id="btnCargarDesdeArchivo"
                     class="btn btn-primary btn-sm"
                     type="button"
-                    style="display:none;">
+                    style="display:none;width: 240px;">
                 <i class="bx bx-archive"></i>Cargar Archivo
             </button>
 
+            @Html.DropDownListFor(m => m.origen, Model.ListaOrigenFileLiquidacion, "Seleccionar...", new { @id = "listaOrigenFileLiquidacion", @class = "form-control activable" })
+
             <button id="btnCargarValoresAlCobro"
                     class="btn btn-primary btn-sm"
-                    type="button">
+                    type="button"
+                    style="width: 240px;">
                 <i class="bx bx-archive"></i>Cargar Valores al Cobro
             </button>
 
@@ -74,5 +77,5 @@
     </div>
 
 </div>
-<div class="row col-12 justify-content-sm-center mb-1">
+<div class="row col-12 justify-content-sm-center mb-1" id="divObligaciones">
 </div>

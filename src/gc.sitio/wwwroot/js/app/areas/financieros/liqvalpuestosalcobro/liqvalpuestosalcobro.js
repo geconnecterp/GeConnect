@@ -22,6 +22,7 @@ function btnSiguiente1Validar() {
 		PostGenHtml(data, cargarLiquidacionesUrl, function (obj) {
 			$("#divPrincipal").html(obj);
 			CargarEventosCargaDeLiquidaciones();
+			InicializarGrillaObligaciones();
 		});
 	}
 	else {
@@ -33,15 +34,29 @@ function btnSiguiente1Validar() {
 	}
 }
 
+function InicializarGrillaObligaciones() {
+
+}
+
 function CargarEventosCargaDeLiquidaciones() {
-	$(document).on("change", "#chkCargarDesdeArchivo", function () {
 
-		var cargarDesdeArchivo = $(this).is(":checked");
+	// Evento delegado para cambios del checkbox
+	$(document)
+		.off("change.cargaLiquidaciones", "#chkCargarDesdeArchivo")
+		.on("change.cargaLiquidaciones", "#chkCargarDesdeArchivo", function () {
 
-		$("#btnCargarDesdeArchivo").toggle(cargarDesdeArchivo);
-		$("#btnCargarValoresAlCobro").toggle(!cargarDesdeArchivo);
+			var cargarDesdeArchivo = $(this).is(":checked");
 
-	});
+			$("#btnCargarDesdeArchivo").toggle(cargarDesdeArchivo);
+			$("#listaOrigenFileLiquidacion").toggle(cargarDesdeArchivo);
+			$("#btnCargarValoresAlCobro").toggle(!cargarDesdeArchivo);
+
+		});
+
+	// Establecer el estado inicial y sincronizar los controles
+	$("#chkCargarDesdeArchivo")
+		.prop("checked", true)
+		.trigger("change");
 }
 
 function btnAnterior2Validar() {

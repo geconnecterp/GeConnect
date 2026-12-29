@@ -786,5 +786,20 @@ namespace gc.api.Controllers.Financieros
 
 			return Ok(response);
 		}
+
+		[HttpGet]
+		[ProducesResponseType((int)HttpStatusCode.OK, Type = typeof(ApiResponse<OrigenFileLiquidacionDto>))]
+		[ProducesResponseType((int)HttpStatusCode.BadRequest)]
+		[Route("[action]")]
+		public IActionResult ObtenerOrigenFileLiquidacion()
+		{
+			ApiResponse<List<OrigenFileLiquidacionDto>> response;
+			_logger.LogInformation($"{GetType().Name} - {MethodBase.GetCurrentMethod()?.Name}");
+			var res = _financieroServicio.ObtenerOrigenFileLiquidacion();
+
+			response = new ApiResponse<List<OrigenFileLiquidacionDto>>(res);
+
+			return Ok(response);
+		}
 	}
 }
