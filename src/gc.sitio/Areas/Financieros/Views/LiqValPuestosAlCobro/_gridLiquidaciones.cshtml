@@ -5,9 +5,20 @@
 	string clase = string.Empty;
 }
 <style>
-	.grilla-style {
-		padding-left: 0px;
-		padding-right: 0px;
+	/* Contenedor de la grilla de obligaciones */
+	#containerGrillaObligaciones {
+		height: 200px;
+		min-height: 200px;
+		max-height: 200px;
+		overflow-y: auto;
+		position: relative;
+	}
+
+	/* Mantener la cabecera fija */
+	#tbGrillaObligaciones thead th {
+		position: sticky;
+		top: 0;
+		z-index: 2;
 	}
 </style>
 <div class="grid-golden grilla-style">
@@ -22,7 +33,7 @@
 		</div>
 	</div>
 	<div class="grid-golden-body">
-		<div class="table-responsive table-wrapper-300-full-width" id="containerGrillaObligaciones">
+		<div class="table-responsive" id="containerGrillaObligaciones">
 			<table class="table table-bordered table-hover table-golden" id="tbGrillaObligaciones">
 				<thead>
 					<tr class="header">
@@ -62,14 +73,43 @@
 			</table>
 		</div>
 
-		<div class="row">
-			<div class="input-group input-group-sm">
-				<span class="input-group-text fixed-lbl-for-abm-100" title="Obligaciones a Cancelar">A Liquidar: </span>
-				<input type="text" id="txtALiquidar" class="form-control align-right" style="background-color: darkred; color: white;" value="0" disabled />
-				<span class="input-group-text fixed-lbl-for-abm-150" title="Créditos y Valores Imputados">Cred. y Val. Imputados: </span>
-				<input type="text" id="txtCredYValImputados" class="form-control align-right" style="background-color: dodgerblue; color: white;" value="0" disabled />
-				<span class="input-group-text fixed-lbl-for-abm-100">A Acreditar: </span>
-				<input type="text" id="txtAAcreditar" class="form-control align-right" style="background-color: forestgreen; color: white;" value="0" disabled />
+		<div class="row justify-content-center mt-2">
+			<div class="col-7">
+				<div class="input-group input-group-sm flex-nowrap">
+
+					<span class="input-group-text fixed-lbl-for-abm-100"
+						  title="Obligaciones a Cancelar">
+						A Liquidar:
+					</span>
+					<input type="text"
+						   id="txtALiquidar"
+						   class="form-control align-right"
+						   style="background-color: darkred; color: white; min-width: 0;"
+						   value="0"
+						   disabled />
+
+					<span class="input-group-text fixed-lbl-for-abm-150"
+						  title="Créditos y Valores Imputados">
+						Cred. y Val. Imputados:
+					</span>
+					<input type="text"
+						   id="txtCredYValImputados"
+						   class="form-control align-right"
+						   style="background-color: dodgerblue; color: white; min-width: 0;"
+						   value="0"
+						   disabled />
+
+					<span class="input-group-text fixed-lbl-for-abm-100">
+						A Acreditar:
+					</span>
+					<input type="text"
+						   id="txtAAcreditar"
+						   class="form-control align-right"
+						   style="background-color: forestgreen; color: white; min-width: 0;"
+						   value="0"
+						   disabled />
+
+				</div>
 			</div>
 		</div>
 	</div>

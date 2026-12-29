@@ -1,5 +1,7 @@
 ﻿using gc.infraestructura.Core.EntidadesComunes.Options;
 using gc.infraestructura.Dtos;
+using gc.infraestructura.Dtos.Almacen;
+using gc.infraestructura.Dtos.Almacen.ComprobanteDeCompra;
 using gc.infraestructura.Dtos.Financieros;
 using gc.sitio.Controllers;
 using Microsoft.AspNetCore.Mvc;
@@ -16,11 +18,11 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 			_setting = options.Value;
 		}
 
-		public string CtafIdSelected
+		public string TcfIdSelected
 		{
 			get
 			{
-				var txt = _context.HttpContext?.Session.GetString("CtafIdSelected");
+				var txt = _context.HttpContext?.Session.GetString("TcfIdSelected");
 				if (string.IsNullOrEmpty(txt) || string.IsNullOrWhiteSpace(txt))
 				{
 					return string.Empty;
@@ -30,7 +32,7 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 			set
 			{
 				var txt = JsonConvert.SerializeObject(value);
-				_context.HttpContext?.Session.SetString("CtafIdSelected", txt);
+				_context.HttpContext?.Session.SetString("TcfIdSelected", txt);
 			}
 		}
 
@@ -68,6 +70,63 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 				var json = JsonConvert.SerializeObject(value);
 				_context.HttpContext?.Session.SetString("ListaLiquidaciones", json);
 			}
+		}
+
+		public List<ConceptoFacturadoEnOPDDto> ListaConceptoFacturado
+		{
+			get
+			{
+				var txt = _context.HttpContext?.Session.GetString("ListaConceptoFacturado");
+				if (string.IsNullOrEmpty(txt) || string.IsNullOrWhiteSpace(txt))
+				{
+					return [];
+				}
+				return JsonConvert.DeserializeObject<List<ConceptoFacturadoEnOPDDto>>(txt) ?? [];
+			}
+			set
+			{
+				var valor = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("ListaConceptoFacturado", valor);
+			}
+
+		}
+
+		public List<OtroTributoEnOPDDto> ListaOtrosTributos
+		{
+			get
+			{
+				var txt = _context.HttpContext?.Session.GetString("ListaOtrosTributos");
+				if (string.IsNullOrEmpty(txt) || string.IsNullOrWhiteSpace(txt))
+				{
+					return [];
+				}
+				return JsonConvert.DeserializeObject<List<OtroTributoEnOPDDto>>(txt) ?? [];
+			}
+			set
+			{
+				var valor = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("ListaOtrosTributos", valor);
+			}
+
+		}
+
+		public List<OrdenDeCompraConceptoDto> ListaTotales
+		{
+			get
+			{
+				var txt = _context.HttpContext?.Session.GetString("ListaTotales");
+				if (string.IsNullOrEmpty(txt) || string.IsNullOrWhiteSpace(txt))
+				{
+					return new List<OrdenDeCompraConceptoDto>();
+				}
+				return JsonConvert.DeserializeObject<List<OrdenDeCompraConceptoDto>>(txt) ?? [];
+			}
+			set
+			{
+				var valor = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("ListaTotales", valor);
+			}
+
 		}
 	}
 }

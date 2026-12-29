@@ -14,6 +14,11 @@
 		top: 0px;
 	}
 
+	.grilla-style {
+		padding-left: 0px;
+		padding-right: 0px;
+	}
+
 	.container-style {
 		padding-left: 0px;
 		padding-right: 0px;
@@ -63,13 +68,16 @@
 		var ctafDescSelected = "";
 		var total_seleccionado_en_cartera = 0;
 		var saldo_de_ctaf = 0;
-
+		var aNombreDe = "";
 		var paso1Url = "@Url.Action("Paso1", "liqvalpuestosalcobro", new { area = "Financieros" })";
 		var cargarLiquidacionesUrl = "@Url.Action("CargarLiquidaciones", "liqvalpuestosalcobro", new { area = "Financieros" })";
 		var cargarListaDeLiquidacionesUrl = "@Url.Action("CargarListaDeLiquidaciones", "liqvalpuestosalcobro", new { area = "Financieros" })";
-		var detalleDePresentacionUrl = "@Url.Action("DetalleDePresentacion", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var inicializarSeccionDatosDeObligacionUrl = "@Url.Action("InicializarSeccionDatosDeObligacion", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var buscarCuentaPorCuitUrl = "@Url.Action("BuscarCuentaPorCuit", "ordendepagodirecta", new { area = "Compras" })";
+		var buscarTiposComptesUrl = "@Url.Action("BuscarTiposComptes", "liqvalpuestosalcobro", new { area = "Financieros" })";
 		var confirmarPresentacionDeValoresUrl = "@Url.Action("ConfirmarPresentacionDeValores", "liqvalpuestosalcobro", new { area = "Financieros" })";
 		var inicializarDatosEnSesionUrl = "@Url.Action("InicializarDatosEnSesion", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		
 
 		// Gestor de impresión
 		var repoApiUrl = '@Url.Action("ObtenerPdfDesdeAPI", "GestorImpresion", new { area = "ControlComun" })';

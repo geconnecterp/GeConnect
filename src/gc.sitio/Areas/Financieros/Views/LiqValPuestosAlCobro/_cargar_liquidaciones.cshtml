@@ -3,80 +3,104 @@
 }
 <div class="row align-items-center mb-1 mt-1">
 
-    <div class="col-12 d-flex justify-content-between align-items-center">
+	<div class="col-12 d-flex justify-content-between align-items-center">
 
-        <!-- GRUPO IZQUIERDO -->
-        <div class="d-flex align-items-center gap-2">
+		<!-- GRUPO IZQUIERDO -->
+		<div class="d-flex align-items-center gap-2">
 
-            <div class="form-check form-switch mb-0" style="width: 330px;">
-                <input class="form-check-input"
-                       type="checkbox"
-                       name="EstadoActivo"
-                       id="chkCargarDesdeArchivo" />
+			<div class="form-check form-switch mb-0" style="width: 330px;">
+				<input class="form-check-input"
+					   type="checkbox"
+					   name="EstadoActivo"
+					   id="chkCargarDesdeArchivo" />
 
-                <label class="form-check-label"
-                       for="chkCargarDesdeArchivo"
-                       id="lbCargarDesdeArchivo">
-                    Cargar desde Archivo
-                </label>
-            </div>
+				<label class="form-check-label"
+					   for="chkCargarDesdeArchivo"
+					   id="lbCargarDesdeArchivo">
+					Cargar desde Archivo
+				</label>
+			</div>
 
-            <button id="btnCargarDesdeArchivo"
-                    class="btn btn-primary btn-sm"
-                    type="button"
-                    style="display:none;width: 240px;">
-                <i class="bx bx-archive"></i>Cargar Archivo
-            </button>
+			<button id="btnCargarDesdeArchivo"
+					class="btn btn-primary btn-sm"
+					type="button"
+					style="display:none;width: 240px;">
+				<i class="bx bx-archive"></i>Cargar Archivo
+			</button>
 
-            @Html.DropDownListFor(m => m.origen, Model.ListaOrigenFileLiquidacion, "Seleccionar...", new { @id = "listaOrigenFileLiquidacion", @class = "form-control activable" })
+			@Html.DropDownListFor(m => m.origen, Model.ListaOrigenFileLiquidacion, "Seleccionar...", new { @id = "listaOrigenFileLiquidacion", @class = "form-control activable" })
 
-            <button id="btnCargarValoresAlCobro"
-                    class="btn btn-primary btn-sm"
-                    type="button"
-                    style="width: 240px;">
-                <i class="bx bx-archive"></i>Cargar Valores al Cobro
-            </button>
+			<button id="btnCargarValoresAlCobro"
+					class="btn btn-primary btn-sm"
+					type="button"
+					style="width: 240px;">
+				<i class="bx bx-archive"></i>Cargar Valores al Cobro
+			</button>
 
-        </div>
+		</div>
 
-        <!-- GRUPO DERECHO -->
-        <div class="d-flex align-items-center gap-1" style="margin-right: 15px;">
+		<!-- GRUPO DERECHO -->
+		<div class="d-flex align-items-center gap-1" style="margin-right: 15px;">
 
-            <button id="btnAnterior2"
-                    class="btn btn-primary btn-sm"
-                    type="button"
-                    title="Anterior">
-                <i class="bx bx-chevron-left"></i>Anterior
-            </button>
+			<button id="btnAnterior2"
+					class="btn btn-primary btn-sm"
+					type="button"
+					title="Anterior">
+				<i class="bx bx-chevron-left"></i>Anterior
+			</button>
 
-            <button id="btnSiguiente2"
-                    class="btn btn-primary btn-sm"
-                    type="button"
-                    title="Siguiente"
-                    disabled>
-                <i class="bx bx-chevron-right"></i>Siguiente
-            </button>
+			<button id="btnSiguiente2"
+					class="btn btn-primary btn-sm"
+					type="button"
+					title="Siguiente"
+					disabled>
+				<i class="bx bx-chevron-right"></i>Siguiente
+			</button>
 
-            <button id="btnConfirmar2"
-                    class="btn btn-success btn-sm"
-                    type="button"
-                    title="Confirmar"
-                    disabled>
-                <i class="bx bx-badge-check"></i>Confirmar
-            </button>
+			<button id="btnConfirmar2"
+					class="btn btn-success btn-sm"
+					type="button"
+					title="Confirmar"
+					disabled>
+				<i class="bx bx-badge-check"></i>Confirmar
+			</button>
 
-            <button id="btnAbmCancelar2"
-                    class="btn btn-danger btn-sm"
-                    type="button"
-                    title="Cancelar">
-                <i class="bx bx-x-circle"></i>Cancelar
-            </button>
+			<button id="btnAbmCancelar2"
+					class="btn btn-danger btn-sm"
+					type="button"
+					title="Cancelar">
+				<i class="bx bx-x-circle"></i>Cancelar
+			</button>
 
-        </div>
+		</div>
 
-    </div>
+	</div>
 
 </div>
 <div class="row col-12 justify-content-sm-center mb-1" id="divObligaciones">
-    @Html.Partial("_gridLiquidaciones", Model.GrillaLiquidaciones)
+	@Html.Partial("_gridLiquidaciones", Model.GrillaLiquidaciones)
+</div>
+<div class="row col-12 justify-content-sm-center mb-1" id="divDetalle">
+	<div class="grid-golden grilla-style">
+		<div class="grid-golden-header">
+			<div class="row align-items-md-center">
+				<div class="col-md-10 col-sm-6 d-flex align-items-center">
+					<h5 class="mb-0 flex-grow-1">
+						<i class="bx bx-package me-2"></i>
+						<strong class="titulo-extracto">Detalle</strong>
+					</h5>
+				</div>
+			</div>
+		</div>
+		<div class="grid-golden-body">
+			<div class="row">
+				<div class="col-8" id="divDatosDeObligacion"></div>
+				<div class="col-4" id="divTotales"></div>
+			</div>
+			<div class="row">
+				<div class="col-8" id="divConceptos"></div>
+				<div class="col-4" id="divOtrosTributos"></div>
+			</div>
+		</div>
+	</div>
 </div>

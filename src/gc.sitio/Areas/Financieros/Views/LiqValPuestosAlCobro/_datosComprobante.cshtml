@@ -1,0 +1,43 @@
+﻿@model ComprobanteLiqModel
+@{
+	var listaTipoCompte = Model.listaTiposComptes;
+	var listaCondAfip = Model.listaCondAfip;
+	var listaCuentafinOrigen = Model.listaCuentaFinOrigen;
+}
+@Html.Hidden("CtaId")
+<div class="row mt-1">
+	<div class="input-group input-group-sm">
+		<span class="input-group-text fixed-lbl-for-abm-100">Cuenta Fin.: </span>
+		@Html.DropDownListFor(m => m.itemLiq.ctaf_id, listaCuentafinOrigen, "Seleccionar...", new { @id = "listaCuentafinOrigen", @class = "form-control activable", @onchange = "onChangeCuentaFinOrigen(this);" })
+	</div>
+</div>
+<div class="row mt-1">
+	<div class="input-group input-group-sm">
+		<span class="input-group-text fixed-lbl-for-abm-100">Condición AFIP: </span>
+		@Html.DropDownListFor(m => m.itemLiq.afip_id, listaCondAfip, "Seleccionar...", new { @id = "listaCondAfip", @class = "form-control activable", @onchange = "onChangeCondAfip(this);" })
+		<span id="lblCuit" class="input-group-text fixed-lbl-for-abm-100">CUIT: </span>
+		<input type="text" asp-for="itemLiq.cm_cuit" class="form-control activable inputEditable" />
+	</div>
+</div>
+<div class="row mt-1">
+	<div class="input-group input-group-sm">
+		<span class="input-group-text fixed-lbl-for-abm-100">Razón Social: </span>
+		<input type="text" asp-for="itemLiq.cm_nombre" class="form-control activable inputEditable" />
+		<span class="input-group-text fixed-lbl-for-abm-100">Domicilio: </span>
+		<input type="text" asp-for="itemLiq.cm_domicilio" class="form-control activable inputEditable" />
+	</div>
+</div>
+<div class="row mt-1">
+	<div class="input-group input-group-sm">
+		<span class="input-group-text fixed-lbl-for-abm-100">Tipo Compte.: </span>
+		<div id="divTipoCompte">
+			@Html.DropDownListFor(m => m.itemLiq.tco_id, listaTipoCompte, "Seleccionar...", new { @id = "listaTCompte", @class = "form-control activable", style = "font-size: 11px;max-width: 170px;width: 170px;" })
+		</div>
+		<span class="input-group-text fixed-lbl-for-abm-100">N° Compte:</span>
+		<input type="text" asp-for="itemLiq.cm_compte_pto_vta" style="max-width:50px;border-color: rgb(70,196,104);text-align: left;font-weight: 700;" class="form-control activable" />
+		<span class="input-group-text" style="display: block;float: right;text-align: right;padding-left: 2px;padding-right: 2px;">-</span>
+		<input type="text" asp-for="itemLiq.cm_compte_pto_nro" style="max-width:78px;border-color: rgb(70,196,104);text-align: left;font-weight: 700;" class="form-control activable" />
+		<span class="input-group-text fixed-lbl-for-abm-50">Fecha: </span>
+		@Html.TextBoxFor(m => m.itemLiq.cm_fecha, "{0:yyyy-MM-dd}", new { type = "date", @class = "form-control activable inputEditable inputFechaCompacta", @onchange = "onChangeFechaCompte(this);" })
+	</div>
+</div>
