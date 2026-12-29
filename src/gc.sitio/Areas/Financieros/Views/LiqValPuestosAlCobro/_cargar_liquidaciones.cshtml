@@ -1,30 +1,78 @@
 ﻿@model CargarLiquidacionesModel
 @{
 }
-<div class="row justify-content-sm-center mb-1 mt-1">
-	<div class="col-md-2">
-		<div class="d-flex justify-content-sm-center">
-			<div class="form-check form-check-inline form-switch mb-2">
-				<input class="form-check-input" type="checkbox" name="EstadoActivo" id="chkCargarDesdeArchivo" />
-				<label class="form-check-label" for="chkCargarDesdeArchivo" id="lbCargarDesdeArchivo">Cargar desde Archivo</label>
-			</div>
-			<button id="btnCargarValoresAlCobro" class="btn btn-primary btn-sm mt-1 me-1" type="button">
-				<i class="bx bx-archive"></i>Cargar Valores al Cobro
-			</button>
-			<button id="btnAnterior1" class="btn btn-primary btn-sm mt-1 me-1" type="button" title="Anterior" disabled>
-				<i class="bx bx-chevron-left"></i>Anterior
-			</button>
-			<button id="btnSiguiente1" class="btn btn-primary btn-sm mt-1 me-1" type="button" title="Siguiente">
-				<i class="bx bx-chevron-right"></i>Siguiente
-			</button>
-			<button id="btnConfirmar1" class="btn btn-success btn-sm mt-1 me-1" type="button" title="Confirmar" disabled>
-				<i class="bx bx-badge-check"></i>Confirmar
-			</button>
-			<button id="btnAbmCancelar1" class="btn btn-danger btn-sm mt-1 me-1" type="button" title="Cancelar" >
-				<i class="bx bx-x-circle"></i>Cancelar
-			</button>
-		</div>
-	</div>
+<div class="row align-items-center mb-1 mt-1">
+
+    <div class="col-12 d-flex justify-content-between align-items-center">
+
+        <!-- GRUPO IZQUIERDO -->
+        <div class="d-flex align-items-center gap-2">
+
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="EstadoActivo"
+                       id="chkCargarDesdeArchivo" />
+
+                <label class="form-check-label"
+                       for="chkCargarDesdeArchivo"
+                       id="lbCargarDesdeArchivo">
+                    Cargar desde Archivo
+                </label>
+            </div>
+
+            <button id="btnCargarDesdeArchivo"
+                    class="btn btn-primary btn-sm"
+                    type="button"
+                    style="display:none;">
+                <i class="bx bx-archive"></i>Cargar Archivo
+            </button>
+
+            <button id="btnCargarValoresAlCobro"
+                    class="btn btn-primary btn-sm"
+                    type="button">
+                <i class="bx bx-archive"></i>Cargar Valores al Cobro
+            </button>
+
+        </div>
+
+        <!-- GRUPO DERECHO -->
+        <div class="d-flex align-items-center gap-1">
+
+            <button id="btnAnterior2"
+                    class="btn btn-primary btn-sm"
+                    type="button"
+                    title="Anterior">
+                <i class="bx bx-chevron-left"></i>Anterior
+            </button>
+
+            <button id="btnSiguiente2"
+                    class="btn btn-primary btn-sm"
+                    type="button"
+                    title="Siguiente"
+                    disabled>
+                <i class="bx bx-chevron-right"></i>Siguiente
+            </button>
+
+            <button id="btnConfirmar2"
+                    class="btn btn-success btn-sm"
+                    type="button"
+                    title="Confirmar"
+                    disabled>
+                <i class="bx bx-badge-check"></i>Confirmar
+            </button>
+
+            <button id="btnAbmCancelar2"
+                    class="btn btn-danger btn-sm"
+                    type="button"
+                    title="Cancelar">
+                <i class="bx bx-x-circle"></i>Cancelar
+            </button>
+
+        </div>
+
+    </div>
+
 </div>
 <div class="row col-12 justify-content-sm-center mb-1">
 </div>

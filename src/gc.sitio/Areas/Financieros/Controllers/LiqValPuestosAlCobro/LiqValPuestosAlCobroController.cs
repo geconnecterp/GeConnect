@@ -96,6 +96,32 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 			}
 		}
 
+		public IActionResult Paso1()
+		{
+			var model = new PresDeLiqValAlCobroModel();
+			try
+			{
+				var auth = EstaAutenticado;
+				if (!auth.Item1 || auth.Item2 < DateTime.Now)
+					return RedirectToAction("Login", "Token", new { area = "seguridad" });
+
+				var lista = _tipoCuentaFinServicio.GetTipoCuentaFinParaSeleccionDeValores(param_tipo_medio_pago, TokenCookie);
+				model.ListaTipoMedioDePago = ComboTipoMediosDePago(lista);
+				return PartialView("_paso1", model);
+			}	
+			catch (Exception ex)
+			{
+				RespuestaGenerica<EntidadBase> response = new()
+				{
+					Ok = false,
+					EsError = true,
+					EsWarn = false,
+					Mensaje = ex.Message
+				};
+				return PartialView("_gridMensaje", response);
+			}
+		}
+
 		#region Métodos privados
 		protected SelectList ComboTipoMediosDePago(List<TipoCuentaFinDto> listaTemp)
 		{

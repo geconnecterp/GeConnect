@@ -11,7 +11,6 @@
 	$(document).on('change', 'tbValores input[type="checkbox"]', function () {
 		ActualizarTotalSeleccionado();
 	});
-
 });
 
 function btnSiguiente1Validar() {
@@ -22,6 +21,7 @@ function btnSiguiente1Validar() {
 		var data = { tcf_id };
 		PostGenHtml(data, cargarLiquidacionesUrl, function (obj) {
 			$("#divPrincipal").html(obj);
+			CargarEventosCargaDeLiquidaciones();
 		});
 	}
 	else {
@@ -32,3 +32,28 @@ function btnSiguiente1Validar() {
 		}, false, ["Aceptar"], "error!", null);
 	}
 }
+
+function CargarEventosCargaDeLiquidaciones() {
+	$(document).on("change", "#chkCargarDesdeArchivo", function () {
+
+		var cargarDesdeArchivo = $(this).is(":checked");
+
+		$("#btnCargarDesdeArchivo").toggle(cargarDesdeArchivo);
+		$("#btnCargarValoresAlCobro").toggle(!cargarDesdeArchivo);
+
+	});
+}
+
+function btnAnterior2Validar() {
+	var data = {};
+	PostGenHtml(data, paso1Url, function (obj) {
+		$("#divPrincipal").html(obj);
+	});
+}
+
+function btnSiguiente2Validar() { }
+function btnSiguiente3Validar() { }
+function btnAbmCancelar1Validar() { }
+function btnAnterior3Validar() { }
+function btnAnterior4Validar() { }
+function btnConfirmar1Validar() { }
