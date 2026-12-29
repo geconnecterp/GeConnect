@@ -718,7 +718,7 @@ function ObtenerDatosDeProveedorParaJson(destinoDeOperacion, tipoDeOperacion) {
 	var tdoc_desc = $("#listaTipoDoc option:selected").text();
 	var cta_documento = $("#Proveedor_Cta_Documento").val();
 	var cta_domicilio = $("#Proveedor_Cta_Domicilio").val();
-	var cta_localidad = $("#Proveedor_Cta_Localidad").text();
+	var cta_localidad = $("#Proveedor_Cta_Localidad").val();
 	var cta_cpostal = $("#Proveedor_Cta_Cpostal").val();
 	var prov_id = $("#listaProvi").val();
 	var prov_nombre = $("#listaProvi option:selected").text();

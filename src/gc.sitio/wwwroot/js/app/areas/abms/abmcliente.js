@@ -678,7 +678,7 @@ function ObtenerDatosDeClienteParaJson(destinoDeOperacion, tipoDeOperacion) {
 	var tdoc_desc = $("#listaTipoDoc option:selected").text();
 	var cta_documento = $("#Cliente_Cta_Documento").val();
 	var cta_domicilio = $("#Cliente_Cta_Domicilio").val();
-	var cta_localidad = $("#Cliente_Cta_Localidad").text();
+	var cta_localidad = $("#Cliente_Cta_Localidad").val();
 	var cta_cpostal = $("#Cliente_Cta_Cpostal").val();
 	var prov_id = $("#listaProvi").val();
 	var prov_nombre = $("#listaProvi option:selected").text();
