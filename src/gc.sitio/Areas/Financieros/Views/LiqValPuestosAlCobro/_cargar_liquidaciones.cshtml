@@ -40,7 +40,7 @@
         </div>
 
         <!-- GRUPO DERECHO -->
-        <div class="d-flex align-items-center gap-1">
+        <div class="d-flex align-items-center gap-1" style="margin-right: 15px;">
 
             <button id="btnAnterior2"
                     class="btn btn-primary btn-sm"
@@ -78,4 +78,5 @@
 
 </div>
 <div class="row col-12 justify-content-sm-center mb-1" id="divObligaciones">
+    @Html.Partial("_gridLiquidaciones", Model.GrillaLiquidaciones)
 </div>

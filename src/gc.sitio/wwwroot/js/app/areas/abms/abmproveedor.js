@@ -775,15 +775,10 @@ function ObtenerDatosDeProveedorParaJson(destinoDeOperacion, tipoDeOperacion) {
 	var ctap_pago_susp = 'N';
 	if ($("#chkCtapPagoSuspBool")[0].checked)
 		ctap_pago_susp = "S";
-	var ctap_devolucion = 'N';
-	if ($("#chkCtapDevolucionBool")[0].checked)
-		ctap_devolucion = "S";
-	var ctap_devolucion_flete = 'N';
-	if ($("#chkCtapDevolucionFleteBool")[0].checked)
-		ctap_devolucion_flete = "S";
-	var ctap_acuenta_dev = 'N';
-	if ($("#chkCtapACuentaDevBool")[0].checked)
-		ctap_acuenta_dev = "S";
+	var ctap_devolucion = $("#chkCtapDevolucionBool").is(":checked") ? "S" : "N";
+	var ctap_devolucion_flete = $("#chkCtapDevolucionFleteBool").is(":checked") ? "S" : "N";
+	var ctap_acuenta_dev = $("#chkCtapACuentaDevBool").is(":checked") ? "S" : "N";
+
 	var ctap_d1 = $("#Proveedor_Ctap_D1").val();
 	var ctap_d2 = $("#Proveedor_Ctap_D2").val();
 	var ctap_d3 = $("#Proveedor_Ctap_D3").val();

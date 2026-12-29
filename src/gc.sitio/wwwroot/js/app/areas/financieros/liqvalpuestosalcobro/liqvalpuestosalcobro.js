@@ -22,7 +22,6 @@ function btnSiguiente1Validar() {
 		PostGenHtml(data, cargarLiquidacionesUrl, function (obj) {
 			$("#divPrincipal").html(obj);
 			CargarEventosCargaDeLiquidaciones();
-			InicializarGrillaObligaciones();
 		});
 	}
 	else {
@@ -35,7 +34,10 @@ function btnSiguiente1Validar() {
 }
 
 function InicializarGrillaObligaciones() {
-
+	var data = {};
+	PostGenHtml(data, cargarLiquidacionesUrl, function (obj) {
+		$("#divObligaciones").html(obj);
+	});
 }
 
 function CargarEventosCargaDeLiquidaciones() {

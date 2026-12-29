@@ -80,6 +80,7 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 
 				var lista = _financieroServicio.GetFinancieroDesdeTipoParaSeleccionDeValores(tcf_id, AdministracionId, param_tipo_medio_pago, TokenCookie);
 				ListaFinancieroDesdeSeleccionDeTipo = lista;
+				ListaLiquidaciones = new List<LiquidacionesDto>();
 				model.GrillaLiquidaciones = ObtenerGridCoreSmart<LiquidacionesDto>([]);
 				var origenes = _financieroServicio.ObtenerOrigenFileLiquidacion(TokenCookie);
 				model.ListaOrigenFileLiquidacion = ComboOrigenFileLiquidacion(origenes);
@@ -111,6 +112,31 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 				model.ListaTipoMedioDePago = ComboTipoMediosDePago(lista);
 				return PartialView("_paso1", model);
 			}	
+			catch (Exception ex)
+			{
+				RespuestaGenerica<EntidadBase> response = new()
+				{
+					Ok = false,
+					EsError = true,
+					EsWarn = false,
+					Mensaje = ex.Message
+				};
+				return PartialView("_gridMensaje", response);
+			}
+		}
+
+		public IActionResult CargarListaDeLiquidaciones()
+		{
+			var model = new GridCoreSmart<LiquidacionesDto>();
+			try
+			{
+				var auth = EstaAutenticado;
+				if (!auth.Item1 || auth.Item2 < DateTime.Now)
+					return RedirectToAction("Login", "Token", new { area = "seguridad" });
+
+				model = ObtenerGridCoreSmart<LiquidacionesDto>(ListaLiquidaciones);
+				return PartialView("_gridLiquidaciones", model);
+			}
 			catch (Exception ex)
 			{
 				RespuestaGenerica<EntidadBase> response = new()

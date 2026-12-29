@@ -1,5 +1,6 @@
 ﻿using gc.infraestructura.Core.EntidadesComunes.Options;
 using gc.infraestructura.Dtos;
+using gc.infraestructura.Dtos.Financieros;
 using gc.sitio.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -48,6 +49,24 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 			{
 				var json = JsonConvert.SerializeObject(value);
 				_context.HttpContext?.Session.SetString("ListaFinancieroDesdeSeleccionDeTipo", json);
+			}
+		}
+
+		public List<LiquidacionesDto> ListaLiquidaciones
+		{
+			get
+			{
+				var json = _context.HttpContext?.Session.GetString("ListaLiquidaciones");
+				if (string.IsNullOrEmpty(json) || string.IsNullOrWhiteSpace(json))
+				{
+					return [];
+				}
+				return JsonConvert.DeserializeObject<List<LiquidacionesDto>>(json) ?? [];
+			}
+			set
+			{
+				var json = JsonConvert.SerializeObject(value);
+				_context.HttpContext?.Session.SetString("ListaLiquidaciones", json);
 			}
 		}
 	}

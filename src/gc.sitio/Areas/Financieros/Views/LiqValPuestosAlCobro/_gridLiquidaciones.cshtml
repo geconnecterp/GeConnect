@@ -1,5 +1,76 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@using static gc.infraestructura.Helpers.GridHelper
+@model GridCoreSmart<LiquidacionesDto>
 @{
+	var alt = true;
+	string clase = string.Empty;
 }
+<style>
+	.grilla-style {
+		padding-left: 0px;
+		padding-right: 0px;
+	}
+</style>
+<div class="grid-golden grilla-style">
+	<div class="grid-golden-header">
+		<div class="row align-items-md-center">
+			<div class="col-md-10 col-sm-6 d-flex align-items-center">
+				<h5 class="mb-0 flex-grow-1">
+					<i class="bx bx-package me-2"></i>
+					<strong class="titulo-extracto">Obligaciones</strong>
+				</h5>
+			</div>
+		</div>
+	</div>
+	<div class="grid-golden-body">
+		<div class="table-responsive table-wrapper-300-full-width" id="containerGrillaObligaciones">
+			<table class="table table-bordered table-hover table-golden" id="tbGrillaObligaciones">
+				<thead>
+					<tr class="header">
+						<th class="text-center" scope="col" style="width:10%">ID</th>
+						<th class="text-center" scope="col" style="width:10%">Cuenta</th>
+						<th class="text-center" scope="col" style="width:10%">Comprobante</th>
+						<th class="text-center" scope="col" style="width:10%">Vencimiento</th>
+						<th class="text-center" scope="col" style="width:10%">Imp. Compl.</th>
+						<th class="text-center" scope="col" style="width:10%">Cupón Liq.</th>
+						<th class="text-center" scope="col" style="width:10%">Cupón en GECO</th>
+						<th class="text-center" scope="col" style="width:10%">Al Cobro Liq.</th>
+						<th class="text-center" scope="col" style="width:10%">Al Cobro Acr.</th>
+						<th class="text-center" scope="col" style="width:10%">Procesar</th>
+					</tr>
+				</thead>
+				<tbody>
+					@if (Model != null && Model.ListaDatos != null && Model.ListaDatos.Count > 0)
+					{
+						@foreach (var item in Model.ListaDatos)
+						{
+							if (alt) { clase = "alt"; alt = false; } else { clase = string.Empty; alt = true; }
+							<tr class="@clase" onclick="selectItemGrillaObligaciones(this);">
+								<td class="@Model.ObtenerClase(item.id)">@Model.FormatearDato(item.id, FormatDato.Ninguno)</td>
+								<td class="@Model.ObtenerClase(item.cuenta)">@Model.FormatearDato(item.cuenta, FormatDato.Ninguno)</td>
+								<td class="@Model.ObtenerClase(item.comprobante)">@Model.FormatearDato(item.comprobante, FormatDato.Ninguno)</td>
+								<td class="@Model.ObtenerClase(item.vencimiento)">@Model.FormatearDato(item.vencimiento, FormatDato.Fecha)</td>
+								<td class="@Model.ObtenerClase(item.importe_comprobante)">@Model.FormatearDato(item.importe_comprobante, FormatDato.Monto)</td>
+								<td class="@Model.ObtenerClase(item.cupon_liq)">@Model.FormatearDato(item.cupon_liq, FormatDato.Monto)</td>
+								<td class="@Model.ObtenerClase(item.cupon_en_geco)">@Model.FormatearDato(item.cupon_en_geco, FormatDato.Monto)</td>
+								<td class="@Model.ObtenerClase(item.al_cobro_liq)">@Model.FormatearDato(item.al_cobro_liq, FormatDato.Monto)</td>
+								<td class="@Model.ObtenerClase(item.al_cobro_acred)">@Model.FormatearDato(item.al_cobro_acred, FormatDato.Monto)</td>
+								
+							</tr>
+						}
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<div class="row">
+			<div class="input-group input-group-sm">
+				<span class="input-group-text fixed-lbl-for-abm-100" title="Obligaciones a Cancelar">A Liquidar: </span>
+				<input type="text" id="txtALiquidar" class="form-control align-right" style="background-color: darkred; color: white;" value="0" disabled />
+				<span class="input-group-text fixed-lbl-for-abm-150" title="Créditos y Valores Imputados">Cred. y Val. Imputados: </span>
+				<input type="text" id="txtCredYValImputados" class="form-control align-right" style="background-color: dodgerblue; color: white;" value="0" disabled />
+				<span class="input-group-text fixed-lbl-for-abm-100">A Acreditar: </span>
+				<input type="text" id="txtAAcreditar" class="form-control align-right" style="background-color: forestgreen; color: white;" value="0" disabled />
+			</div>
+		</div>
+	</div>
+</div>
