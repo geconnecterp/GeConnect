@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class FinancieroBcoExtractoDto : Dto
+	public class FinancieroBcoExtractoDto : Dtos.Dto
 	{
 		public string ctaf_id { get; set; } = string.Empty;
 		public string ctaf_denominacion { get; set; } = string.Empty;

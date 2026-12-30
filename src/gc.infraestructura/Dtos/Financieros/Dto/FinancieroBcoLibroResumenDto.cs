@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class FinancieroBcoLibroResumenDto : Dto
+	public class FinancieroBcoLibroResumenDto : Dtos.Dto
 	{
 		public decimal saldo_sis { get; set; } = 0.00M;
 		public decimal cheques_sis { get; set; } = 0.00M;

@@ -23,6 +23,9 @@ function btnSiguiente1Validar() {
 			$("#divPrincipal").html(obj);
 			CargarEventosCargaDeLiquidaciones();
 			CargarSeccionDatosDeObligacion();
+			InicializarTablaTotales();
+			CargarGrillaOtrosTributos();
+			CargarGrillaConceptosFacturados(true);
 		});
 	}
 	else {
@@ -32,6 +35,13 @@ function btnSiguiente1Validar() {
 			return true;
 		}, false, ["Aceptar"], "error!", null);
 	}
+}
+
+function InicializarTablaTotales() {
+	var data = { tco_id: "", cm_compte: "", inicializa: true };
+	PostGenHtml(data, inicializarTablaTotalesUrl, function (obj) {
+		$("#divTotales").html(obj);
+	});
 }
 
 function CargarSeccionDatosDeObligacion() {
@@ -66,7 +76,7 @@ function CuitCompleto() {
 }
 
 function CargarMascaras() {
-	//$("#itemOPD_cm_cuit").inputmask("99-99999999-9");
+	//$("#itemLiq_cm_cuit").inputmask("99-99999999-9");
 	var tipo = $("#listaCondAfip").val();
 	if (tipo != "") {
 		AplicarMascaraCuit(tipo);
@@ -131,10 +141,14 @@ function CargarEventosDeSeccionDatosDeObligacion() {
 	$(document).on("keyup", "#itemLiq_cm_compte_pto_nro", ControlaKeyUpCompteNro);
 	$(document).off("focusout", "#itemLiq_cm_compte_pto_nro");
 	$(document).on("focusout", "#itemLiq_cm_compte_pto_nro", ControlaFocusOutCompteNro);
-	$(document).off("keyup", "#itemOPD_cm_fecha");
-	$(document).on("keyup", "#itemOPD_cm_fecha", ControlaKeyUpCmFecha);
-	$(document).off("blur", "#itemOPD_cm_fecha");
-	$(document).on("blur", "#itemOPD_cm_fecha", ValidarCMFecha);
+	$(document).off("keyup", "#itemLiq_cm_fecha");
+	$(document).on("keyup", "#itemLiq_cm_fecha", ControlaKeyUpCmFecha);
+	$(document).off("blur", "#itemLiq_cm_fecha");
+	$(document).on("blur", "#itemLiq_cm_fecha", ValidarCMFecha);
+	$(document).off("click", "#btnAgregarConceptoFacturado");
+	$(document).on("click", "#btnAgregarConceptoFacturado", AbrirModalConceptoFacturado); //Abrir modal
+	$(document).off("click", "#btnAgregarOtroTributo");
+	$(document).on("click", "#btnAgregarOtroTributo", AbrirModalAgregarOtroTributo); //Abrir modal
 }
 
 function ValidarCMFecha() {
@@ -152,7 +166,7 @@ function ValidarCMFecha() {
 }
 
 function ControlaKeyUpCmFecha(e) {
-	if ($("#itemOPD_cm_fecha").val() != "") {
+	if ($("#itemLiq_cm_fecha").val() != "") {
 	}
 }
 
@@ -229,7 +243,7 @@ function ControlalistaCuentaFinOrigenSelected() {
 
 function ControlalistaCondAfipSelected() {
 	if ($("#listaCondAfip").val() != "") {
-		$("#itemOPD_cm_cuit").trigger("focus");
+		$("#itemLiq_cm_cuit").trigger("focus");
 	}
 }
 
@@ -305,3 +319,157 @@ function btnAbmCancelar1Validar() { }
 function btnAnterior3Validar() { }
 function btnAnterior4Validar() { }
 function btnConfirmar1Validar() { }
+
+function tableUpDownArrow() {
+	var table = document.querySelector('#tbGridOtroTributo tbody');
+	if (table == undefined)
+		return;
+	if (table.rows[0] == undefined)
+		return;
+	const myTable = table
+		, nbRows = myTable.rows.length
+		, nbCells = myTable.rows[0].cells.length
+		, movKey = {
+			ArrowUp: p => { p.r = (--p.r + nbRows) % nbRows }
+			, ArrowLeft: p => { p.c = (--p.c + nbCells) % nbCells }
+			, ArrowDown: p => {
+				p.r = ++p.r % nbRows
+			}
+			, ArrowRight: p => { p.c = ++p.c % nbCells }
+			, Tab: p => {
+				p.r = ++p.r % nbRows
+			}
+		}
+
+	myTable
+		.querySelectorAll('input, [contenteditable=true]')
+		.forEach(elm => {
+			elm.onfocus = e => {
+				let sPos = myTable.querySelector('.selected-row')
+					, tdPos = elm.parentNode
+
+				if (sPos) sPos.classList.remove('selected-row')
+
+				tdPos.classList.add('selected-row')
+			}
+		})
+
+
+	document.onkeydown = e => {
+		let sPos = myTable.querySelector('.selected-row')
+			, evt = (e == null ? event : e)
+			, pos = {
+				r: sPos ? sPos.rowIndex : -1
+				, c: sPos ? (sPos.cellIndex ? sPos.cellIndex : cellIndexTemp) : -1
+			}
+
+		if (sPos &&
+			(evt.altKey && evt.shiftKey && movKey[evt.code])
+			||
+			(evt.ctrlKey && movKey[evt.code])
+			//||
+			//evt.code === 'Tab'
+		) {
+			let loop = true
+				, nxFocus = null
+				, cell = null
+
+			do {
+				if (evt.code === 'ArrowDown' && pos.r == nbRows)
+					pos.r = 0;
+				if (evt.code === 'Tab' && evt.shiftKey && pos.r == 0)
+					pos.r = nbRows - 1;
+				if (evt.code === 'Tab' && evt.shiftKey) {
+					movKey['ArrowUp'](pos)
+				}
+				else
+					movKey[evt.code](pos);
+
+				if (pos.r == nbRows)
+					cell = myTable.rows[pos.r - 1].cells[pos.c];
+				else
+					cell = myTable.rows[pos.r].cells[pos.c];
+				if (pos.r == 0)
+					pos.r = nbRows;
+				else if (pos.r == nbRows)
+					pos.r = nbRows;
+
+				nxFocus = myTable.rows[pos.r - 1].cells[pos.c]
+
+				if (nxFocus
+					&& cell.style.display !== 'none'
+					&& cell.parentNode.style.display !== 'none') {
+					nxFocus.focus();
+					nxFocus.closest('tr').classList.add('selected-row');
+					nxFocus.focus();
+					loop = false
+				}
+			}
+			while (loop)
+			if (evt.code === 'Tab') {
+				event.preventDefault();
+			}
+		}
+		else if (evt.code === 'Enter')
+			event.preventDefault();
+		else if (evt.code === 'NumpadEnter')
+			event.preventDefault();
+	}
+}
+
+function FormatearValores(grilla, idx) {
+	$(grilla).find('tr').each(function (i, el) {
+		var td = $(this).find('td');
+		if (td.length > 0) {
+			for (var i = 0; i < idx.length; i++) {
+				if (td[idx[i]].innerText !== undefined) {
+					td[idx[i]].innerText = formatter.format(td[idx[i]].innerText);
+				}
+			}
+		}
+	});
+}
+
+function CalcularIva(e) {
+	var sit_id = $("#listaIvaSit option:selected").val()
+	var ali_id = $("#listaIvaAli option:selected").val()
+	var subt = $("#ConceptoFacturado_subtotal").inputmask('unmaskedvalue');
+	var iva = $("#ConceptoFacturado_iva").inputmask('unmaskedvalue');
+
+	if (subt > 0 && sit_id == "G") {
+		if (ali_id != "") {
+			if (e.target.id != "ConceptoFacturado_iva") {
+				var calc = (subt * parseFloat(ali_id)) / 100;
+				$("#ConceptoFacturado_iva").val(calc.toFixed(2).replace(".", ","));
+				$("#ConceptoFacturado_total").val((subt + calc).toFixed(2));
+			}
+			else {
+				var calc = subt + iva;
+				$("#ConceptoFacturado_total").val((calc).toFixed(2));
+			}
+		}
+	}
+	else if (subt > 0 && sit_id != "G") {
+		if (e.target.id != "ConceptoFacturado_iva") {
+			$("#ConceptoFacturado_iva").val(0);
+			$("#ConceptoFacturado_total").val(subt);
+		}
+		else {
+			$("#ConceptoFacturado_total").val(subt);
+		}
+	}
+}
+
+const IvaSituacion = {
+	GRAVADO: 'G',
+	NO_GRAVADO: 'N',
+	EXENTO: 'E'
+}
+
+const formatter = new Intl.NumberFormat('de-DE', {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2
+});
+
+var keysAceptadas = [8, 37, 39, 46, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 110, 190];
+var accion = "";

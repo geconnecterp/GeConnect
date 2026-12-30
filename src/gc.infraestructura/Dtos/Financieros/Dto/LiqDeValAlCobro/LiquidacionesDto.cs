@@ -1,7 +1,7 @@
 ﻿
-namespace gc.infraestructura.Dtos.Financieros
+namespace gc.infraestructura.Dtos.Financieros.Dto.LiqDeValAlCobro
 {
-	public class LiquidacionesDto : Dto
+	public class LiquidacionesDto : Dtos.Dto
 	{
 		public string id { get; set; } = string.Empty;
 		public string cuenta { get; set; } = string.Empty;

@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class AnticipoFinanEmpListaDto : Dto
+	public class AnticipoFinanEmpListaDto : Dtos.Dto
 	{
 		public int total_registros { get; set; }
 		public int total_paginas { get; set; }

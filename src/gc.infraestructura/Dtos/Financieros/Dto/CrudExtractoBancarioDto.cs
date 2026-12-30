@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class CrudExtractoBancarioDto : Dto, ICloneable
+	public class CrudExtractoBancarioDto : Dtos.Dto, ICloneable
 	{
 		public int orden { get; set; }
 		public string ctaf_id { get; set; } = string.Empty;

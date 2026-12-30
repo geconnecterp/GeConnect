@@ -17,6 +17,7 @@
 	.grilla-style {
 		padding-left: 0px;
 		padding-right: 0px;
+		margin-bottom: 5px;
 	}
 
 	.container-style {
@@ -61,6 +62,25 @@
 <!-- para el modal del geston de impresion -->
 <div id="modalGestorDocumental"></div>
 
+@*Modal para cargar IVA discriminado o NO discriminado*@
+<div class="modal fade modal-golden in" id="modalCargaIVA" tabindex="-1" style="display: none;" aria-hidden="true" data-backdrop="static">
+	<div class="modal-dialog modal-xl" role="document">
+		<div class="modal-content">
+			<div id="divModalCargaIVA">
+			</div>
+		</div>
+	</div>
+</div>
+@*Modal para cargar OT (Otros Tributos)*@
+<div class="modal fade modal-golden in" id="modalCargaOT" tabindex="-1" style="display: none;" aria-hidden="true" data-backdrop="static">
+	<div class="modal-dialog modal-xl" role="document">
+		<div class="modal-content">
+			<div id="divModalCargaOT">
+			</div>
+		</div>
+	</div>
+</div>
+
 @section scripts {
 	<script type="text/javascript">
 		var tipoMedioPagoSelected = "";
@@ -75,7 +95,14 @@
 		var inicializarSeccionDatosDeObligacionUrl = "@Url.Action("InicializarSeccionDatosDeObligacion", "liqvalpuestosalcobro", new { area = "Financieros" })";
 		var buscarCuentaPorCuitUrl = "@Url.Action("BuscarCuentaPorCuit", "ordendepagodirecta", new { area = "Compras" })";
 		var buscarTiposComptesUrl = "@Url.Action("BuscarTiposComptes", "liqvalpuestosalcobro", new { area = "Financieros" })";
-		var confirmarPresentacionDeValoresUrl = "@Url.Action("ConfirmarPresentacionDeValores", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var inicializarTablaTotalesUrl = "@Url.Action("CargarGrillaTotales", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var cargarOtrosTributosUrl = "@Url.Action("CargarOtrosTributos", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var cargarConceptosFacturadosUrl = "@Url.Action("CargarConceptosFacturados", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var obtenerDatosModalConceptoFacturadoUrl = "@Url.Action("ObtenerDatosModalConceptoFacturado", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var agregarConceptoFacturadoUrl = "@Url.Action("AgregarConceptoFacturado", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var cargarGrillaTotalesUrl = "@Url.Action("CargarGrillaTotales", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var obtenerDatosModalOtrosTributosUrl = "@Url.Action("ObtenerDatosModalOtrosTributos", "liqvalpuestosalcobro", new { area = "Financieros" })";
+		var agregarOtroTributoUrl = "@Url.Action("AgregarOtroTributo", "liqvalpuestosalcobro", new { area = "Financieros" })";
 		var inicializarDatosEnSesionUrl = "@Url.Action("InicializarDatosEnSesion", "liqvalpuestosalcobro", new { area = "Financieros" })";
 		
 
@@ -89,6 +116,6 @@
 	</script>
 	<script src="~/lib/jstree/jstree.min.js"></script>
 	<script src="~/js/app/areas/docmngr/docmanager.js" asp-append-version="true"></script>
-
+	<script src="~/js/app/areas/comun/comun.js"></script>
 	<script src="~/js/app/areas/financieros/liqvalpuestosalcobro/liqvalpuestosalcobro.js"></script>
 }

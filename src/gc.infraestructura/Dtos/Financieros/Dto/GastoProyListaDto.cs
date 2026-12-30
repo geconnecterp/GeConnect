@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class GastoProyListaDto : Dto
+	public class GastoProyListaDto : Dtos.Dto
 	{
 		public int items { get; set; }
 		public DateTime fecha { get; set; }

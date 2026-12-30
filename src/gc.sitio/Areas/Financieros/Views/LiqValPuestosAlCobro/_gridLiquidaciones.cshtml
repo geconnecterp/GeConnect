@@ -37,16 +37,16 @@
 			<table class="table table-bordered table-hover table-golden" id="tbGrillaObligaciones">
 				<thead>
 					<tr class="header">
-						<th class="text-center" scope="col" style="width:10%">ID</th>
-						<th class="text-center" scope="col" style="width:10%">Cuenta</th>
-						<th class="text-center" scope="col" style="width:10%">Comprobante</th>
-						<th class="text-center" scope="col" style="width:10%">Vencimiento</th>
-						<th class="text-center" scope="col" style="width:10%">Imp. Compl.</th>
-						<th class="text-center" scope="col" style="width:10%">Cupón Liq.</th>
-						<th class="text-center" scope="col" style="width:10%">Cupón en GECO</th>
-						<th class="text-center" scope="col" style="width:10%">Al Cobro Liq.</th>
-						<th class="text-center" scope="col" style="width:10%">Al Cobro Acr.</th>
-						<th class="text-center" scope="col" style="width:10%">Procesar</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:7%">ID</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:16%">Cuenta</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:16%">Comprobante</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:7%">Vencimiento</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:10%">Imp. Compl.</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:10%">Cupón Liq.</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:10%">Cupón en GECO</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:10%">Al Cobro Liq.</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:10%">Al Cobro Acr.</th>
+						<th class="text-center col-header-small tiny-row" scope="col" style="width:4%">Procesar</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -65,7 +65,12 @@
 								<td class="@Model.ObtenerClase(item.cupon_en_geco)">@Model.FormatearDato(item.cupon_en_geco, FormatDato.Monto)</td>
 								<td class="@Model.ObtenerClase(item.al_cobro_liq)">@Model.FormatearDato(item.al_cobro_liq, FormatDato.Monto)</td>
 								<td class="@Model.ObtenerClase(item.al_cobro_acred)">@Model.FormatearDato(item.al_cobro_acred, FormatDato.Monto)</td>
-								
+								<td class="text-center align-middle">
+									<input type="checkbox"
+										   class="form-check-input"
+										   @(item.procesar ? "checked" : "")
+										   disabled />
+								</td>
 							</tr>
 						}
 					}

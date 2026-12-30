@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class FinancieroBcoVencChequeEmitidoListaDto : Dto
+	public class FinancieroBcoVencChequeEmitidoListaDto : Dtos.Dto
 	{
 		public string ctaf_id { get; set; } = string.Empty;
 		public string ctaf_denominacion { get; set; } = string.Empty;
@@ -29,7 +29,7 @@ namespace gc.infraestructura.Dtos.Financieros
 		public decimal diferido { get; set; }
 	}
 
-	public class FinancieroChequePropioEmitidoListaDto : Dto
+	public class FinancieroChequePropioEmitidoListaDto : Dtos.Dto
 	{
 		public string ctaf_id { get; set; } = string.Empty;
 		public string ctaf_denominacion { get; set; } = string.Empty;

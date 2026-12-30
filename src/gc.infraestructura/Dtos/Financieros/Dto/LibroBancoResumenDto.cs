@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class LibroBancoResumenDto : Dto
+	public class LibroBancoResumenDto : Dtos.Dto
 	{
 		public string descripcion { get; set; } = string.Empty;
 		public string saldo { get; set; } = string.Empty;

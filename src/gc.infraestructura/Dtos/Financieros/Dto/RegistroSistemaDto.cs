@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class RegistroSistemaDto : Dto
+	public class RegistroSistemaDto : Dtos.Dto
 	{
 		public int orden { get; set; }
 		public string ctaf_id { get; set; }

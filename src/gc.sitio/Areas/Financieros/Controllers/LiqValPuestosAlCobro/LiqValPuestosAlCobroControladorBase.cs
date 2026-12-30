@@ -3,6 +3,7 @@ using gc.infraestructura.Dtos;
 using gc.infraestructura.Dtos.Almacen;
 using gc.infraestructura.Dtos.Almacen.ComprobanteDeCompra;
 using gc.infraestructura.Dtos.Financieros;
+using gc.infraestructura.Dtos.Financieros.Dto.LiqDeValAlCobro;
 using gc.sitio.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -72,7 +73,7 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 			}
 		}
 
-		public List<ConceptoFacturadoEnOPDDto> ListaConceptoFacturado
+		public List<LiqItemConceptoFactDto> ListaConceptoFacturado
 		{
 			get
 			{
@@ -81,7 +82,7 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 				{
 					return [];
 				}
-				return JsonConvert.DeserializeObject<List<ConceptoFacturadoEnOPDDto>>(txt) ?? [];
+				return JsonConvert.DeserializeObject<List<LiqItemConceptoFactDto>>(txt) ?? [];
 			}
 			set
 			{
@@ -91,7 +92,7 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 
 		}
 
-		public List<OtroTributoEnOPDDto> ListaOtrosTributos
+		public List<LiqItemOtroTributoDto> ListaOtrosTributos
 		{
 			get
 			{
@@ -100,7 +101,7 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 				{
 					return [];
 				}
-				return JsonConvert.DeserializeObject<List<OtroTributoEnOPDDto>>(txt) ?? [];
+				return JsonConvert.DeserializeObject<List<LiqItemOtroTributoDto>>(txt) ?? [];
 			}
 			set
 			{
@@ -110,16 +111,16 @@ namespace gc.sitio.Areas.Financieros.Controllers.LiqValPuestosAlCobro
 
 		}
 
-		public List<OrdenDeCompraConceptoDto> ListaTotales
+		public List<LiqItemEnTotalesDto> ListaTotales
 		{
 			get
 			{
 				var txt = _context.HttpContext?.Session.GetString("ListaTotales");
 				if (string.IsNullOrEmpty(txt) || string.IsNullOrWhiteSpace(txt))
 				{
-					return new List<OrdenDeCompraConceptoDto>();
+					return new List<LiqItemEnTotalesDto>();
 				}
-				return JsonConvert.DeserializeObject<List<OrdenDeCompraConceptoDto>>(txt) ?? [];
+				return JsonConvert.DeserializeObject<List<LiqItemEnTotalesDto>>(txt) ?? [];
 			}
 			set
 			{

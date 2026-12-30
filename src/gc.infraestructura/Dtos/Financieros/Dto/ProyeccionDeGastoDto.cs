@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class ProyeccionDeGastoDto : Dto
+	public class ProyeccionDeGastoDto : Dtos.Dto
 	{
 		public int orden { get; set; }
 		public int items { get; set; }

@@ -28,7 +28,16 @@
 				<i class="bx bx-archive"></i>Cargar Archivo
 			</button>
 
-			@Html.DropDownListFor(m => m.origen, Model.ListaOrigenFileLiquidacion, "Seleccionar...", new { @id = "listaOrigenFileLiquidacion", @class = "form-control activable" })
+			@Html.DropDownListFor(
+				m => m.origen,
+				Model.ListaOrigenFileLiquidacion,
+				"Seleccionar...",
+				new {
+					@id = "listaOrigenFileLiquidacion",
+					@class = "form-select form-select-sm activable",
+					@style = "width: 200px;"
+				}
+			)
 
 			<button id="btnCargarValoresAlCobro"
 					class="btn btn-primary btn-sm"
@@ -93,13 +102,17 @@
 			</div>
 		</div>
 		<div class="grid-golden-body">
-			<div class="row">
-				<div class="col-8" id="divDatosDeObligacion"></div>
-				<div class="col-4" id="divTotales"></div>
+			<div class="row col-12">
+				<div class="col-2"></div>
+				<div class="col-5" id="divDatosDeObligacion" style="padding-right: 0px; padding-left: 0px;"></div>
+				<div class="col-3 mt-1 mb-1" id="divTotales"></div>
+				<div class="col-2"></div>
 			</div>
-			<div class="row">
-				<div class="col-8" id="divConceptos"></div>
+			<div class="row col-12">
+				<div class="col-2"></div>
+				<div class="col-4" id="divConceptosFacturados"></div>
 				<div class="col-4" id="divOtrosTributos"></div>
+				<div class="col-2"></div>
 			</div>
 		</div>
 	</div>

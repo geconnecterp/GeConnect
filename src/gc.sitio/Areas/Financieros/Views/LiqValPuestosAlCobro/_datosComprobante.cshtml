@@ -33,7 +33,7 @@
 		<div id="divTipoCompte">
 			@Html.DropDownListFor(m => m.itemLiq.tco_id, listaTipoCompte, "Seleccionar...", new { @id = "listaTCompte", @class = "form-control activable", style = "font-size: 11px;max-width: 170px;width: 170px;" })
 		</div>
-		<span class="input-group-text fixed-lbl-for-abm-100">N° Compte:</span>
+		<span class="input-group-text fixed-lbl-for-abm-100" style="width: 85px !important;">N° Compte:</span>
 		<input type="text" asp-for="itemLiq.cm_compte_pto_vta" style="max-width:50px;border-color: rgb(70,196,104);text-align: left;font-weight: 700;" class="form-control activable" />
 		<span class="input-group-text" style="display: block;float: right;text-align: right;padding-left: 2px;padding-right: 2px;">-</span>
 		<input type="text" asp-for="itemLiq.cm_compte_pto_nro" style="max-width:78px;border-color: rgb(70,196,104);text-align: left;font-weight: 700;" class="form-control activable" />

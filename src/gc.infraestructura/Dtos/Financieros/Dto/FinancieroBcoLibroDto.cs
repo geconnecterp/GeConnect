@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class FinancieroBcoLibroDto : Dto
+	public class FinancieroBcoLibroDto : Dtos.Dto
 	{
 		public char tipo { get; set; }
 		public string ct_tipo { get; set; } = string.Empty;

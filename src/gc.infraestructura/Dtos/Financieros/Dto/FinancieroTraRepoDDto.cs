@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class FinancieroTraRepoDDto : Dto
+	public class FinancieroTraRepoDDto : Dtos.Dto
 	{
 		public string tra_compte { get; set; } = string.Empty;
 		public string ttra_id { get; set; } = string.Empty;

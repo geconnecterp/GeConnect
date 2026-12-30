@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class LiqEmpleadoEncabezadoDto : Dto
+	public class LiqEmpleadoEncabezadoDto : Dtos.Dto
 	{
 		public string cta_id { get; set; } = string.Empty;
 		public string cta_denominacion { get; set; } = string.Empty;

@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class FinancieroBcoVencChequeEmitidoDto : Dto
+	public class FinancieroBcoVencChequeEmitidoDto : Dtos.Dto
 	{
 		public DateTime desde { get; set; }
 		public DateTime hasta { get; set; }

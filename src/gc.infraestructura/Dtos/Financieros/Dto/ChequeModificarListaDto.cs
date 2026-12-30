@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class ChequeModificarListaDto : Dto
+	public class ChequeModificarListaDto : Dtos.Dto
 	{
 
 	}

@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class AnticipoDetalleDto : Dto
+	public class AnticipoDetalleDto : Dtos.Dto
 	{
 		public string an_compte { get; set; } = string.Empty;
 		public string ant_id { get; set; } = string.Empty;
@@ -30,7 +30,7 @@ namespace gc.infraestructura.Dtos.Financieros
 		public string cv_concepto { get; set; } = string.Empty;
 	}
 
-	public class AnticipoDetallePorCuentaDto : Dto
+	public class AnticipoDetallePorCuentaDto : Dtos.Dto
 	{
 		public string an_compte { get; set; } = string.Empty;
 		public string ant_id { get; set; } = string.Empty;

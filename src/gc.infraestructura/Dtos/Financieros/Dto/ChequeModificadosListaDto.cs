@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class ChequeModificadosListaDto : Dto
+	public class ChequeModificadosListaDto : Dtos.Dto
 	{
 		public string ctaf_id { get; set; } = string.Empty;
 		public int che_emision { get; set; }

@@ -1,7 +1,7 @@
 ﻿
 namespace gc.infraestructura.Dtos.Financieros
 {
-	public class FinancieroBcoCtaCteDto : Dto
+	public class FinancieroBcoCtaCteDto : Dtos.Dto
 	{
 		public string dia_movi { get; set; } = string.Empty;
 		public DateTime cf_fecha { get; set; }

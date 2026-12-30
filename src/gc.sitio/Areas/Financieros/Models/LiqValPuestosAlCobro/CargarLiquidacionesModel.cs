@@ -1,4 +1,4 @@
-﻿using gc.infraestructura.Dtos.Financieros;
+﻿using gc.infraestructura.Dtos.Financieros.Dto.LiqDeValAlCobro;
 using gc.infraestructura.Dtos.Gen;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
