@@ -563,18 +563,34 @@ function AbmAceptarItem() {
 
 function AbmCancelarItem() {
 	// Salir del modo Alta/Modificación ANTES de recargar las grillas
-	accion = AbmAction.CANCEL;
+	if (accion == AbmAction.ALTA || accion == AbmAction.MODIFICACION) {
+		let msj = accion == AbmAction.ALTA ? "del Alta" : "de la Modificación";
+		AbrirMensaje("ATENCIÓN", `¿Confirma la cancelación ${msj} del Comprobante?`, function (e) {
+			$("#msjModal").modal("hide");
+			switch (e) {
+				case "SI":
+					accion = AbmAction.CANCEL;
 
-	LimpiarCamposDeEdicion();
-	CargarGrillasAdicionales(true);
-	$(".activable").prop("disabled", true);
-	activarGrillaObligaciones();
-	EstadoBotonesABM(AbmAction.CANCEL, false);
-	setTimeout(() => {
-		$("#btnAgregarConceptoFacturado").prop("disabled", true);
-		$("#btnAgregarOtroTributo").prop("disabled", true);
-		$("#btnSiguiente1").prop("disabled", false);
-	}, 300);
+					LimpiarCamposDeEdicion();
+					CargarGrillasAdicionales(true);
+					$(".activable").prop("disabled", true);
+					activarGrillaObligaciones();
+					EstadoBotonesABM(AbmAction.CANCEL, false);
+					setTimeout(() => {
+						$("#btnAgregarConceptoFacturado").prop("disabled", true);
+						$("#btnAgregarOtroTributo").prop("disabled", true);
+						$("#btnSiguiente1").prop("disabled", false);
+					}, 300);
+					break;
+				case "NO":
+					break;
+				default: //NO
+					break;
+			}
+			return true;
+
+		}, true, ["SI", "NO"], "question!", null);
+	}
 }
 
 function EstadoBotonesABM(Abm, esSeleccionDeObligacion) {
@@ -609,51 +625,38 @@ var focusObject = "";
 
 function AgregarItemObligaciones() {
 	if (ValidarAntesDeAgregar()) {
-		AbrirMensaje("ATENCIÓN!!", "¿Agrega el Comprobante?", function (e) {
-			$("#msjModal").modal("hide");
-			switch (e) {
-				case "SI":
-					var request = ObtenerEncabezado();
-					var data = { request };
-					PostGen(data, agregarItemEnOpdPaso1Url, function (obj) {
-						if (obj.error === true) {
-							AbrirMensaje("ATENCIÓN", obj.msg, function () {
-								$("#msjModal").modal("hide");
-								CerrarWaiting();
-								return true;
-							}, false, ["Aceptar"], "error!", null);
-						}
-						else if (obj.warn === true) {
-							AbrirMensaje("ATENCIÓN", obj.msg, function () {
-								$("#msjModal").modal("hide");
-								CerrarWaiting();
-								return true;
-							}, false, ["Aceptar"], "warn!", null);
-						}
-						else {
-							//Limpiar variables de sesión
-							LimpiarCamposDeEdicion();
-							$(".activable").prop("disabled", true);
-							CargarGrillasAdicionales(true);
-							CargarListaObligaciones();
-							ActualizarTotalesSuperiores();
-							EstadoBotonesABM(AbmAction.SUBMIT, false);
-							$("#btnSiguiente1").prop("disabled", false);
-							setTimeout(() => {
-								$("#btnAgregarConceptoFacturado").prop("disabled", true);
-								$("#btnAgregarOtroTributo").prop("disabled", true);
-							}, 500);
-						}
-					});
-					break;
-				case "NO":
-					break;
-				default: //NO
-					break;
+		AbrirWaiting("Cargando comprobante...");
+		var request = ObtenerEncabezado();
+		var data = { request };
+		PostGen(data, agregarItemEnOpdPaso1Url, function (obj) {
+			CerrarWaiting();
+			if (obj.error === true) {
+				AbrirMensaje("ATENCIÓN", obj.msg, function () {
+					$("#msjModal").modal("hide");
+					return true;
+				}, false, ["Aceptar"], "error!", null);
 			}
-			return true;
-
-		}, true, ["SI", "NO"], "question!", null);
+			else if (obj.warn === true) {
+				AbrirMensaje("ATENCIÓN", obj.msg, function () {
+					$("#msjModal").modal("hide");
+					return true;
+				}, false, ["Aceptar"], "warn!", null);
+			}
+			else {
+				//Limpiar variables de sesión
+				LimpiarCamposDeEdicion();
+				$(".activable").prop("disabled", true);
+				CargarGrillasAdicionales(true);
+				CargarListaObligaciones();
+				ActualizarTotalesSuperiores();
+				EstadoBotonesABM(AbmAction.SUBMIT, false);
+				$("#btnSiguiente1").prop("disabled", false);
+				setTimeout(() => {
+					$("#btnAgregarConceptoFacturado").prop("disabled", true);
+					$("#btnAgregarOtroTributo").prop("disabled", true);
+				}, 500);
+			}
+		});
 	}
 	else {
 		AbrirMensaje("ATENCIÓN", mensajeErrorAlAgregarAntesDeGuardar, function () {
@@ -668,38 +671,27 @@ function AgregarItemObligaciones() {
 
 function EditarItemObligaciones() {
 	if (ValidarAntesDeAgregar()) {
-		AbrirMensaje("ATENCIÓN", "¿Confirma la modificación del Comprobante?", function (e) {
-			$("#msjModal").modal("hide");
-			switch (e) {
-				case "SI":
-					var request = ObtenerEncabezado();
-					var data = { request };
-					PostGen(data, editarItemEnOpdPaso1Url, function (obj) {
-						if (obj.error === true) {
-							MostrarError(obj.msg);
-						}
-						else {
-							LimpiarCamposDeEdicion();
-							CargarGrillasAdicionales(true);
-							CargarListaObligaciones();
-							ActualizarTotalesSuperiores();
-							EstadoBotonesABM(AbmAction.SUBMIT, false);
-							$("#btnSiguiente1").prop("disabled", false);
-							setTimeout(() => {
-								$("#btnAgregarConceptoFacturado").prop("disabled", true);
-								$("#btnAgregarOtroTributo").prop("disabled", true);
-							}, 500);
-						}
-					});
-					break;
-				case "NO":
-					break;
-				default: //NO
-					break;
+		AbrirWaiting("Guardando edición de comprobante...");
+		var request = ObtenerEncabezado();
+		var data = { request };
+		PostGen(data, editarItemEnOpdPaso1Url, function (obj) {
+			CerrarWaiting();
+			if (obj.error === true) {
+				MostrarError(obj.msg);
 			}
-			return true;
-
-		}, true, ["SI", "NO"], "question!", null);
+			else {
+				LimpiarCamposDeEdicion();
+				CargarGrillasAdicionales(true);
+				CargarListaObligaciones();
+				ActualizarTotalesSuperiores();
+				EstadoBotonesABM(AbmAction.SUBMIT, false);
+				$("#btnSiguiente1").prop("disabled", false);
+				setTimeout(() => {
+					$("#btnAgregarConceptoFacturado").prop("disabled", true);
+					$("#btnAgregarOtroTributo").prop("disabled", true);
+				}, 500);
+			}
+		});
 	}
 	else {
 		AbrirMensaje("ATENCIÓN", mensajeErrorAlAgregarAntesDeGuardar, function () {
